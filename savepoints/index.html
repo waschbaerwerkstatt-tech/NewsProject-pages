@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Karten-Frontend — Hauptansicht-Savepoints</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html / Varianten-Galerie) ============ */
+:root{
+  --bg:#0e0f12;--panel:rgba(22,23,28,0.80);--panel-solid:#16171c;--card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;--chip-2:#23242b;--line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;--text-dim:#a7a8b2;--text-faint:#6f707b;--accent:#8ab0d9;--accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;--glow:rgba(138,176,217,0.22);--shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;--warn:#e0b25a;--warn-ink:#241a09;
+}
+html.theme-hell{
+  --bg:#eef0f2;--panel:rgba(255,255,255,0.88);--panel-solid:#ffffff;--card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;--chip-2:#e6e8ee;--line:rgba(15,20,28,0.10);--line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;--text-dim:#5b616d;--text-faint:#9aa0ab;--accent:#2f6fb0;--accent-strong:#255c97;
+  --accent-ink:#ffffff;--glow:rgba(47,111,176,0.14);--shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;--warn:#9a6b16;--warn-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+a{color:inherit;text-decoration:none}
+
+.wrap{max-width:880px;margin:0 auto;padding:52px 24px 90px}
+
+/* Kopf */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:10px 0 10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:640px;margin:0}
+.lede .nav{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}
+.lede .nav a{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong)}
+.lede .nav a .material-symbols-outlined{font-size:17px}
+
+/* Theme-Schalter (gewaehlte Variante A · Icon-Button) */
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* ============ Timeline ============ */
+.timeline{position:relative;margin-top:38px;padding-left:34px}
+/* durchgehende Linie */
+.timeline::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(to bottom,var(--accent),var(--line-strong) 70%,transparent)}
+.sp{position:relative;margin-bottom:20px}
+.sp:last-child{margin-bottom:0}
+/* Knoten auf der Linie */
+.sp .node{position:absolute;left:-34px;top:20px;width:20px;height:20px;border-radius:999px;
+  background:var(--panel-solid);border:2px solid var(--line-strong);display:grid;place-items:center}
+.sp .node::after{content:"";width:8px;height:8px;border-radius:999px;background:var(--text-faint)}
+.sp.current .node{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.sp.current .node::after{background:var(--accent)}
+
+.card{background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;
+  padding:18px 20px 16px;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.card .chead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.card .date{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-strong)}
+.card .badge{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;
+  padding:3px 9px;white-space:nowrap;background:var(--ok);color:var(--ok-ink)}
+.card h3{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:2px 0 8px}
+.card p{font-size:13px;color:var(--text-dim);line-height:1.55;margin:0 0 12px}
+
+/* Merkmals-/Aenderungsliste */
+.changes{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:5px}
+.changes li{position:relative;padding-left:20px;font-size:12.5px;color:var(--text-dim);line-height:1.45}
+.changes li::before{content:"check";font-family:'Material Symbols Outlined';font-size:14px;
+  position:absolute;left:0;top:1px;color:var(--text-faint)}
+.changes li.new{color:var(--text)}
+.changes li.new::before{content:"auto_awesome";color:var(--accent)}
+.changes li.new b{color:var(--accent-strong);font-weight:700}
+
+.cfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border-top:1px solid var(--line);padding-top:12px}
+.commit{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--text-faint);
+  display:inline-flex;align-items:center;gap:6px}
+.commit .material-symbols-outlined{font-size:14px}
+.open{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--accent-ink);
+  background:var(--accent);border-radius:999px;padding:7px 14px;transition:.15s}
+.open:hover{background:var(--accent-strong)}
+.open .material-symbols-outlined{font-size:16px;transition:transform .15s}
+.open:hover .material-symbols-outlined{transform:translateX(2px)}
+
+/* Endmarke der Timeline */
+.tl-end{position:relative;margin-top:22px;padding-left:0;font-size:11.5px;color:var(--text-faint)}
+.tl-end::before{content:"";position:absolute;left:9px;top:50%;transform:translate(-50%,-50%);
+  width:10px;height:10px;border-radius:999px;border:2px dashed var(--line-strong)}
+.tl-end span{margin-left:34px}
+
+/* Anleitung: wie kommt ein neuer Savepoint rein */
+.howto{margin-top:34px;background:var(--card);border:1px dashed var(--line-strong);border-radius:16px;padding:18px 20px}
+.howto h3{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.howto h3 .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.howto ol{margin:0;padding-left:20px;font-size:12.5px;color:var(--text-dim);line-height:1.7}
+.howto code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+.foot{margin-top:28px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+@media (max-width:560px){
+  .top{flex-direction:column}
+  .timeline{padding-left:28px}
+  .sp .node{left:-28px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="lede">
+      <div class="eyebrow">Karten-Frontend</div>
+      <h1>Hauptansicht — Savepoints</h1>
+      <p>Eingefrorene Stände der <b>Hauptansicht</b>, chronologisch in einer Timeline.
+         Jeder Savepoint ist eine vollständige, eigenständige Kopie von <code style="font-family:ui-monospace,Menlo,monospace;font-size:12px">hauptansicht.html</code>
+         zu einem von mir gewählten Zeitpunkt — so bleibt jeder Meilenstein vergleichbar und wieder
+         aufrufbar, während die Hauptansicht selbst weiterläuft. Neueste oben.</p>
+      <div class="nav">
+        <a href="../hauptansicht.html"><span class="material-symbols-outlined">arrow_back</span>Zur Hauptansicht</a>
+        <a href="../varianten/index.html"><span class="material-symbols-outlined">grid_view</span>Varianten-Galerie</a>
+      </div>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <div class="timeline" id="timeline"></div>
+
+  <div class="howto">
+    <h3><span class="material-symbols-outlined">bookmark_add</span>Neuen Savepoint setzen</h3>
+    <ol>
+      <li>Aktuellen Stand kopieren: <code>cp hauptansicht.html savepoints/sp&lt;NN&gt;_&lt;JJJJ-MM-TT&gt;_&lt;slug&gt;.html</code></li>
+      <li>In der Kopie <code>&lt;script src="styles.js"&gt;</code> auf <code>../styles.js</code> umstellen und den <code>&lt;title&gt;</code> als Savepoint kennzeichnen.</li>
+      <li>Eintrag oben im Array <code>SAVEPOINTS</code> in dieser Datei ergänzen — der Timeline-Knoten erscheint automatisch. Beim neuesten <code>current:true</code> setzen, beim bisherigen entfernen.</li>
+    </ol>
+  </div>
+
+  <div class="foot">
+    Schaufenster, kein Produktcode. Savepoints sind eingefrorene Snapshots und werden nicht
+    weiterentwickelt — Änderungen passieren ausschließlich in <code>hauptansicht.html</code>.
+    Stand: 2026-06-18.
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   Registry aller Hauptansicht-Savepoints. Neuer Savepoint = neuer Eintrag
+   GANZ OBEN (neueste zuerst). current:true markiert den jeweils jüngsten.
+   changes[].new = true hebt die seit dem Vorgänger neue Sache hervor.
+   ===================================================================== */
+const SAVEPOINTS=[
+  {
+    id:"sp06",
+    date:"18. Juni 2026",
+    title:"Klinikpuls & Kartenfeinschliff",
+    current:true,
+    commit:"b3759068",
+    href:"sp06_2026-06-18_klinikpuls-kartenfeinschliff.html",
+    desc:"Stand nach den nachgelagerten Karten-Frontend-Iterationen seit sp05: Die Hauptansicht "+
+         "ist als Klinikpuls gebrandet, der Desktop-Header nutzt eine zentrale Suche mit "+
+         "kompaktem Ansichten-Flyout, das Panel hat einen persistenten Hilfe-Einstieg, mobile "+
+         "Header-Zustaende sind repariert, Nicht-DE-Kontext wird gedimmt, die gefederte "+
+         "Deutschland-Maske ist der fuehrende Hintergrundansatz und der Karten-Startzoom ist "+
+         "wieder auf den gewuenschten Einstieg gesetzt.",
+    changes:[
+      {t:"Klinikpuls-Rename und ueberarbeiteter Header: aktive Ansicht als Brand-Pille, weitere Ansichten als Icon-Leiste bzw. Flyout, Suche stabil in der Viewport-Mitte"},
+      {t:"Panel- und Mobile-Feinschliff: persistenter Hilfe-Button, reparierter Mobile-Header, verdichteter Standortkopf und bessere Hilfe-Popup-Varianten"},
+      {t:"<b>Kartenkontext</b>: Nicht-DE-Labels gedimmt, gefederte Deutschland-Maske als fuehrende Variante, Karten-Startzoom wiederhergestellt",new:true}
+    ]
+  },
+  {
+    id:"sp05",
+    date:"17. Juni 2026",
+    title:"Struktur-Simplify & a11y",
+    commit:"d4ccc84f",
+    href:"sp05_2026-06-17_simplify-a11y.html",
+    desc:"Stand nach einem iterativen Thermo-Nuklear-Review plus Simplify der Hauptansicht — "+
+         "verhaltenserhaltend (Optik und Verhalten identisch zu sp04). Die Render-Schicht ist "+
+         "entdoppelt (geteilte Helper für Karussell, Karten-HTML, Feed-Scan und Abschneidelogik), "+
+         "die God-Funktion renderStandort in HTML-Bauer und Verdrahtung zerlegt, magische CSS-Werte "+
+         "laufen über Theme-Tokens, toter Code ist entfernt, und das Markup hat Landmarks, ehrliches "+
+         "Menü-ARIA sowie tastaturzugängliche Story-Karten erhalten.",
+    changes:[
+      {t:"Render-Schicht entdoppelt: geteilte Helper (wireCarousel, topicTags, carouselHTML, visibleDevelopments, wireMultiBadge, truncated); renderStandort in Bauer + Verdrahtung zerlegt"},
+      {t:"CSS aufgeräumt: tote Selektoren raus, magische Werte tokenisiert (--blur-float, --scrim, --ease u. a.); .modal-note auf eigene .proto-note entkoppelt"},
+      {t:"<b>Barrierefreiheit</b>: &lt;main&gt;/&lt;aside&gt;-Landmarks, role=menu auf ehrliches &lt;nav&gt;, Segmented-Control mit aria-checked, dekorative Icons aria-hidden, eine sr-only &lt;h1&gt;, Story-Karten per Tastatur bedienbar",new:true}
+    ]
+  },
+  {
+    id:"sp04",
+    date:"17. Juni 2026",
+    title:"Zahnrad & Filter-Einklappen",
+    commit:"4f91b7c8",
+    href:"sp04_2026-06-17_zahnrad-filter-einklappen.html",
+    desc:"Stand nach vollständiger Issue-#256-Übernahme und Karten-Feinschliff (Flyout-Umschalter, "+
+         "kuratierte Mehr-Klinik, Feed-Deduplizierung, verdichtete Story-Karten). Runde 2 ersetzt "+
+         "den dekorativen Avatar im Header durch ein dezentes Einstellungs-Zahnrad und entkoppelt "+
+         "das Einklappen der Filterleiste vom Bottom-Sheet-Breakpoint, sodass die Themen-Filter auf "+
+         "schmalen Desktop-Fenstern nicht mehr hinter das Side-Panel laufen.",
+    changes:[
+      {t:"Alle acht Issue-#256-Entscheidungen plus Karten-Feinschliff (Flyout, Mehr-Klinik, Feed-Dedup, dichtere Karten) eingebaut"},
+      {t:"Header: dekorativer Avatar durch dezentes settings-Zahnrad ersetzt; bleibt auf Mobile sichtbar",new:true},
+      {t:"<b>Filter-Einklappen</b> vom 768px-Bottom-Sheet entkoppelt — kompakte Trigger/Popover schon ab ≤1540px, Panel bleibt Side-Panel",new:true}
+    ]
+  },
+  {
+    id:"sp03",
+    date:"16. Juni 2026",
+    title:"Vor Issue-#256-Übernahme",
+    commit:"262cb243",
+    href:"sp03_2026-06-16_vor-issue256-uebernahme.html",
+    desc:"Sicherungspunkt unmittelbar vor der Übernahme aller Issue-#256-Anmerkungen aus der "+
+         "Varianten-Galerie in die Hauptansicht. Friert den Stand ein, bevor Top-Schalter, "+
+         "Label-Zähler, entbündelter Feed, Mehr-Klinik-Entwicklung, Sparkline-Deckel, "+
+         "Ansichten-Menü, Einstellungs-Einstieg, Cluster-Begriffe/-Zoom und die "+
+         "Such-Erweiterung eingebaut werden.",
+    changes:[
+      {t:"Vollständiger Stand wie sp02 (native Cluster, eingefrorener Bereich, Top-Filter)"},
+      {t:"Header noch mit Glocke und dekorativem Avatar; Filterzeile mobil mit Segment-Top-Schalter"},
+      {t:"Feed ohne Auswahl noch als chronologischer Einzelmeldungs-Feed"},
+      {t:"<b>Rücksprungpunkt</b> für die gebündelte Issue-#256-Übernahme",new:true}
+    ]
+  },
+  {
+    id:"sp02",
+    date:"15. Juni 2026",
+    title:"Cluster-Auswahl & Top-Filter",
+    commit:"896ddd6b",
+    href:"sp02_2026-06-15_cluster-auswahl-top-filter.html",
+    desc:"Die Standort-Marker sind einem nativen MapLibre-Cluster-Layer gewichen: alle "+
+         "BKA-Standorte clustern, Färbung und Größe kodieren die summierten Entwicklungen. "+
+         "Ein Cluster-Klick friert den Bereich als räumlichen Filter ein (Leaves als "+
+         "standort_id-Set), hebt ihn als Ring hervor und dimmt den Rest; das Panel bietet "+
+         "dann den Umschalter „Gebündelter Feed | Kliniken (N)“. Neu hinzu kommt der "+
+         "Top-Filter als Segment-Schalter „Alle | Top“, der in Cluster, Feed und Panel greift.",
+    changes:[
+      {t:"Native MapLibre-Cluster aller BKA-Standorte; Färbung/Größe kodieren summierte Entwicklungen"},
+      {t:"Cluster-Klick friert den Bereich ein (Ring + Dimmen), Suche hebt ihn wieder auf"},
+      {t:"In-Panel-Umschalter „Gebündelter Feed | Kliniken (N)“ im eingefrorenen Bereich"},
+      {t:"Eingefrorener Bereich hält die cluster_id stabil — Zeitraum/Themen/Top wirken nur auf Feed und Zählung"},
+      {t:"<b>Top-Filter</b> als Segment-Schalter „Alle | Top“, gekoppelt in Cluster, Feed und Panel",new:true}
+    ]
+  },
+  {
+    id:"sp01",
+    date:"14. Juni 2026",
+    title:"Karussell-Wischgeste",
+    commit:"4abadd6a",
+    href:"sp01_2026-06-14_karussell-wischgeste.html",
+    desc:"Erster Savepoint: der vollständige Stand der Hauptansicht mit Karte, Meldungs-Feed, "+
+         "Standort-Panel (Entwicklungen als Karussell, Variante F1), Filterleiste und mobilem "+
+         "Bottom-Sheet. Jüngste Ergänzung ist die Wischgeste im Entwicklungs-Karussell.",
+    changes:[
+      {t:"MapLibre-Karte mit Standort-Markern, Hover-Labels und Fly-To"},
+      {t:"Meldungs-Feed (alle Standorte) und Standort-Panel mit Themen-Chips"},
+      {t:"Meldungs-Verlauf als Entwicklungen gebündelt (Variante F1 · Karussell)"},
+      {t:"Filterleiste: Zeitraum-Schieberegler (7 / 30 / Alle) und Themen-Chips"},
+      {t:"Hell/Dunkel-Schalter und mobiles Bottom-Sheet mit Höhenstufen"},
+      {t:"<b>Wischgeste</b> blättert die Meldungen einer Entwicklung — horizontal wischen, vertikal scrollt das Panel",new:true}
+    ]
+  }
+];
+
+const tl=document.getElementById("timeline");
+tl.innerHTML=SAVEPOINTS.map(sp=>`
+  <div class="sp ${sp.current?"current":""}">
+    <span class="node"></span>
+    <div class="card">
+      <div class="chead">
+        <span class="date">${sp.date}</span>
+        ${sp.current?`<span class="badge">Aktueller Stand</span>`:""}
+      </div>
+      <h3>${sp.title}</h3>
+      <p>${sp.desc}</p>
+      <ul class="changes">
+        ${sp.changes.map(c=>`<li class="${c.new?"new":""}">${c.t}</li>`).join("")}
+      </ul>
+      <div class="cfoot">
+        ${sp.commit?`<span class="commit"><span class="material-symbols-outlined">commit</span>${sp.commit}</span>`:`<span></span>`}
+        <a class="open" href="${sp.href}">Savepoint öffnen<span class="material-symbols-outlined">open_in_new</span></a>
+      </div>
+    </div>
+  </div>
+`).join("")+`<div class="tl-end"><span>Start des Prototyps</span></div>`;
+
+/* Theme-Schalter (gewählte Variante A) */
+function setTheme(t){
+  document.documentElement.className="theme-"+t;
+  document.getElementById("themeIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("themeLabel").textContent=t==="hell"?"Hell":"Dunkel";
+}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  setTheme(document.documentElement.classList.contains("theme-hell")?"dunkel":"hell");
+});
+</script>
+</body>
+</html>

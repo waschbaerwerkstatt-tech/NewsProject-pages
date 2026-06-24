@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Klinikpuls — Cluster minimal (Prototyp)</title>
+
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<!-- Basiskarten-Stile (MAP_STYLE_DUNKEL / _HELL) aus dem Haupt-Prototyp wiederverwenden -->
+<script src="../styles.js"></script>
+
+<style>
+:root{
+  --bg:#0e0f12; --panel:rgba(22,23,28,0.86); --panel-solid:#16171c;
+  --line:rgba(255,255,255,0.10); --text:#e9e9ef; --text-dim:#a7a8b2; --text-faint:#6f707b;
+  --accent:#8ab0d9; --accent-strong:#a9c6e8; --accent-ink:#0b1622;
+  --shadow:0 10px 34px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg)}
+#map{position:absolute;inset:0}
+.maplibregl-ctrl-attrib{font-size:10px;background:transparent!important}
+.theme-dunkel .maplibregl-ctrl-attrib a{color:var(--text-faint)}
+
+/* ── Info-/Steuerpanel ── */
+.panel{position:fixed;top:16px;left:16px;z-index:30;width:300px;max-width:calc(100vw - 32px);
+  background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+.title{font-size:17px;font-weight:700;line-height:1.2;margin:2px 0 0}
+.count{font-size:12.5px;color:var(--text-dim)}
+.count b{color:var(--accent-strong);font-weight:700}
+.note{font-size:11.5px;line-height:1.45;color:var(--text-faint)}
+.note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+
+.ctrl-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);margin-bottom:-4px}
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--text-dim);font:inherit;font-size:12px;font-weight:600;
+  padding:6px 4px;border-radius:7px;cursor:pointer;transition:.15s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+
+.legend{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:11px}
+.legend-row{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--text-dim)}
+.bub{flex:none;border-radius:50%;background:rgba(138,176,217,0.55)}
+.bub-s{width:11px;height:11px}
+.bub-l{width:19px;height:19px}
+.bub-glow{width:15px;height:15px;background:rgba(138,176,217,0.6);box-shadow:0 0 9px 3px rgba(255,217,168,.55)}
+
+/* ── Hover-Tooltip (statt fester Zahlen im Kreis) ── */
+.maplibregl-popup-content{background:var(--panel-solid);color:var(--text);border:1px solid var(--line);
+  border-radius:12px;box-shadow:var(--shadow);padding:11px 13px;font-family:inherit}
+.maplibregl-popup-tip{display:none}
+.maplibregl-popup-close-button{color:var(--text-faint);font-size:18px;padding:2px 7px}
+.pop-name{font-size:13px;font-weight:700;line-height:1.25}
+.pop-sub{font-size:11.5px;color:var(--text-dim);margin-top:3px}
+.pop-meta{font-size:11px;color:var(--text-faint);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.tip-k{font-size:13px;font-weight:700}
+.tip-k b{color:var(--accent-strong)}
+.tip-k span{color:var(--text-dim);font-weight:500}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="panel">
+  <div>
+    <div class="eyebrow">Klinikpuls · minimal</div>
+    <h1 class="title">Ruhige Bubbles</h1>
+  </div>
+  <div class="count"><b id="count">…</b> Standorte (BKA) · keine Zahlen, eine Farbe — Details erst bei Hover/Klick</div>
+
+  <div class="ctrl-label">Cluster-Dichte</div>
+  <div class="seg" id="seg">
+    <button data-r="35" data-mz="13">Eng</button>
+    <button data-r="50" data-mz="12" class="on">Standard</button>
+    <button data-r="75" data-mz="11">Weit</button>
+  </div>
+
+  <div class="legend">
+    <div class="legend-row"><span class="bub bub-s"></span><span class="bub bub-l"></span>Größe = Anzahl Standorte</div>
+    <div class="legend-row"><span class="bub bub-glow"></span>Warmer Schimmer = viele Entwicklungen je Klinik (Hotspot)</div>
+    <div class="legend-row" style="color:var(--text-faint)">Zahlen &amp; Namen erscheinen beim Überfahren / Klick</div>
+  </div>
+
+  <div class="note"><b>Idee:</b> Eine einzige Markenfarbe, weiche halbtransparente Füllung, keine Ränder,
+  keine Zahlen. Die Größe trägt die Anzahl, ein dezenter warmer Glow hebt echte Hotspots an —
+  ruhig statt bunt. Alles Genaue steckt im Hover-Tooltip, die Karte bleibt aufgeräumt.</div>
+</div>
+
+<script>
+const SRC = "kliniken";
+let DATA = null;          // FeatureCollection, einmal geladen
+let cluster = { r: 50, mz: 12 };  // Default: ruhige Standard-Dichte
+
+// Deterministische Demo-Anzahl "Entwicklungen" je Klinik (Platzhalter:
+// echte News-pro-Klinik-Daten existieren noch nicht). Stabil über Reloads.
+function hash01(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return((h>>>0)%100000)/100000;}
+function synthEntwicklungen(f){const r=hash01(f.properties.name+":"+f.geometry.coordinates.join(","));return Math.min(50,Math.floor(-Math.log(1-0.999*r)*4));}
+
+// Eine Markenfarbe. Größe codiert die Anzahl Standorte.
+const FILL = "rgba(138,176,217,0.55)";
+const RADIUS = ["step", ["get", "point_count"], 13, 20, 18, 60, 25, 150, 34, 400, 46];
+// Ø Entwicklungen je Klinik im Cluster — steuert allein den Glow (echte Hotspots).
+const AVG = ["/", ["get", "ent"], ["max", ["get", "point_count"], 1]];
+const GLOW_OPACITY = ["interpolate", ["linear"], AVG, 3, 0, 4.2, 0.14, 5.5, 0.3];
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: MAP_STYLE_DUNKEL,
+  center: [10.3, 51.15],
+  zoom: 5.45,
+  minZoom: 4.3,
+  maxZoom: 16,
+  attributionControl: { compact: true },
+});
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+
+function addClinicLayers() {
+  map.addSource(SRC, {
+    type: "geojson",
+    data: DATA,
+    cluster: true,
+    clusterRadius: cluster.r,
+    clusterMaxZoom: cluster.mz,
+    clusterProperties: { ent: ["+", ["get", "entwicklungen"]] },
+  });
+
+  // Warmer Glow HINTER den Bubbles — nur echte Hotspots schimmern
+  map.addLayer({
+    id: "cluster-glow", type: "circle", source: SRC, filter: ["has", "point_count"],
+    paint: {
+      "circle-color": "#ffd9a8",
+      "circle-radius": ["*", RADIUS, 1.55],
+      "circle-opacity": GLOW_OPACITY,
+      "circle-blur": 1,
+    },
+  });
+
+  // Bubbles: eine Farbe, weich, randlos, keine Zahl
+  map.addLayer({
+    id: "clusters", type: "circle", source: SRC, filter: ["has", "point_count"],
+    paint: {
+      "circle-color": FILL,
+      "circle-radius": RADIUS,
+      "circle-blur": 0.18,
+      "circle-stroke-width": 1,
+      "circle-stroke-color": "rgba(169,198,232,0.22)",
+    },
+  });
+
+  // Einzelne Kliniken — kleiner Punkt gleicher Farbe, Glow bei vielen Entwicklungen
+  map.addLayer({
+    id: "point-glow", type: "circle", source: SRC, filter: ["!", ["has", "point_count"]],
+    paint: {
+      "circle-color": "#ffd9a8",
+      "circle-radius": 11,
+      "circle-opacity": ["interpolate", ["linear"], ["get", "entwicklungen"], 4, 0, 10, 0.22, 20, 0.4],
+      "circle-blur": 1,
+    },
+  });
+  map.addLayer({
+    id: "points", type: "circle", source: SRC, filter: ["!", ["has", "point_count"]],
+    paint: {
+      "circle-color": "rgba(138,176,217,0.7)",
+      "circle-radius": 4.5,
+      "circle-blur": 0.2,
+      "circle-stroke-width": 1,
+      "circle-stroke-color": "rgba(169,198,232,0.3)",
+    },
+  });
+}
+
+function removeClinicLayers() {
+  ["cluster-glow", "clusters", "point-glow", "points"].forEach((id) => { if (map.getLayer(id)) map.removeLayer(id); });
+  if (map.getSource(SRC)) map.removeSource(SRC);
+}
+
+// Cluster-Dichte umschalten (Source mit neuen Optionen neu aufbauen)
+document.getElementById("seg").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x === b));
+  cluster = { r: +b.dataset.r, mz: +b.dataset.mz };
+  removeClinicLayers();
+  addClinicLayers();
+});
+
+// Hover-Tooltip statt fester Zahlen: zeigt Anzahl + Ø Entwicklungen
+const hoverPop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
+map.on("mousemove", "clusters", (e) => {
+  map.getCanvas().style.cursor = "pointer";
+  const f = e.features[0];
+  const pc = f.properties.point_count;
+  const avg = (f.properties.ent / Math.max(1, pc));
+  hoverPop.setLngLat(f.geometry.coordinates)
+    .setHTML(`<div class="tip-k"><b>${pc}</b> <span>Standorte</span></div>
+      <div class="pop-sub">Ø ${avg.toLocaleString("de-DE", { maximumFractionDigits: 1 })} Entwicklungen je Klinik</div>`)
+    .addTo(map);
+});
+map.on("mouseleave", "clusters", () => { map.getCanvas().style.cursor = ""; hoverPop.remove(); });
+
+// Klick auf Cluster → bis zur Auflösung zoomen
+map.on("click", "clusters", (e) => {
+  const f = map.queryRenderedFeatures(e.point, { layers: ["clusters"] })[0];
+  if (!f) return;
+  map.getSource(SRC).getClusterExpansionZoom(f.properties.cluster_id).then((zoom) => {
+    map.easeTo({ center: f.geometry.coordinates, zoom, duration: 500 });
+  });
+});
+
+// Klick auf einzelne Klinik → Popup mit allen Details
+map.on("click", "points", (e) => {
+  const p = e.features[0].properties;
+  const c = e.features[0].geometry.coordinates.slice();
+  const meta = [];
+  if (p.entwicklungen != null) meta.push(`${p.entwicklungen} Entwicklungen`);
+  if (p.beds) meta.push(`${p.beds} Betten`);
+  if (p.notfall) meta.push(`Notfallstufe ${p.notfall}`);
+  new maplibregl.Popup({ offset: 12, closeButton: true })
+    .setLngLat(c)
+    .setHTML(`<div class="pop-name">${p.name}</div>
+      <div class="pop-sub">${[p.traeger, p.city].filter(Boolean).join(" · ")}</div>
+      ${meta.length ? `<div class="pop-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</div>` : ""}`)
+    .addTo(map);
+});
+map.on("mouseenter", "points", () => (map.getCanvas().style.cursor = "pointer"));
+map.on("mouseleave", "points", () => (map.getCanvas().style.cursor = ""));
+
+// Daten laden, dann Layer aufbauen.
+let started = false;
+async function start() {
+  if (started) return;
+  started = true;
+  DATA = await fetch("../data/kliniken.geojson").then((r) => r.json());
+  DATA.features.forEach(f=>{f.properties.entwicklungen=synthEntwicklungen(f);});
+  document.getElementById("count").textContent = DATA.features.length.toLocaleString("de-DE");
+  addClinicLayers();
+}
+if (map.isStyleLoaded()) start();
+else map.on("load", start);
+</script>
+</body>
+</html>

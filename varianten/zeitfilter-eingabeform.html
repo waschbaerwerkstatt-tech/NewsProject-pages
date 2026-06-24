@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kalendarische Suche · Eingabe-Form — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;--panel:rgba(22,23,28,0.80);--panel-solid:#16171c;--card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;--chip-2:#23242b;--line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;--text-dim:#a7a8b2;--text-faint:#6f707b;--accent:#8ab0d9;--accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;--glow:rgba(138,176,217,0.22);--shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;
+}
+html.theme-hell{
+  --bg:#eef0f2;--panel:rgba(255,255,255,0.88);--panel-solid:#ffffff;--card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;--chip-2:#e6e8ee;--line:rgba(15,20,28,0.10);--line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;--text-dim:#5b616d;--text-faint:#9aa0ab;--accent:#2f6fb0;--accent-strong:#255c97;
+  --accent-ink:#ffffff;--glow:rgba(47,111,176,0.14);--shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:52px 24px 90px}
+.lede{position:relative}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin-bottom:10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:740px;margin:0}
+.lede code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.themebtn{position:absolute;top:0;right:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel-solid);color:var(--text-dim);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12px;transition:.15s}
+.themebtn:hover{color:var(--text);border-color:var(--line-strong)}
+.themebtn .material-symbols-outlined{font-size:17px;color:var(--accent)}
+
+.status-line{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:12.5px;font-weight:600;
+  color:var(--text-dim);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.status-line .dot{width:8px;height:8px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.status-line b{color:var(--text)}
+
+/* Gemeinsame Wirkungs-Anzeige (geteilter Zustand) */
+.effect{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.effect .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.effect b{color:var(--text)}
+
+.sectionhead{margin-top:46px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding-bottom:12px}
+.sectionhead h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.sectionhead .num{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.sectionhead p{flex-basis:100%;font-size:13px;color:var(--text-dim);line-height:1.55;margin:0;max-width:760px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px;margin-top:22px;align-items:start}
+.variant{background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;
+  padding:18px 20px 20px;box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease;
+  display:flex;flex-direction:column}
+.variant .tag{display:inline-flex;align-items:center;align-self:flex-start;gap:5px;font-size:10px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--accent-strong);background:var(--chip);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.variant h3{font-size:15.5px;font-weight:700;margin:11px 0 5px}
+.variant p{font-size:12.5px;color:var(--text-dim);margin:0 0 16px;line-height:1.5}
+.variant .stage{margin-top:auto}
+
+/* Mock-Bühne: ein Stück Filterleiste über angedeuteter Karte */
+.demobar{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;
+  transition:background .4s ease}
+.demobar .hintrow{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:11px;color:var(--text-faint);line-height:1.45}
+.demobar .hintrow .material-symbols-outlined{font-size:15px;color:var(--text-dim);flex:none}
+
+/* ===== Ebenen-Umschalter: Segmented Control ===== */
+.lvl-seg{display:inline-flex;align-items:center;height:36px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);padding:3px;gap:2px}
+.lvl-seg button{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 14px;border:none;
+  border-radius:999px;background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12.5px;
+  cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.lvl-seg button:hover{color:var(--text)}
+.lvl-seg button.on,.lvl-seg button.on:hover{background:var(--accent);color:var(--accent-ink)}
+
+/* ===== Ebenen-Umschalter: Unterstrich-Tabs ===== */
+.lvl-tabs{display:inline-flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);padding:0 2px}
+.lvl-tabs button{position:relative;background:none;border:none;padding:8px 1px 10px;color:var(--text-dim);
+  font-family:'Inter';font-weight:600;font-size:13px;cursor:pointer;transition:color .2s}
+.lvl-tabs button:hover{color:var(--text)}
+.lvl-tabs button.on{color:var(--text)}
+.lvl-tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--accent)}
+
+/* ===== Ebenen-Umschalter: Dropdown ===== */
+.lvl-dd{position:relative;display:inline-block}
+.lvl-dd .ddbtn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);
+  color:var(--text);font-family:'Inter';font-weight:600;font-size:12.5px;cursor:pointer}
+.lvl-dd .ddbtn .material-symbols-outlined{font-size:18px;color:var(--text-dim)}
+.lvl-dd .ddbtn .caret{margin-left:-2px}
+.lvl-dd .ddmenu{position:absolute;top:42px;left:0;z-index:6;min-width:150px;background:var(--panel-solid);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;display:none}
+.lvl-dd.open .ddmenu{display:block}
+.lvl-dd .ddmenu button{display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 11px;border:none;
+  border-radius:9px;background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12.5px;
+  cursor:pointer;text-align:left;transition:.15s}
+.lvl-dd .ddmenu button:hover{background:var(--card);color:var(--text)}
+.lvl-dd .ddmenu button.on{color:var(--text)}
+.lvl-dd .ddmenu button.on .material-symbols-outlined{color:var(--accent)}
+.lvl-dd .ddmenu button .material-symbols-outlined{font-size:17px;color:transparent}
+
+/* ===== Ebenen-Umschalter: Pills ===== */
+.lvl-pills{display:inline-flex;align-items:center;gap:7px}
+.lvl-pills button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text-dim);
+  font-family:'Inter';font-weight:600;font-size:12.5px;cursor:pointer;transition:.18s}
+.lvl-pills button:hover{color:var(--text);border-color:var(--line-strong)}
+.lvl-pills button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+
+/* ===== Periodenauswahl: Chips-Wolke (KW/Monat/Quartal) ===== */
+.period-wrap{margin-top:14px}
+.period-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);
+  margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.period-label .material-symbols-outlined{font-size:14px;color:var(--accent)}
+.period-chips{display:flex;flex-wrap:wrap;gap:7px}
+.period-chips button{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--chip);
+  color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;cursor:pointer;transition:.15s;white-space:nowrap}
+.period-chips button:hover{color:var(--text);border-color:var(--line-strong)}
+.period-chips button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+
+/* ===== Periodenauswahl: Raster (Monatsgitter, Quartalsgitter) ===== */
+.period-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.period-grid.q{grid-template-columns:repeat(2,1fr);max-width:240px}
+.period-grid button{height:38px;border-radius:11px;border:1px solid var(--line);background:var(--chip);
+  color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;cursor:pointer;transition:.15s}
+.period-grid button:hover{color:var(--text);border-color:var(--line-strong)}
+.period-grid button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+
+/* ===== Periodenauswahl: Stepper (eine Periode mit ‹ › durchblättern) ===== */
+.period-stepper{display:inline-flex;align-items:center;gap:4px;height:36px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);padding:3px}
+.period-stepper .nav{width:30px;height:30px;border-radius:999px;border:none;background:none;color:var(--text-dim);
+  display:grid;place-items:center;cursor:pointer;transition:.15s}
+.period-stepper .nav:hover{background:var(--card);color:var(--text)}
+.period-stepper .nav .material-symbols-outlined{font-size:18px}
+.period-stepper .cur{min-width:96px;text-align:center;font-size:12.5px;font-weight:700;color:var(--text);padding:0 6px}
+
+/* ===== Periodenauswahl: Listen-Dropdown ===== */
+.period-listdd{position:relative;display:inline-block}
+.period-listdd .lbtn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:11px;
+  border:1px solid var(--line);background:var(--chip);color:var(--text);font-family:'Inter';font-weight:600;
+  font-size:12.5px;cursor:pointer;min-width:150px;justify-content:space-between}
+.period-listdd .lbtn .material-symbols-outlined{font-size:18px;color:var(--text-dim)}
+.period-listdd .lmenu{position:absolute;top:42px;left:0;z-index:6;width:100%;max-height:170px;overflow-y:auto;
+  background:var(--panel-solid);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:6px;display:none}
+.period-listdd.open .lmenu{display:block}
+.period-listdd .lmenu button{display:block;width:100%;height:30px;padding:0 10px;border:none;border-radius:8px;
+  background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;cursor:pointer;text-align:left;transition:.15s}
+.period-listdd .lmenu button:hover{background:var(--card);color:var(--text)}
+.period-listdd .lmenu button.on{background:var(--accent);color:var(--accent-ink)}
+
+.canvas-strip{height:60px;margin-top:14px;border-radius:11px;position:relative;overflow:hidden;border:1px solid var(--line);
+  background:radial-gradient(90px 60px at 28% 50%,var(--glow),transparent 70%),
+    radial-gradient(110px 70px at 74% 50%,var(--glow),transparent 70%),var(--bg)}
+.canvas-strip .pin{position:absolute;width:10px;height:10px;border-radius:999px;background:var(--accent);
+  border:2px solid var(--bg);box-shadow:0 0 0 3px var(--glow)}
+.canvas-strip .pin.a{left:26%;top:40%}.canvas-strip .pin.b{left:55%;top:30%}.canvas-strip .pin.c{left:72%;top:60%}
+
+.foot{margin-top:48px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.full{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lede">
+    <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+    <button class="themebtn" id="themeBtn"><span class="material-symbols-outlined" id="themeIcon">light_mode</span><span id="themeLabel">Hell</span></button>
+    <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Kalendarische Suche · Achse 1 — Eingabe-Form</div>
+    <h1 style="margin-top:10px">Kalendarische Suche — Bauformen der Eingabe</h1>
+    <p>Die neue <b>kalendarische Suche</b> ist ein hierarchischer Zeitfilter zusätzlich zu den Schnellfilter-Presets
+       (7&nbsp;Tage / 30&nbsp;Tage / Gesamt). Man wählt zuerst eine <b>Ebene</b> — <b>KW · Monat · Quartal</b> — und dann
+       <b>genau eine</b> Periode dieser Ebene (eine Kalenderwoche, einen Monat oder ein Quartal). Keine Spanne, kein
+       Jahr-Level — die Daten liegen nur für <b>2026</b> vor. Diese Seite spielt durch, in welcher <b>Bauform</b> der
+       Ebenen-Umschalter (Segmented Control, Tabs, Dropdown, Pills) und die <b>Periodenauswahl</b> (Chips, Raster,
+       Stepper, Liste) am besten funktionieren. Alle Bühnen teilen denselben Zustand: Ebene + gewählte Periode
+       wechseln überall mit.</p>
+    <span class="status-line"><span class="dot"></span><b>Status:</b>&nbsp;offen. <b>Stand:</b>&nbsp;2026-06-23</span>
+    <div class="effect"><span class="material-symbols-outlined">event</span><span id="fxText"></span></div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- TEIL A: Ebenen-Umschalter -->
+  <!-- ============================================================= -->
+  <div class="sectionhead">
+    <span class="num">Teil A</span>
+    <h2>Ebenen-Umschalter — KW · Monat · Quartal</h2>
+    <p>Genau drei Ebenen, gegenseitig exklusiv. Vier Bauformen mit unterschiedlicher Wuchtigkeit. Ein Klick legt die
+       Ebene um und setzt die Periodenauswahl darunter passend neu.</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- A1 Segmented Control -->
+    <div class="variant">
+      <span class="tag">Variante A1</span>
+      <h3>Segmented Control</h3>
+      <p>Die drei Ebenen als geschlossener Drei-Segment-Schalter — kompakt, ein klarer aktiver Zustand, passt 1:1
+         zum bestehenden Zeitraum-Segment in der Filterzeile.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="lvl-seg js-lvl" role="group" aria-label="Zeitebene">
+            <button data-lvl="kw" type="button">KW</button>
+            <button data-lvl="monat" type="button">Monat</button>
+            <button data-lvl="quartal" type="button">Quartal</button>
+          </div>
+          <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Vertraute Segment-Optik, geringster Platzbedarf.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- A2 Unterstrich-Tabs -->
+    <div class="variant">
+      <span class="tag">Variante A2</span>
+      <h3>Unterstrich-Tabs</h3>
+      <p>Reiter mit Akzent-Unterstrich. Wirkt wie ein Inhaltswechsel — passend, weil sich darunter die ganze
+         Periodenauswahl ändert. Etwas leiser als ein gefülltes Segment.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="lvl-tabs js-lvl" role="tablist" aria-label="Zeitebene">
+            <button data-lvl="kw" type="button" role="tab">Kalenderwoche</button>
+            <button data-lvl="monat" type="button" role="tab">Monat</button>
+            <button data-lvl="quartal" type="button" role="tab">Quartal</button>
+          </div>
+          <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Reiter-Sprache: „darunter wechselt der Inhalt“. Volle Wortlabels.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- A3 Dropdown -->
+    <div class="variant">
+      <span class="tag">Variante A3</span>
+      <h3>Dropdown</h3>
+      <p>Die Ebene als kompakte Auswahl-Schaltfläche; die drei Optionen liegen im aufklappenden Menü. Spart in der
+         Zeile am meisten Platz, kostet aber einen Tipp, bis man die Ebene sieht/wechselt.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="lvl-dd js-lvldd">
+            <button class="ddbtn js-lvldd-btn" type="button">
+              <span class="material-symbols-outlined">calendar_view_month</span>
+              <span class="js-lvldd-label">Monat</span>
+              <span class="material-symbols-outlined caret">expand_more</span>
+            </button>
+            <div class="ddmenu">
+              <button data-lvl="kw" type="button"><span class="material-symbols-outlined">check</span>Kalenderwoche</button>
+              <button data-lvl="monat" type="button"><span class="material-symbols-outlined">check</span>Monat</button>
+              <button data-lvl="quartal" type="button"><span class="material-symbols-outlined">check</span>Quartal</button>
+            </div>
+          </div>
+          <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Tippe die Schaltfläche — Ebenen-Menü öffnet sich.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- A4 Pills -->
+    <div class="variant">
+      <span class="tag">Variante A4</span>
+      <h3>Pills (Einzelchips)</h3>
+      <p>Drei lose Pillen statt eines verbundenen Segments. Optisch luftiger und gut erweiterbar, aber der
+         „genau-eine“-Charakter ist weniger offensichtlich als beim geschlossenen Segment.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="lvl-pills js-lvl" role="group" aria-label="Zeitebene">
+            <button data-lvl="kw" type="button"><span class="material-symbols-outlined" style="font-size:16px">date_range</span>KW</button>
+            <button data-lvl="monat" type="button"><span class="material-symbols-outlined" style="font-size:16px">calendar_view_month</span>Monat</button>
+            <button data-lvl="quartal" type="button"><span class="material-symbols-outlined" style="font-size:16px">calendar_today</span>Quartal</button>
+          </div>
+          <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Luftig &amp; erweiterbar; „genau eine Ebene“ weniger zwingend lesbar.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- TEIL B: Periodenauswahl -->
+  <!-- ============================================================= -->
+  <div class="sectionhead">
+    <span class="num">Teil B</span>
+    <h2>Periodenauswahl — genau eine Periode</h2>
+    <p>Nach der Ebene wird <b>genau eine</b> Periode gewählt. Hier vier Bauformen, jeweils an die aktive Ebene
+       gebunden (KW&nbsp;01–26 stehen für die Wochen des bisher erfassten Jahres, Monat Jan–Dez, Quartal Q1–Q4).
+       Der Ebenen-Umschalter darüber (A1) steuert, welche Periodenmenge gezeigt wird.</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- B-Steuerung: ein gemeinsamer Ebenen-Umschalter für Teil B -->
+    <div class="variant full" style="max-width:560px;margin:0 auto">
+      <span class="tag">Steuerung für Teil B</span>
+      <h3>Ebene wählen → Periodenmenge wechselt</h3>
+      <p>Dieser Segment-Schalter steuert die vier Periodenauswahl-Bauformen darunter gemeinsam. Ebene wechseln
+         leert die bisherige Periode (genau eine pro Ebene).</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="lvl-seg js-lvl" role="group" aria-label="Zeitebene">
+            <button data-lvl="kw" type="button">KW</button>
+            <button data-lvl="monat" type="button">Monat</button>
+            <button data-lvl="quartal" type="button">Quartal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B1 Chips-Wolke -->
+    <div class="variant">
+      <span class="tag">Variante B1</span>
+      <h3>Chips-Wolke</h3>
+      <p>Alle Perioden der Ebene als umbrechende Chip-Reihe; genau eine ist aktiv. Direkt überblickbar bei Monat
+         und Quartal, bei vielen KW wird es eine längere Wolke.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="period-wrap">
+            <div class="period-label"><span class="material-symbols-outlined">event_available</span><span class="js-plabel">Monat 2026</span></div>
+            <div class="period-chips js-period-chips"></div>
+          </div>
+          <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Alles auf einen Blick; bei KW lange Liste.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B2 Raster -->
+    <div class="variant">
+      <span class="tag">Variante B2</span>
+      <h3>Raster (Kalender-Gitter)</h3>
+      <p>Perioden als gleichmäßiges Gitter — wie ein Mini-Kalender. Monate als 4×3-Raster, Quartale als 2×2, KW
+         in einem dichten Wochenraster. Ruhig und sehr scanbar.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="period-wrap">
+            <div class="period-label"><span class="material-symbols-outlined">grid_view</span><span class="js-plabel">Monat 2026</span></div>
+            <div class="period-grid js-period-grid"></div>
+          </div>
+          <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Kalender-Gefühl; KW-Raster wird dicht, bleibt aber geordnet.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B3 Stepper -->
+    <div class="variant">
+      <span class="tag">Variante B3</span>
+      <h3>Stepper ‹ Periode ›</h3>
+      <p>Genau eine Periode steht groß in der Mitte; ‹ und › blättern eine Position weiter. Maximal schmal und
+         eindeutig „genau eine“, aber das Springen zu einer weit entfernten Periode dauert.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="period-wrap">
+            <div class="period-label"><span class="material-symbols-outlined">swap_horiz</span><span class="js-plabel">Monat 2026</span></div>
+            <div class="period-stepper">
+              <button class="nav js-step-prev" type="button" aria-label="vorherige Periode"><span class="material-symbols-outlined">chevron_left</span></button>
+              <span class="cur js-step-cur">—</span>
+              <button class="nav js-step-next" type="button" aria-label="nächste Periode"><span class="material-symbols-outlined">chevron_right</span></button>
+            </div>
+          </div>
+          <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Schmalste Form; ferne Sprünge brauchen mehrere Tipps.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B4 Listen-Dropdown -->
+    <div class="variant">
+      <span class="tag">Variante B4</span>
+      <h3>Listen-Dropdown</h3>
+      <p>Die Periode als klassisches Auswahlfeld mit scrollbarer Liste. Sehr platzsparend in der Ruhelage und
+         skaliert auch für viele KW; der aktive Wert steht im Feld.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="period-wrap">
+            <div class="period-label"><span class="material-symbols-outlined">list</span><span class="js-plabel">Monat 2026</span></div>
+            <div class="period-listdd js-listdd">
+              <button class="lbtn js-listdd-btn" type="button">
+                <span class="js-listdd-label">— wählen —</span>
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="lmenu js-listdd-menu"></div>
+            </div>
+          </div>
+          <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Platzsparend &amp; skaliert auch für 26 Wochen.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    Varianten-Schaufenster, kein Produktcode. Geteilter Zustand: <code>ebene</code> (kw / monat / quartal) und
+    <code>periode</code> (Index in der jeweiligen Ebene). Ein Wechsel an einem Element aktualisiert alle Bühnen.
+    Periodenmengen: <code>KW 01–26</code>, <code>Jan–Dez</code>, <code>Q1–Q4</code> (alles 2026, kein Jahr-Level).
+    Status der Gruppe: <b>offen</b>. Stand: 2026-06-23.
+  </div>
+
+</div>
+
+<script>
+/* ===== Geteilter Zustand: Ebene + gewählte Periode ===== */
+const MONATE=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const MONATE_LANG=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const PERIODEN={
+  kw:    Array.from({length:26},(_,i)=>"KW "+String(i+1).padStart(2,"0")),
+  monat: MONATE,
+  quartal:["Q1","Q2","Q3","Q4"]
+};
+const EBENE_LABEL={kw:"Kalenderwoche 2026",monat:"Monat 2026",quartal:"Quartal 2026"};
+const EBENE_DD={kw:"Kalenderwoche",monat:"Monat",quartal:"Quartal"};
+let ebene="monat";
+let periode=-1;          // -1 = keine Periode gewählt
+
+function periodLongName(i){
+  if(i<0)return "—";
+  if(ebene==="kw")return "KW "+String(i+1).padStart(2,"0");
+  if(ebene==="monat")return MONATE_LANG[i];
+  return "Quartal "+(i+1);
+}
+
+function renderChips(){
+  document.querySelectorAll(".js-period-chips").forEach(box=>{
+    box.innerHTML=PERIODEN[ebene].map((p,i)=>
+      `<button data-i="${i}" class="${i===periode?"on":""}" type="button">${p}</button>`).join("");
+  });
+}
+function renderGrid(){
+  document.querySelectorAll(".js-period-grid").forEach(box=>{
+    box.classList.toggle("q",ebene==="quartal");
+    box.innerHTML=PERIODEN[ebene].map((p,i)=>
+      `<button data-i="${i}" class="${i===periode?"on":""}" type="button">${p}</button>`).join("");
+  });
+}
+function renderListDD(){
+  document.querySelectorAll(".js-listdd-menu").forEach(menu=>{
+    menu.innerHTML=PERIODEN[ebene].map((p,i)=>
+      `<button data-i="${i}" class="${i===periode?"on":""}" type="button">${p}</button>`).join("");
+  });
+  document.querySelectorAll(".js-listdd-label").forEach(l=>{
+    l.textContent=periode<0?"— wählen —":PERIODEN[ebene][periode];
+  });
+}
+
+function syncAll(){
+  /* Ebenen-Umschalter (Segment/Tabs/Pills teilen .js-lvl) */
+  document.querySelectorAll(".js-lvl button[data-lvl]").forEach(b=>{
+    b.classList.toggle("on",b.dataset.lvl===ebene);
+  });
+  /* Ebenen-Dropdown */
+  document.querySelectorAll(".js-lvldd").forEach(dd=>{
+    dd.querySelectorAll("[data-lvl]").forEach(b=>{
+      const on=b.dataset.lvl===ebene; b.classList.toggle("on",on);
+      b.querySelector(".material-symbols-outlined").textContent=on?"check":"check";
+      b.querySelector(".material-symbols-outlined").style.color=on?"var(--accent)":"transparent";
+    });
+  });
+  document.querySelectorAll(".js-lvldd-label").forEach(l=>{ l.textContent=EBENE_DD[ebene]; });
+  /* Perioden-Labels */
+  document.querySelectorAll(".js-plabel").forEach(l=>{ l.textContent=EBENE_LABEL[ebene]; });
+  /* Periodenauswahl-Bauformen */
+  renderChips(); renderGrid(); renderListDD();
+  /* Stepper */
+  document.querySelectorAll(".js-step-cur").forEach(c=>{ c.textContent=periode<0?"—":PERIODEN[ebene][periode]; });
+  /* Wirkungs-Text */
+  const fx=document.getElementById("fxText");
+  if(periode<0){
+    fx.innerHTML="Ebene <b>"+EBENE_DD[ebene]+"</b> — noch keine Periode gewählt.";
+  }else{
+    fx.innerHTML="Gewählt: <b>"+periodLongName(periode)+"</b> · 2026 (eine Periode).";
+  }
+}
+
+function setEbene(e){ if(ebene===e)return; ebene=e; periode=-1; syncAll(); }
+function setPeriode(i){ periode=i; syncAll(); }
+
+/* Ebenen-Umschalter (Segment/Tabs/Pills) */
+document.querySelectorAll(".js-lvl button[data-lvl]").forEach(b=>{
+  b.addEventListener("click",()=>setEbene(b.dataset.lvl));
+});
+/* Ebenen-Dropdown */
+document.querySelectorAll(".js-lvldd").forEach(dd=>{
+  dd.querySelector(".js-lvldd-btn").addEventListener("click",e=>{ e.stopPropagation(); dd.classList.toggle("open"); });
+  dd.querySelectorAll("[data-lvl]").forEach(b=>{
+    b.addEventListener("click",()=>{ setEbene(b.dataset.lvl); dd.classList.remove("open"); });
+  });
+});
+/* Periodenauswahl: Chips & Raster (Event-Delegation, da neu gerendert) */
+document.addEventListener("click",e=>{
+  const chip=e.target.closest(".js-period-chips [data-i], .js-period-grid [data-i]");
+  if(chip){ setPeriode(Number(chip.dataset.i)); }
+});
+/* Listen-Dropdown */
+document.querySelectorAll(".js-listdd").forEach(dd=>{
+  dd.querySelector(".js-listdd-btn").addEventListener("click",e=>{ e.stopPropagation(); dd.classList.toggle("open"); });
+  dd.querySelector(".js-listdd-menu").addEventListener("click",e=>{
+    const b=e.target.closest("[data-i]"); if(!b)return; setPeriode(Number(b.dataset.i)); dd.classList.remove("open");
+  });
+});
+/* Stepper */
+document.querySelectorAll(".js-step-prev").forEach(b=>b.addEventListener("click",()=>{
+  const max=PERIODEN[ebene].length; let n=periode<0?0:(periode-1+max)%max; setPeriode(n);
+}));
+document.querySelectorAll(".js-step-next").forEach(b=>b.addEventListener("click",()=>{
+  const max=PERIODEN[ebene].length; let n=periode<0?0:(periode+1)%max; setPeriode(n);
+}));
+
+/* offene Menüs schließen bei Klick außerhalb */
+document.addEventListener("click",e=>{
+  document.querySelectorAll(".js-lvldd.open,.js-listdd.open").forEach(dd=>{
+    if(!dd.contains(e.target))dd.classList.remove("open");
+  });
+});
+
+/* Theme-Umschalter */
+function currentTheme(){return document.documentElement.classList.contains("theme-hell")?"hell":"dunkel";}
+document.getElementById("themeBtn").addEventListener("click",()=>{
+  const next=currentTheme()==="hell"?"dunkel":"hell";
+  document.documentElement.className="theme-"+next;
+  document.getElementById("themeIcon").textContent=next==="hell"?"dark_mode":"light_mode";
+  document.getElementById("themeLabel").textContent=next==="hell"?"Dunkel":"Hell";
+});
+
+syncAll();
+</script>
+</body>
+</html>

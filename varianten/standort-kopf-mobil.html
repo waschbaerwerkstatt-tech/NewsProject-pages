@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Standort-Kopf Mobile — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:1320px;margin:0 auto;padding:48px 24px 90px}
+
+/* Kopf der Schaufenster-Seite */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:12px 0 10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:760px;margin:0}
+.lede .issue-badge{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.lede .issue-badge .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* ============ Varianten-Gitter ============ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:24px;margin-top:36px}
+
+.vcard{background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;padding:18px 18px 20px;
+  box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease}
+.vcard .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.vcard h3{font-size:16.5px;font-weight:700;margin:11px 0 5px}
+.vcard .desc{font-size:12.5px;color:var(--text-dim);margin:0 0 16px;line-height:1.55;min-height:52px}
+
+/* Mobiler Rahmen: simuliert ~390px Bildschirm mit Bottom-Sheet-Kopf */
+.phone-frame{
+  display:flex;justify-content:center;
+  background:
+    radial-gradient(circle at 30% 20%, var(--glow), transparent 44%),
+    radial-gradient(circle at 70% 80%, var(--glow), transparent 44%),
+    repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 40px),
+    var(--bg);
+  border-radius:18px;border:1px solid var(--line);padding:18px;
+  transition:background .4s ease}
+
+/* Bottom-Sheet-Kopf-Simulation: 390px breit, mit Drag-Handle */
+.sheet-head{
+  width:360px;max-width:100%;
+  background:var(--panel-solid);border:1px solid var(--line);border-radius:22px;
+  overflow:hidden;box-shadow:var(--shadow);
+  transition:background .4s ease,border-color .4s ease}
+.drag-handle{display:flex;justify-content:center;padding:10px 0 6px}
+.drag-handle span{width:38px;height:4px;border-radius:999px;background:var(--line-strong)}
+
+/* ============ Gemeinsame Kopf-Bausteine ============ */
+.back{display:inline-flex;align-items:center;gap:5px;color:var(--text-dim);background:none;border:none;
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12px;padding:0}
+.back:hover{color:var(--text)}
+.back .material-symbols-outlined{font-size:16px}
+
+.id-name{font-size:20px;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.id-eyebrow{font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint);margin-bottom:3px}
+
+.pill{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-strong);
+  background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+
+/* Sparkline (mini) */
+.mini-spark{display:flex;align-items:flex-end;gap:2px;height:18px}
+.mini-spark i{width:4px;border-radius:2px;background:var(--accent);opacity:.38;display:block;flex:none}
+.mini-spark i.hot{opacity:1}
+
+/* Trennlinie */
+.sep{border:none;border-top:1px solid var(--line);margin:0}
+
+/* Artikelketten-Vorschau (simuliert) */
+.article-preview{padding:12px 16px;border-top:1px solid var(--line)}
+.article-preview .ap-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text-faint);margin-bottom:8px}
+.art-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.art-row:last-child{border-bottom:none;padding-bottom:0}
+.art-dot{width:7px;height:7px;border-radius:999px;background:var(--accent);flex:none;margin-top:4px}
+.art-title{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--text)}
+.art-meta{font-size:10.5px;color:var(--text-faint);margin-top:2px}
+
+/* ============ Variante 1: Verdichtet, alles sichtbar ============ */
+.v1-inner{padding:12px 16px 14px}
+.v1-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.v1-identity{flex:1;min-width:0}
+/* Website als Icon-Link in der Namenszeile */
+.v1-website-icon{display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:8px;border:1px solid var(--line);
+  background:var(--chip);color:var(--accent);text-decoration:none;flex:none;
+  transition:.13s}
+.v1-website-icon:hover{border-color:var(--accent);background:var(--chip-2)}
+.v1-website-icon .material-symbols-outlined{font-size:15px}
+/* Icon-Meta-Zeile: Träger · Ort · Notfallstufe */
+.v1-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:5px}
+.v1-meta-item{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-dim);font-weight:500}
+.v1-meta-item .material-symbols-outlined{font-size:14px;color:var(--text-faint)}
+.v1-meta-item.pill-chip{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+/* Stat-Strip als kompakte Icon-Chip-Zeile */
+.v1-stat-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;
+  padding-top:10px;border-top:1px solid var(--line)}
+.v1-stat-chip{display:inline-flex;align-items:center;gap:4px;height:25px;padding:0 9px;
+  border-radius:999px;border:1px solid var(--line);background:var(--chip);
+  font-size:11px;font-weight:600;color:var(--text-dim)}
+.v1-stat-chip .material-symbols-outlined{font-size:13px;color:var(--text-faint)}
+.v1-stat-chip b{color:var(--text);font-weight:700;font-family:'Manrope'}
+.v1-activity{display:flex;align-items:center;gap:6px;margin-left:auto}
+.v1-act-cap{font-size:10.5px;font-weight:600;color:var(--text-dim);white-space:nowrap;text-align:right}
+.v1-act-cap b{color:var(--text);font-weight:800;font-family:'Manrope'}
+
+/* ============ Variante 2: Steckbrief einklappbar ============ */
+.v2-inner{padding:12px 16px 0}
+.v2-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.v2-identity{flex:1;min-width:0}
+.v2-kern{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}
+.v2-notfall-chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;
+  border-radius:999px;border:1px solid var(--line);background:var(--chip);
+  font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-strong)}
+.v2-traeger{font-size:11px;color:var(--text-dim);display:inline-flex;align-items:center;gap:4px}
+.v2-traeger .material-symbols-outlined{font-size:13px;color:var(--text-faint)}
+.v2-spark-inline{display:flex;align-items:center;gap:6px}
+.v2-spark-cap{font-size:10.5px;font-weight:600;color:var(--text-dim);white-space:nowrap}
+.v2-spark-cap b{color:var(--text);font-weight:800;font-family:'Manrope'}
+/* Aufklapp-Button */
+.v2-details-btn{display:flex;align-items:center;justify-content:space-between;width:100%;
+  background:none;border:none;cursor:pointer;color:var(--text-dim);
+  padding:10px 16px;font-family:'Inter';font-weight:600;font-size:11.5px;
+  border-top:1px solid var(--line);transition:.13s}
+.v2-details-btn:hover{color:var(--text)}
+.v2-details-btn .lbl{display:flex;align-items:center;gap:6px}
+.v2-details-btn .lbl .material-symbols-outlined{font-size:16px;color:var(--accent)}
+.v2-details-btn .chev{font-size:16px;transition:transform .2s}
+.v2-card.open .v2-details-btn .chev{transform:rotate(180deg)}
+.v2-details-body{display:none;padding:0 16px 14px;border-top:1px solid var(--line)}
+.v2-card.open .v2-details-body{display:block}
+.v2-kpi-row{display:flex;gap:14px;margin-top:10px}
+.v2-kpi{flex:1}
+.v2-kpi .k{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
+.v2-kpi .v{font-size:16px;font-weight:700;font-family:'Manrope';letter-spacing:-.01em;margin-top:2px}
+.v2-kpi .v.muted{color:var(--text-faint);font-style:italic;font-weight:600;font-size:12px}
+
+/* ============ Variante 3: Zwei-Spalten-Steckbrief ============ */
+.v3-inner{padding:12px 16px 14px}
+.v3-layout{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.v3-identity{min-width:0}
+.v3-traeger{font-size:11.5px;color:var(--text-dim);display:flex;align-items:center;gap:4px;margin-top:4px}
+.v3-traeger .material-symbols-outlined{font-size:13px;color:var(--text-faint)}
+.v3-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.v3-chips .pill{font-size:9.5px;padding:2px 8px}
+/* Mini-Grid rechts */
+.v3-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none}
+.v3-kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:62px}
+.v3-kpi .k{font-size:8.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint)}
+.v3-kpi .v{font-size:15px;font-weight:700;font-family:'Manrope';letter-spacing:-.01em;margin-top:2px}
+.v3-kpi .v.muted{font-size:11px;font-style:italic;color:var(--text-faint)}
+/* Sparkline-Zeile darunter */
+.v3-bottom{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.v3-act-cap{font-size:11px;font-weight:600;color:var(--text-dim);flex:1}
+.v3-act-cap b{color:var(--text);font-weight:800;font-family:'Manrope'}
+/* Website-Icon */
+.v3-website-icon{display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:8px;border:1px solid var(--line);
+  background:var(--chip);color:var(--accent);text-decoration:none;flex:none;
+  transition:.13s}
+.v3-website-icon:hover{border-color:var(--accent)}
+.v3-website-icon .material-symbols-outlined{font-size:15px}
+
+/* ============ Variante 4: Stat als Inline-Pillen ============ */
+.v4-inner{padding:10px 16px 14px}
+/* Name + winzige Sparkline nebeneinander */
+.v4-header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px}
+.v4-name-col{flex:1;min-width:0}
+.v4-spark-col{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none;padding-top:2px}
+.v4-spark-mini{display:flex;align-items:flex-end;gap:2px;height:16px}
+.v4-spark-mini i{width:3px;border-radius:2px;background:var(--accent);opacity:.38;display:block}
+.v4-spark-mini i.hot{opacity:1}
+.v4-spark-label{font-size:9.5px;font-weight:600;color:var(--text-faint);white-space:nowrap}
+.v4-spark-label b{color:var(--text-dim)}
+/* Einzige kombinierte Chip-Zeile */
+.v4-chip-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.v4-meta-chip{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px;
+  border-radius:999px;border:1px solid var(--line);background:var(--chip);
+  font-size:10px;font-weight:600;color:var(--text-dim)}
+.v4-meta-chip .material-symbols-outlined{font-size:13px;color:var(--text-faint)}
+.v4-meta-chip b{color:var(--text);font-weight:700;font-family:'Manrope'}
+.v4-meta-chip.accent-pill{color:var(--accent-strong);border-color:transparent;
+  background:color-mix(in srgb, var(--accent) 12%, transparent)}
+.v4-meta-chip.website-chip{color:var(--accent);background:var(--chip)}
+.v4-traeger-row{font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:4px;margin-top:5px;margin-bottom:8px}
+.v4-traeger-row .material-symbols-outlined{font-size:13px;color:var(--text-faint)}
+
+/* ============ Bestand-Variante (Referenz) ============ */
+.ref-inner{padding:12px 16px 14px}
+.ref-back{margin-bottom:8px}
+.id-traeger{font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:5px;margin-top:4px}
+.id-traeger .material-symbols-outlined{font-size:15px;color:var(--text-faint)}
+.id-website{font-size:12.5px;color:var(--accent);display:inline-flex;align-items:center;gap:5px;
+  margin-top:5px;text-decoration:none}
+.id-website .material-symbols-outlined{font-size:15px}
+.id-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.statstrip{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.stat .k{font-size:9px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint)}
+.stat .v{font-size:14px;font-weight:700;font-family:'Manrope';letter-spacing:-.01em;margin-top:2px}
+.mini-activity{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto}
+.mini-cap{font-size:10.5px;font-weight:600;color:var(--text-dim);white-space:nowrap}
+.mini-cap b{color:var(--text);font-weight:800;font-family:'Manrope'}
+
+.foot{margin-top:34px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="lede">
+      <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+      <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Komponenten-Varianten</div>
+      <h1>Standort-Kopf Mobile</h1>
+      <p>Designfrage: Der aktuelle Standort-Kopf auf Mobile stapelt zu viele getrennte Zeilen —
+         Back-Button, Region-Eyebrow, Name, Träger, Website (eigene Zeile), Chip-Zeile (Notfallstufe /
+         Ort / Kinderklinik / Sicherstellungsauftrag) und Stat-Strip (Betten / Fälle / Abt. + Sparkline) —
+         bevor der erste Artikel erscheint. Jede Zeile kostet Bottom-Sheet-Höhe. Diese vier Kandidaten
+         verdichten den Kopf auf unterschiedliche Weise. <b>Gewählt: Variante 1</b> — in
+         <code>hauptansicht.html</code> (<code>standortHead</code>) übernommen (2026-06-18).</p>
+      <span class="issue-badge"><span class="material-symbols-outlined">check_circle</span>Issue #256 · Runde 8 · gewählt: Variante 1 (in hauptansicht.html)</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <div class="grid">
+
+    <!-- Referenz: Bestand -->
+    <div class="vcard" style="border-color:var(--line-strong)">
+      <span class="tag" style="color:var(--text-dim)">Bestand · Referenz</span>
+      <h3>Aktueller Kopf (heute verbaut)</h3>
+      <p class="desc">Alle Zeilen getrennt gestapelt: Träger-Zeile, Website-Zeile (eigene Beschriftung), Chip-Zeile, Stat-Strip. Zeigt, welches Platzproblem die vier Kandidaten lösen.</p>
+      <div class="phone-frame"><div class="sheet-head" id="refCard">
+        <div class="drag-handle"><span></span></div>
+      </div></div>
+    </div>
+
+    <!-- Variante 1: Verdichtet, alles sichtbar (GEWÄHLT, in hauptansicht.html verbaut) -->
+    <div class="vcard" style="border-color:var(--ok)">
+      <span class="tag" style="color:var(--ok-ink);background:var(--ok);border-color:var(--ok)"><span class="material-symbols-outlined" style="font-size:12px;vertical-align:-2px;margin-right:2px">check_circle</span>Variante 1 · gewählt</span>
+      <h3>Verdichtet, alles sichtbar</h3>
+      <p class="desc">Website wird ein Icon-Button (keine Beschriftung). Träger · Ort · Notfallstufe als eine umbrechende Icon-Meta-Zeile. Stat-Strip als kompakte Icon-Chip-Zeile. Nichts versteckt. <b>In <code style="font-family:ui-monospace,Menlo,monospace;font-size:11px;background:var(--chip);border:1px solid var(--line);border-radius:5px;padding:0 4px">hauptansicht.html</code> übernommen.</b></p>
+      <div class="phone-frame"><div class="sheet-head" id="v1Card">
+        <div class="drag-handle"><span></span></div>
+      </div></div>
+    </div>
+
+    <!-- Variante 2: Steckbrief einklappbar -->
+    <div class="vcard">
+      <span class="tag">Variante 2 · neu</span>
+      <h3>Steckbrief einklappbar</h3>
+      <p class="desc">Nur Kernzeile (Name / Träger / Notfallstufe) + Sparkline sichtbar; die Kennzahlen (Betten / Fälle / Abt.) hinter einem „Steckbrief"-Aufklapp. Klickbar zum Ausprobieren.</p>
+      <div class="phone-frame"><div class="sheet-head v2-card" id="v2Card">
+        <div class="drag-handle"><span></span></div>
+      </div></div>
+    </div>
+
+    <!-- Variante 3: Zwei-Spalten-Steckbrief -->
+    <div class="vcard">
+      <span class="tag">Variante 3 · neu</span>
+      <h3>Zwei-Spalten-Steckbrief</h3>
+      <p class="desc">Identität links, Kennzahlen als 2×2-Mini-Grid rechts daneben, Sparkline in einer schmalen Zeile darunter. Weniger Höhe durch Nebeneinander statt Stapeln.</p>
+      <div class="phone-frame"><div class="sheet-head" id="v3Card">
+        <div class="drag-handle"><span></span></div>
+      </div></div>
+    </div>
+
+    <!-- Variante 4: Stat als Inline-Pillen -->
+    <div class="vcard">
+      <span class="tag">Variante 4 · neu</span>
+      <h3>Stat als Inline-Pillen</h3>
+      <p class="desc">Betten / Fälle / Abt. als kleine Icon-Pillen in die Chip-Zeile integriert — kein eigener Strip. Sparkline winzig neben dem Namen. Dichteste Variante.</p>
+      <div class="phone-frame"><div class="sheet-head" id="v4Card">
+        <div class="drag-handle"><span></span></div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    Schaufenster, kein Produktcode. Beispieldaten: Klinikum Ernst von Bergmann, Potsdam (aus
+    <code>data/kliniken.geojson</code>). Artikel-Caption und Sparkline-Titel verwenden die neue
+    Terminologie: einzelne Nachricht = „Artikel", Kette = „Artikelkette".
+    <b>Entschieden:</b> Variante 1 ist in <code>hauptansicht.html</code> (<code>standortHead</code>)
+    verbaut und im PRD <code>docs/prd/karten-frontend.md</code> vermerkt; die anderen drei Kandidaten
+    bleiben als Vergleich auffindbar. Stand: 2026-06-18 · Issue #256 Runde 8.
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   Beispieldaten: Klinikum Ernst von Bergmann, Potsdam
+   Echte Daten aus data/kliniken.geojson — nur fuer Layout belastbar.
+   ===================================================================== */
+const KL = {
+  name: "Klinikum Ernst von Bergmann",
+  city: "Potsdam",
+  region: "Brandenburg",
+  traeger: "öffentlich",
+  traeger_typ: "apartment", /* material icon */
+  website: "http://www.klinikumevb.de",
+  beds: 753,
+  notfall: 3,
+  faelle: 38853,
+  abteilungen: 15,
+  kinder: false,
+  sicherstellung: false
+};
+
+/* Sparkline-Daten: Artikel je Monat (Jul 2025 – Jun 2026).
+   Echte Verteilung aus den developments: Mai=8, Jun=2, Apr=1, Mrz=1, Feb=1; Rest=0 */
+const SPARK = [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 8, 2];
+/* 90-Tage-Artikel (ab 2026-03-19): 12 */
+const N90 = 12;
+
+const fmtNum = n => n ? n.toLocaleString("de-DE") : "k. A.";
+
+function notfallLabel(n) {
+  return {0:"Keine Notfallstufe",1:"Basisnotfall (St. 1)",2:"Erweitert (St. 2)",3:"Umfassend (St. 3)",9:"Spezialversorgung"}[n] || "Notfallstufe k. A.";
+}
+
+function miniSparkBars(cls) {
+  const max = Math.max(1, ...SPARK);
+  const heights = cls === "v4" ? [12, 2] : [18, 3]; /* [maxH, minH] */
+  return SPARK.map(c => {
+    const v = c > 0 ? (heights[1] + Math.round(c / max * (heights[0] - heights[1]))) : heights[1];
+    return `<i class="${c > 0 ? 'hot' : ''}" style="height:${v}px"></i>`;
+  }).join("");
+}
+
+/* ---- Vorschau-Artikel (simuliert, 2 Stück für alle Varianten) ---- */
+function articlePreview() {
+  return `<div class="article-preview">
+    <div class="ap-label">Artikelketten</div>
+    <div class="art-row">
+      <div class="art-dot"></div>
+      <div>
+        <div class="art-title">Krankenhaus Königs Wusterhausen: Achenbach schließt medizinische Abteilung</div>
+        <div class="art-meta">Märkisches Medienhaus · 8. Jun. 2026</div>
+      </div>
+    </div>
+    <div class="art-row">
+      <div class="art-dot"></div>
+      <div>
+        <div class="art-title">Brandenburgs Gesundheitsminister warnt: weitere Klinikschließungen denkbar</div>
+        <div class="art-meta">MedInfoWeb News · 1. Jun. 2026</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================================================================
+   Bestand (Referenz)
+   ================================================================ */
+function buildRef(el) {
+  el.insertAdjacentHTML("beforeend", `
+    <div class="ref-inner">
+      <div class="ref-back">
+        <button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Meldungen</button>
+      </div>
+      <div class="id-eyebrow">${KL.region}</div>
+      <h2 class="id-name">${KL.name}</h2>
+      <div class="id-traeger"><span class="material-symbols-outlined">apartment</span>${KL.traeger}</div>
+      <a class="id-website" href="${KL.website}" target="_blank" rel="noopener">
+        <span class="material-symbols-outlined">language</span>Website
+      </a>
+      <div class="id-chips">
+        <span class="pill">${notfallLabel(KL.notfall)}</span>
+        <span class="pill">${KL.city}</span>
+      </div>
+      <div class="statstrip">
+        <div class="stat"><div class="k">Betten</div><div class="v">${fmtNum(KL.beds)}</div></div>
+        <div class="stat"><div class="k">Fälle / J.</div><div class="v">${fmtNum(KL.faelle)}</div></div>
+        <div class="stat"><div class="k">Abteil.*</div><div class="v">${KL.abteilungen}</div></div>
+        <div class="mini-activity">
+          <div class="mini-cap"><b>${N90}</b> Artikel · 90 Tage</div>
+          <div class="mini-spark" title="Artikel je Monat">${miniSparkBars()}</div>
+        </div>
+      </div>
+    </div>
+    ${articlePreview()}
+  `);
+}
+
+/* ================================================================
+   Variante 1: Verdichtet, alles sichtbar
+   - Website → Icon-Button
+   - Träger · Ort · Notfallstufe → eine umbrechende Icon-Meta-Zeile
+   - Stat-Strip → kompakte Icon-Chip-Zeile
+   ================================================================ */
+function buildV1(el) {
+  el.insertAdjacentHTML("beforeend", `
+    <div class="v1-inner">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Meldungen</button>
+        <a class="v1-website-icon" href="${KL.website}" target="_blank" rel="noopener"
+           title="Website: klinikumevb.de">
+          <span class="material-symbols-outlined">language</span>
+        </a>
+      </div>
+      <div class="v1-top">
+        <div class="v1-identity">
+          <div class="id-eyebrow">${KL.region}</div>
+          <h2 class="id-name">${KL.name}</h2>
+          <div class="v1-meta-row">
+            <span class="v1-meta-item">
+              <span class="material-symbols-outlined">apartment</span>${KL.traeger}
+            </span>
+            <span class="v1-meta-item">
+              <span class="material-symbols-outlined">location_on</span>${KL.city}
+            </span>
+            <span class="v1-meta-item pill-chip">${notfallLabel(KL.notfall)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="v1-stat-row">
+        <span class="v1-stat-chip">
+          <span class="material-symbols-outlined">bed</span><b>${fmtNum(KL.beds)}</b>&thinsp;Betten
+        </span>
+        <span class="v1-stat-chip">
+          <span class="material-symbols-outlined">person</span><b>${fmtNum(KL.faelle)}</b>&thinsp;Fälle/J.
+        </span>
+        <span class="v1-stat-chip">
+          <span class="material-symbols-outlined">home_health</span><b>${KL.abteilungen}</b>&thinsp;Abt.
+        </span>
+        <div class="v1-activity">
+          <div class="v1-act-cap"><b>${N90}</b> Artikel · 90 Tage</div>
+          <div class="mini-spark" title="Artikel je Monat">${miniSparkBars()}</div>
+        </div>
+      </div>
+    </div>
+    ${articlePreview()}
+  `);
+}
+
+/* ================================================================
+   Variante 2: Steckbrief einklappbar
+   - Kernzeile: Name + Träger-Chip + Notfallstufe-Chip + Sparkline
+   - Kennzahlen hinter details/summary
+   ================================================================ */
+function buildV2(el) {
+  el.insertAdjacentHTML("beforeend", `
+    <div class="v2-inner">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Meldungen</button>
+      </div>
+      <div class="v2-top">
+        <div class="v2-identity" style="flex:1;min-width:0">
+          <div class="id-eyebrow">${KL.region}</div>
+          <h2 class="id-name">${KL.name}</h2>
+          <div class="v2-kern">
+            <span class="v2-traeger">
+              <span class="material-symbols-outlined">apartment</span>${KL.traeger}
+            </span>
+            <span class="v2-notfall-chip">${notfallLabel(KL.notfall)}</span>
+          </div>
+        </div>
+        <div class="v2-spark-inline" style="flex:none;flex-direction:column;align-items:flex-end;gap:4px;padding-top:18px">
+          <div class="v2-spark-cap"><b>${N90}</b> Artikel · 90 T.</div>
+          <div class="mini-spark" title="Artikel je Monat">${miniSparkBars()}</div>
+        </div>
+      </div>
+    </div>
+    <button class="v2-details-btn" id="v2Btn">
+      <span class="lbl"><span class="material-symbols-outlined">bar_chart</span>Steckbrief</span>
+      <span class="material-symbols-outlined chev">expand_more</span>
+    </button>
+    <div class="v2-details-body" id="v2Body">
+      <div class="v2-kpi-row">
+        <div class="v2-kpi"><div class="k">Betten</div><div class="v">${fmtNum(KL.beds)}</div></div>
+        <div class="v2-kpi"><div class="k">Fälle / J.</div><div class="v">${fmtNum(KL.faelle)}</div></div>
+        <div class="v2-kpi"><div class="k">Abteil.</div><div class="v">${KL.abteilungen}</div></div>
+      </div>
+      <div style="margin-top:10px;font-size:11.5px;color:var(--text-dim);display:flex;align-items:center;gap:5px">
+        <span class="material-symbols-outlined" style="font-size:14px;color:var(--accent)">language</span>
+        <a href="${KL.website}" target="_blank" rel="noopener" style="color:var(--accent);font-size:11.5px;text-decoration:none">klinikumevb.de</a>
+      </div>
+    </div>
+    ${articlePreview()}
+  `);
+  document.getElementById("v2Btn").addEventListener("click", () => {
+    el.classList.toggle("open");
+  });
+}
+
+/* ================================================================
+   Variante 3: Zwei-Spalten-Steckbrief
+   - Identität links, Kennzahlen 2×2-Mini-Grid rechts
+   - Sparkline in schmaler Zeile darunter
+   ================================================================ */
+function buildV3(el) {
+  el.insertAdjacentHTML("beforeend", `
+    <div class="v3-inner">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Meldungen</button>
+        <a class="v3-website-icon" href="${KL.website}" target="_blank" rel="noopener" title="klinikumevb.de">
+          <span class="material-symbols-outlined">language</span>
+        </a>
+      </div>
+      <div class="v3-layout">
+        <div class="v3-identity">
+          <div class="id-eyebrow">${KL.region}</div>
+          <h2 class="id-name" style="font-size:18px">${KL.name}</h2>
+          <div class="v3-traeger">
+            <span class="material-symbols-outlined">apartment</span>${KL.traeger}
+          </div>
+          <div class="v3-chips">
+            <span class="pill">${notfallLabel(KL.notfall)}</span>
+            <span class="pill">${KL.city}</span>
+          </div>
+        </div>
+        <div class="v3-grid">
+          <div class="v3-kpi"><div class="k">Betten</div><div class="v">${fmtNum(KL.beds)}</div></div>
+          <div class="v3-kpi"><div class="k">Fälle/J.</div><div class="v">${Math.round(KL.faelle/1000)}k</div></div>
+          <div class="v3-kpi"><div class="k">Abt.</div><div class="v">${KL.abteilungen}</div></div>
+          <div class="v3-kpi"><div class="k">Typ</div><div class="v muted">öfftl.</div></div>
+        </div>
+      </div>
+      <div class="v3-bottom">
+        <div class="v3-act-cap"><b>${N90}</b> Artikel · 90 Tage</div>
+        <div class="mini-spark" title="Artikel je Monat">${miniSparkBars()}</div>
+      </div>
+    </div>
+    ${articlePreview()}
+  `);
+}
+
+/* ================================================================
+   Variante 4: Stat als Inline-Pillen (dichteste Variante)
+   - Name + winzige Sparkline nebeneinander (eine Zeile)
+   - Träger-Zeile (klein)
+   - Eine kombinierte Chip-Zeile: Notfallstufe + Ort + Betten-Pille + Fälle-Pille + Abt-Pille + Website-Pille
+   ================================================================ */
+function buildV4(el) {
+  el.insertAdjacentHTML("beforeend", `
+    <div class="v4-inner">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+        <button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Meldungen</button>
+      </div>
+      <div class="v4-header-row">
+        <div class="v4-name-col">
+          <div class="id-eyebrow">${KL.region}</div>
+          <h2 class="id-name" style="font-size:19px;margin-top:2px">${KL.name}</h2>
+        </div>
+        <div class="v4-spark-col">
+          <div class="v4-spark-mini" title="Artikel je Monat">${miniSparkBars("v4")}</div>
+          <div class="v4-spark-label"><b>${N90}</b> Artikel · 90 T.</div>
+        </div>
+      </div>
+      <div class="v4-traeger-row">
+        <span class="material-symbols-outlined">apartment</span>${KL.traeger} · ${KL.city}
+      </div>
+      <div class="v4-chip-row">
+        <span class="v4-meta-chip accent-pill">${notfallLabel(KL.notfall)}</span>
+        <span class="v4-meta-chip">
+          <span class="material-symbols-outlined">bed</span><b>${fmtNum(KL.beds)}</b>
+        </span>
+        <span class="v4-meta-chip">
+          <span class="material-symbols-outlined">person</span><b>${Math.round(KL.faelle/1000)}k</b>&thinsp;F/J
+        </span>
+        <span class="v4-meta-chip">
+          <span class="material-symbols-outlined">home_health</span><b>${KL.abteilungen}</b>&thinsp;Abt.
+        </span>
+        <a class="v4-meta-chip website-chip" href="${KL.website}" target="_blank" rel="noopener" title="klinikumevb.de">
+          <span class="material-symbols-outlined">language</span>Web
+        </a>
+      </div>
+    </div>
+    ${articlePreview()}
+  `);
+}
+
+/* ---- Aufbau ---- */
+buildRef(document.getElementById("refCard"));
+buildV1(document.getElementById("v1Card"));
+buildV2(document.getElementById("v2Card"));
+buildV3(document.getElementById("v3Card"));
+buildV4(document.getElementById("v4Card"));
+
+/* ---- Theme-Toggle ---- */
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const isDark = document.documentElement.classList.contains("theme-dunkel");
+  document.documentElement.className = isDark ? "theme-hell" : "theme-dunkel";
+  document.getElementById("themeIcon").textContent = isDark ? "light_mode" : "dark_mode";
+  document.getElementById("themeLabel").textContent = isDark ? "Hell" : "Dunkel";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kalendarische Suche · Mobile — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;--panel:rgba(22,23,28,0.80);--panel-solid:#16171c;--card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;--chip-2:#23242b;--line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;--text-dim:#a7a8b2;--text-faint:#6f707b;--accent:#8ab0d9;--accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;--glow:rgba(138,176,217,0.22);--shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;
+}
+html.theme-hell{
+  --bg:#eef0f2;--panel:rgba(255,255,255,0.88);--panel-solid:#ffffff;--card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;--chip-2:#e6e8ee;--line:rgba(15,20,28,0.10);--line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;--text-dim:#5b616d;--text-faint:#9aa0ab;--accent:#2f6fb0;--accent-strong:#255c97;
+  --accent-ink:#ffffff;--glow:rgba(47,111,176,0.14);--shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:52px 24px 90px}
+.lede{position:relative}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin-bottom:10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:740px;margin:0}
+.lede code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.themebtn{position:absolute;top:0;right:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel-solid);color:var(--text-dim);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12px;transition:.15s}
+.themebtn:hover{color:var(--text);border-color:var(--line-strong)}
+.themebtn .material-symbols-outlined{font-size:17px;color:var(--accent)}
+
+.status-line{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:12.5px;font-weight:600;
+  color:var(--text-dim);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.status-line .dot{width:8px;height:8px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.status-line b{color:var(--text)}
+.effect{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.effect .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.effect b{color:var(--text)}
+
+.sectionhead{margin-top:46px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding-bottom:12px}
+.sectionhead h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.sectionhead .num{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.sectionhead p{flex-basis:100%;font-size:13px;color:var(--text-dim);line-height:1.55;margin:0;max-width:760px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;margin-top:22px;align-items:start}
+.variant{background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;
+  padding:18px 18px 20px;box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease;
+  display:flex;flex-direction:column}
+.variant .tag{display:inline-flex;align-items:center;align-self:flex-start;gap:5px;font-size:10px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--accent-strong);background:var(--chip);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.variant h3{font-size:15.5px;font-weight:700;margin:11px 0 5px}
+.variant p{font-size:12.5px;color:var(--text-dim);margin:0 0 16px;line-height:1.5}
+.variant .stage{margin-top:auto}
+.variant .hintrow{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:11px;color:var(--text-faint);line-height:1.45}
+.variant .hintrow .material-symbols-outlined{font-size:15px;color:var(--text-dim);flex:none}
+
+/* ============ Telefon-Rahmen (wie filterleiste-mobil.html) ============ */
+.phone{width:100%;max-width:340px;margin:0 auto;border-radius:30px;border:1px solid var(--line-strong);
+  background:var(--bg);box-shadow:var(--shadow);padding:9px;transition:background .4s ease}
+.phone-screen{position:relative;border-radius:22px;border:1px solid var(--line);background:var(--bg);overflow:hidden;
+  transition:background .4s ease;height:430px}
+.phone-status{display:flex;align-items:center;justify-content:space-between;padding:7px 16px 3px;
+  font-size:10px;font-weight:700;color:var(--text-faint)}
+.phone-status .dots{display:flex;gap:3px}
+.phone-status .dots i{width:4px;height:4px;border-radius:999px;background:var(--text-faint);display:inline-block}
+
+.m-header{display:flex;align-items:center;gap:9px;padding:8px 12px 4px}
+.m-header .logo{width:26px;height:26px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);flex:none}
+.m-header .logo .material-symbols-outlined{font-size:16px}
+.m-header .msearch{flex:1;display:flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);color:var(--text-faint);font-size:11.5px;font-weight:500}
+.m-header .msearch .material-symbols-outlined{font-size:16px}
+
+.m-filterbar{display:flex;align-items:center;gap:7px;padding:8px 12px 12px;overflow-x:auto;scrollbar-width:none}
+.m-filterbar::-webkit-scrollbar{display:none}
+
+/* Bausteine: Trigger, Preset-Segment kompakt */
+.f-trigger{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;flex:none;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);font-size:12.5px;
+  font-weight:600;box-shadow:var(--shadow);cursor:pointer;white-space:nowrap;transition:border-color .2s}
+.f-trigger>.material-symbols-outlined{font-size:17px;color:var(--text-dim)}
+.f-trigger .caret{margin-left:-2px;font-size:18px;color:var(--text-dim)}
+.f-trigger.active{border-color:var(--accent)}
+.f-trigger.active>.material-symbols-outlined:first-child{color:var(--accent)}
+
+.preset-seg{display:inline-flex;align-items:center;height:34px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);padding:3px;gap:2px;flex:none;transition:opacity .3s}
+.preset-seg button{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:28px;padding:0 9px;
+  border:none;border-radius:999px;background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;
+  cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.preset-seg button:hover{color:var(--text)}
+.preset-seg button.on,.preset-seg button.on:hover{background:var(--accent);color:var(--accent-ink)}
+.preset-seg.dimmed{opacity:.42}
+
+/* Karten-Andeutung */
+.m-canvas{flex:1;position:relative;overflow:hidden;min-height:90px;
+  background:radial-gradient(110px 80px at 30% 35%,var(--glow),transparent 70%),
+    radial-gradient(130px 90px at 78% 70%,var(--glow),transparent 70%),var(--bg);border-top:1px solid var(--line)}
+.m-canvas .pin{position:absolute;width:11px;height:11px;border-radius:999px;background:var(--accent);
+  border:2px solid var(--bg);box-shadow:0 0 0 3px var(--glow)}
+.m-canvas .pin.a{left:28%;top:38%}.m-canvas .pin.b{left:62%;top:30%}.m-canvas .pin.c{left:74%;top:64%}
+.phone-inner{display:flex;flex-direction:column;height:100%}
+
+/* ============ Bottom-Sheet ============ */
+.scrim{position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.show{opacity:1;pointer-events:auto}
+.m-sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--panel-solid);border:1px solid var(--line);
+  border-bottom:none;border-radius:20px 20px 0 0;padding:10px 16px 18px;box-shadow:0 -16px 40px -16px rgba(0,0,0,.5);
+  transform:translateY(101%);transition:transform .28s cubic-bezier(.4,.05,.2,1)}
+.m-sheet.open{transform:translateY(0)}
+.m-sheet .grab{width:36px;height:4px;border-radius:999px;background:var(--line-strong);margin:2px auto 12px}
+.m-sheet .stitle{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text);margin-bottom:14px}
+.m-sheet .stitle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+.m-sheet .srow-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin:0 0 8px}
+
+/* Preset-Reihe im Sheet (vollbreit) */
+.sheet-presets{display:flex;gap:7px;margin-bottom:6px;transition:opacity .3s}
+.sheet-presets button{flex:1;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--chip);
+  color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;cursor:pointer;transition:.15s}
+.sheet-presets button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.sheet-presets.dimmed{opacity:.42}
+
+.sheet-or{display:flex;align-items:center;gap:9px;margin:14px 0;color:var(--text-faint);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.sheet-or::before,.sheet-or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* Ebenen-Segment im Sheet (vollbreit) */
+.sheet-lvl{display:flex;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--panel);padding:3px;gap:3px;margin-bottom:14px}
+.sheet-lvl button{flex:1;border:none;border-radius:9px;background:none;color:var(--text-dim);font-family:'Inter';
+  font-weight:600;font-size:12px;cursor:pointer;transition:.15s}
+.sheet-lvl button.on{background:var(--accent-strong);color:var(--accent-ink)}
+
+/* Perioden im Sheet: Chips bzw. Raster */
+.sheet-period{display:flex;flex-wrap:wrap;gap:7px;max-height:120px;overflow-y:auto;transition:opacity .3s}
+.sheet-period button{height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--chip);
+  color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;cursor:pointer;transition:.15s;white-space:nowrap}
+.sheet-period button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.sheet-period.grid{display:grid;grid-template-columns:repeat(4,1fr);max-height:none}
+.sheet-period.grid button{height:36px;border-radius:10px;padding:0}
+.sheet-period.grid.q{grid-template-columns:repeat(2,1fr)}
+.sheet-dim{opacity:.42}
+
+.sheet-apply{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:40px;margin-top:16px;border:none;
+  border-radius:12px;background:var(--accent);color:var(--accent-ink);font-family:'Inter';font-weight:700;font-size:13px;cursor:pointer}
+.sheet-apply .material-symbols-outlined{font-size:18px}
+
+.foot{margin-top:48px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lede">
+    <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+    <button class="themebtn" id="themeBtn"><span class="material-symbols-outlined" id="themeIcon">light_mode</span><span id="themeLabel">Hell</span></button>
+    <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Kalendarische Suche · Achse 4 — Mobile</div>
+    <h1 style="margin-top:10px">Kalendarische Suche — mobile Bottom-Sheets</h1>
+    <p>Auf dem Telefon ist für Ebene + Periode kein Platz in der Zeile. Die kalendarische Suche lebt deshalb in einem
+       <b>Bottom-Sheet</b> hinter einer schmalen Zeit-Pille. Drei Aufbauten im ~340-px-Telefonrahmen: ein
+       <b>kombiniertes Sheet</b> (Presets + kalendarisch in einem), ein <b>schrittweises Sheet</b> (erst Ebene, dann
+       Periode) und eine <b>kompakte Zeile</b> mit Ebenen-Pille plus Perioden-Sheet. Tippe die Zeit-Pille im Rahmen,
+       um das Sheet zu öffnen. Geteilter Zustand, beide Themes umschaltbar.</p>
+    <span class="status-line"><span class="dot"></span><b>Status:</b>&nbsp;offen. <b>Stand:</b>&nbsp;2026-06-23</span>
+    <div class="effect"><span class="material-symbols-outlined">event</span><span id="fxText"></span></div>
+  </div>
+
+  <div class="sectionhead">
+    <span class="num">Mobile</span>
+    <h2>Drei Sheet-Aufbauten</h2>
+    <p>Presets und kalendarische Suche bleiben gegenseitig exklusiv — im Sheet wird die ruhende Seite gedimmt. Jede
+       Variante öffnet ihr eigenes Sheet; der gewählte Zustand spiegelt in alle Rahmen.</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- M1 Kombiniertes Sheet -->
+    <div class="variant">
+      <span class="tag">Variante M1</span>
+      <h3>Kombiniertes Sheet (Presets + kalendarisch)</h3>
+      <p>Ein Sheet zeigt oben die Schnellfilter, darunter — getrennt durch „oder“ — die kalendarische Suche. Wer
+         eine Periode wählt, dimmt die Presets und umgekehrt. Alles auf einer Fläche, etwas hoch.</p>
+      <div class="stage">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-inner">
+              <div class="phone-status"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="m-header">
+                <span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>
+                <span class="msearch"><span class="material-symbols-outlined">search</span>Klinik, Träger, Ort …</span>
+              </div>
+              <div class="m-filterbar">
+                <button class="f-trigger js-open" data-sheet="m1" type="button">
+                  <span class="material-symbols-outlined">calendar_month</span><span class="js-pill-val">Gesamt</span>
+                  <span class="material-symbols-outlined caret">expand_more</span>
+                </button>
+                <button class="f-trigger" type="button"><span class="material-symbols-outlined">sell</span>Themen</button>
+              </div>
+              <div class="m-canvas"><span class="pin a"></span><span class="pin b"></span><span class="pin c"></span></div>
+            </div>
+            <div class="scrim js-scrim" data-sheet="m1"></div>
+            <div class="m-sheet js-sheet" id="sheet-m1">
+              <div class="grab"></div>
+              <div class="stitle"><span class="material-symbols-outlined">schedule</span>Zeitraum · 2026</div>
+              <div class="srow-label">Schnellfilter</div>
+              <div class="sheet-presets js-preset" role="group" aria-label="Schnellfilter">
+                <button data-days="7" type="button">7 Tage</button>
+                <button data-days="30" type="button">30 Tage</button>
+                <button data-days="0" type="button">Gesamt</button>
+              </div>
+              <div class="sheet-or">oder kalendarisch</div>
+              <div class="sheet-lvl js-lvl" role="group" aria-label="Zeitebene">
+                <button data-lvl="kw" type="button">KW</button>
+                <button data-lvl="monat" type="button">Monat</button>
+                <button data-lvl="quartal" type="button">Quartal</button>
+              </div>
+              <div class="sheet-period js-period"></div>
+              <button class="sheet-apply js-close" data-sheet="m1" type="button"><span class="material-symbols-outlined">check</span>Übernehmen</button>
+            </div>
+          </div>
+        </div>
+        <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Tippe die Zeit-Pille. Eine Periode wählen dimmt die Presets.</div>
+      </div>
+    </div>
+
+    <!-- M2 Schrittweises Sheet -->
+    <div class="variant">
+      <span class="tag">Variante M2</span>
+      <h3>Schrittweises Sheet (Ebene → Periode)</h3>
+      <p>Zwei Schritte: erst die Ebene (KW/Monat/Quartal), dann erscheint das Periodenraster passend dazu. Weniger
+         auf einmal sichtbar, klarere Führung, gut für kleine Schirme.</p>
+      <div class="stage">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-inner">
+              <div class="phone-status"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="m-header">
+                <span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>
+                <span class="msearch"><span class="material-symbols-outlined">search</span>Klinik, Träger, Ort …</span>
+              </div>
+              <div class="m-filterbar">
+                <div class="preset-seg js-preset" role="group" aria-label="Schnellfilter">
+                  <button data-days="7" type="button">7T</button>
+                  <button data-days="30" type="button">30T</button>
+                  <button data-days="0" type="button">Ges.</button>
+                </div>
+                <button class="f-trigger js-open" data-sheet="m2" type="button">
+                  <span class="material-symbols-outlined">event</span><span class="js-pill-val-cal">Periode</span>
+                </button>
+              </div>
+              <div class="m-canvas"><span class="pin a"></span><span class="pin b"></span><span class="pin c"></span></div>
+            </div>
+            <div class="scrim js-scrim" data-sheet="m2"></div>
+            <div class="m-sheet js-sheet" id="sheet-m2">
+              <div class="grab"></div>
+              <div class="stitle"><span class="material-symbols-outlined">calendar_month</span>Kalendarisch · 2026</div>
+              <div class="srow-label">Schritt 1 · Ebene</div>
+              <div class="sheet-lvl js-lvl" role="group" aria-label="Zeitebene">
+                <button data-lvl="kw" type="button">KW</button>
+                <button data-lvl="monat" type="button">Monat</button>
+                <button data-lvl="quartal" type="button">Quartal</button>
+              </div>
+              <div class="srow-label">Schritt 2 · Periode (<span class="js-plabel">Monat</span>)</div>
+              <div class="sheet-period grid js-period-grid"></div>
+              <button class="sheet-apply js-close" data-sheet="m2" type="button"><span class="material-symbols-outlined">check</span>Übernehmen</button>
+            </div>
+          </div>
+        </div>
+        <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Presets stehen in der Zeile; die Periode wohnt im Sheet hinter der Pille.</div>
+      </div>
+    </div>
+
+    <!-- M3 Kompakte Zeile + Perioden-Sheet -->
+    <div class="variant">
+      <span class="tag">Variante M3</span>
+      <h3>Kompakte Zeile + Perioden-Sheet</h3>
+      <p>Die Ebene steht als sehr schmale Segment-Pille direkt in der Zeile; nur die — potenziell lange —
+         Periodenliste öffnet sich im Sheet. Die Ebene bleibt sichtbar, das Sheet wird klein.</p>
+      <div class="stage">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="phone-inner">
+              <div class="phone-status"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="m-header">
+                <span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>
+                <span class="msearch"><span class="material-symbols-outlined">search</span>Klinik, Träger, Ort …</span>
+              </div>
+              <div class="m-filterbar">
+                <div class="preset-seg js-preset" role="group" aria-label="Schnellfilter">
+                  <button data-days="7" type="button">7T</button>
+                  <button data-days="30" type="button">30T</button>
+                  <button data-days="0" type="button">Ges.</button>
+                </div>
+                <div class="preset-seg js-lvl" role="group" aria-label="Zeitebene" style="border-color:var(--line-strong)">
+                  <button data-lvl="kw" type="button">KW</button>
+                  <button data-lvl="monat" type="button">M</button>
+                  <button data-lvl="quartal" type="button">Q</button>
+                </div>
+                <button class="f-trigger js-open" data-sheet="m3" type="button">
+                  <span class="material-symbols-outlined">event</span><span class="js-pill-val-cal">wählen</span>
+                </button>
+              </div>
+              <div class="m-canvas"><span class="pin a"></span><span class="pin b"></span><span class="pin c"></span></div>
+            </div>
+            <div class="scrim js-scrim" data-sheet="m3"></div>
+            <div class="m-sheet js-sheet" id="sheet-m3">
+              <div class="grab"></div>
+              <div class="stitle"><span class="material-symbols-outlined">event</span>Periode wählen · <span class="js-plabel">Monat</span> 2026</div>
+              <div class="sheet-period js-period"></div>
+              <button class="sheet-apply js-close" data-sheet="m3" type="button"><span class="material-symbols-outlined">check</span>Übernehmen</button>
+            </div>
+          </div>
+        </div>
+        <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Ebene direkt in der Zeile; nur die Periodenliste klappt als kleines Sheet auf.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    Varianten-Schaufenster, kein Produktcode. Geteilter Zustand: <code>preset</code> (7/30/0), <code>ebene</code>
+    (kw/monat/quartal) und <code>periode</code>. Eine Periode wählen setzt die Presets zurück (im Sheet sichtbar
+    gedimmt) und umgekehrt — exklusiv wie auf dem Desktop. Status der Gruppe: <b>offen</b>. Stand: 2026-06-23.
+  </div>
+
+</div>
+
+<script>
+const MONATE=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const MONATE_LANG=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const PERIODEN={
+  kw:    Array.from({length:26},(_,i)=>"KW "+String(i+1).padStart(2,"0")),
+  monat: MONATE, quartal:["Q1","Q2","Q3","Q4"]
+};
+const EBENE_DD={kw:"KW",monat:"Monat",quartal:"Quartal"};
+const PRESET_SHORT={7:"7 Tage",30:"30 Tage",0:"Gesamt"};
+let preset=0;
+let ebene="monat";
+let periode=-1;
+
+function periodVal(){
+  if(periode<0)return null;
+  if(ebene==="kw")return "KW "+String(periode+1).padStart(2,"0");
+  if(ebene==="monat")return MONATE_LANG[periode];
+  return "Quartal "+(periode+1);
+}
+
+function renderPeriods(){
+  document.querySelectorAll(".js-period").forEach(box=>{
+    box.innerHTML=PERIODEN[ebene].map((p,i)=>
+      `<button data-i="${i}" class="${i===periode?"on":""}" type="button">${p}</button>`).join("");
+  });
+  document.querySelectorAll(".js-period-grid").forEach(box=>{
+    box.classList.toggle("q",ebene==="quartal");
+    box.innerHTML=PERIODEN[ebene].map((p,i)=>
+      `<button data-i="${i}" class="${i===periode?"on":""}" type="button">${p}</button>`).join("");
+  });
+}
+
+function syncAll(){
+  const calActive=periode>=0;
+  /* Presets (Segment + Sheet-Reihe) */
+  document.querySelectorAll(".js-preset button").forEach(b=>{
+    b.classList.toggle("on",!calActive && Number(b.dataset.days)===preset);
+  });
+  document.querySelectorAll(".js-preset").forEach(box=>box.classList.toggle("dimmed",calActive));
+  /* Ebenen-Segmente */
+  document.querySelectorAll(".js-lvl button[data-lvl]").forEach(b=>{
+    b.classList.toggle("on",b.dataset.lvl===ebene);
+  });
+  document.querySelectorAll(".js-plabel").forEach(l=>{ l.textContent=EBENE_DD[ebene]; });
+  renderPeriods();
+  /* Perioden-Bereiche im Sheet dimmen, wenn kein Periode/Preset aktiv? -> nur Preset dimmt */
+  /* Trigger-Beschriftung */
+  const val=periodVal();
+  document.querySelectorAll(".js-pill-val").forEach(el=>{ el.textContent=val?val:PRESET_SHORT[preset]; });
+  document.querySelectorAll(".js-pill-val-cal").forEach(el=>{ el.textContent=val?val:"Periode"; });
+  document.querySelectorAll(".js-open").forEach(el=>el.classList.toggle("active",calActive));
+  /* Wirkungs-Text */
+  const fx=document.getElementById("fxText");
+  if(val){ fx.innerHTML="Kalendarisch: <b>"+val+"</b> · 2026 — Presets zurückgesetzt."; }
+  else{ fx.innerHTML="Schnellfilter: <b>"+PRESET_SHORT[preset]+"</b> — keine Periode gewählt."; }
+}
+
+function setPreset(d){ preset=d; periode=-1; syncAll(); }
+function setEbene(e){ if(ebene!==e){ ebene=e; periode=-1; } syncAll(); }
+function setPeriode(i){ periode=i; syncAll(); }
+
+document.querySelectorAll(".js-preset button").forEach(b=>{
+  b.addEventListener("click",()=>setPreset(Number(b.dataset.days)));
+});
+document.querySelectorAll(".js-lvl button[data-lvl]").forEach(b=>{
+  b.addEventListener("click",()=>setEbene(b.dataset.lvl));
+});
+document.addEventListener("click",e=>{
+  const chip=e.target.closest(".js-period [data-i], .js-period-grid [data-i]");
+  if(chip){ setPeriode(Number(chip.dataset.i)); }
+});
+
+/* Sheets öffnen/schließen pro Rahmen */
+function openSheet(id){
+  const sheet=document.getElementById("sheet-"+id);
+  const screen=sheet.closest(".phone-screen");
+  const scrim=screen.querySelector('.js-scrim[data-sheet="'+id+'"]');
+  sheet.classList.add("open"); if(scrim)scrim.classList.add("show");
+}
+function closeSheet(id){
+  const sheet=document.getElementById("sheet-"+id);
+  const screen=sheet.closest(".phone-screen");
+  const scrim=screen.querySelector('.js-scrim[data-sheet="'+id+'"]');
+  sheet.classList.remove("open"); if(scrim)scrim.classList.remove("show");
+}
+document.querySelectorAll(".js-open").forEach(btn=>{
+  btn.addEventListener("click",()=>openSheet(btn.dataset.sheet));
+});
+document.querySelectorAll(".js-close").forEach(btn=>{
+  btn.addEventListener("click",()=>closeSheet(btn.dataset.sheet));
+});
+document.querySelectorAll(".js-scrim").forEach(s=>{
+  s.addEventListener("click",()=>closeSheet(s.dataset.sheet));
+});
+
+/* Theme-Umschalter */
+function currentTheme(){return document.documentElement.classList.contains("theme-hell")?"hell":"dunkel";}
+document.getElementById("themeBtn").addEventListener("click",()=>{
+  const next=currentTheme()==="hell"?"dunkel":"hell";
+  document.documentElement.className="theme-"+next;
+  document.getElementById("themeIcon").textContent=next==="hell"?"dark_mode":"light_mode";
+  document.getElementById("themeLabel").textContent=next==="hell"?"Dunkel":"Hell";
+});
+
+syncAll();
+</script>
+</body>
+</html>

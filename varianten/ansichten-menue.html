@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ansichten-Menü — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);
+  background:var(--bg);transition:background .4s ease,color .4s ease;
+}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:1040px;margin:0 auto;padding:52px 24px 96px}
+
+/* ============ Kopf des Schaufensters ============ */
+.lede{position:relative}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin-bottom:10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:720px;margin:0}
+.lede code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.themebtn{position:absolute;top:0;right:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel-solid);color:var(--text-dim);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12px;transition:.15s}
+.themebtn:hover{color:var(--text);border-color:var(--line-strong)}
+.themebtn .material-symbols-outlined{font-size:17px;color:var(--accent)}
+
+.metaline{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.metapill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.metapill .material-symbols-outlined{font-size:15px;color:var(--accent)}
+.metapill.status{color:var(--accent-strong)}
+
+/* Entscheidungs-Notiz (Issue #256), dezent gerahmt mit Theme-Tokens */
+.decision{display:flex;align-items:flex-start;gap:11px;margin-top:16px;max-width:760px;
+  background:var(--card);border:1px solid var(--accent);border-left:3px solid var(--accent);border-radius:14px;
+  padding:14px 16px;font-size:13px;line-height:1.55;color:var(--text-dim)}
+.decision .material-symbols-outlined{font-size:20px;color:var(--accent);flex:none;margin-top:1px}
+.decision b{color:var(--text)}
+.decision .when{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-strong)}
+
+/* ============ Varianten-Karten ============ */
+.variants{display:flex;flex-direction:column;gap:22px;margin-top:30px}
+.variant{background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;
+  padding:22px 24px;box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease}
+.variant>.vhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.variant .tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:3px 9px}
+.chosen-tag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);
+  border-radius:999px;padding:3px 9px}
+.chosen-tag .material-symbols-outlined{font-size:13px}
+/* abgelöste Variante: dezent durchgestrichener Hinweis statt Accent-Hervorhebung */
+.dropped-tag{display:inline-flex;align-items:center;gap:4px;margin-left:8px;font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);background:var(--chip);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.dropped-tag .material-symbols-outlined{font-size:13px}
+.variant h3{font-size:16px;font-weight:700}
+.variant .trade{font-size:12.5px;color:var(--text-dim);margin:8px 0 0;line-height:1.55;max-width:760px}
+.variant .mobile{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;
+  color:var(--text-dim);margin-top:10px}
+.variant .mobile .material-symbols-outlined{font-size:15px;color:var(--accent)}
+.variant .mobile.good{color:var(--accent-strong)}
+
+/* gemeinsamer Header-Mock (echter Brand-/Header-Stil) */
+.mock{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);
+  transition:background .4s ease}
+.mockbar{height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;position:relative}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Manrope';font-weight:800;
+  font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.brand .logo{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 1px var(--line-strong)}
+.brand .logo .material-symbols-outlined{font-size:18px}
+.brand small{font-family:'Inter';font-weight:500;font-size:10.5px;color:var(--text-faint);
+  letter-spacing:.04em;margin-left:2px}
+.spacer{flex:1}
+.mini-toggle{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel-solid);color:var(--text-dim);font-size:12px;font-weight:600}
+.mini-toggle .material-symbols-outlined{font-size:16px;color:var(--accent)}
+.mini-icon{width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--panel-solid);
+  color:var(--text-dim);display:grid;place-items:center;cursor:pointer}
+.mini-icon .material-symbols-outlined{font-size:18px}
+
+/* gemeinsamer Link-Reset für Navi-Einträge */
+.navlink{text-decoration:none;color:inherit;cursor:pointer}
+
+/* ===== Variante 1 — Segment-Switcher (Tabs im Header) ===== */
+.seg{display:inline-flex;align-items:center;height:36px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);padding:3px;gap:2px}
+.seg .navlink{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 13px;border-radius:999px;
+  color:var(--text-dim);font-size:12.5px;font-weight:600;white-space:nowrap;transition:color .2s,background .2s}
+.seg .navlink .material-symbols-outlined{font-size:16px}
+.seg .navlink:hover{color:var(--text)}
+.seg .navlink.on,.seg .navlink.on:hover{background:var(--accent);color:var(--accent-ink)}
+
+/* ===== Variante 2 — Brand-Dropdown („Klinikpuls ▾“) ===== */
+.brandmenu{position:relative}
+.brandtrigger{display:inline-flex;align-items:center;gap:8px;background:none;border:none;cursor:pointer;
+  color:inherit;font:inherit;padding:0}
+.brandtrigger .caret{font-size:18px;color:var(--text-faint);transition:transform .2s}
+.brandmenu.open .brandtrigger .caret{transform:rotate(180deg)}
+.brandcur{display:inline-flex;align-items:center;gap:5px;margin-left:4px;font-family:'Inter';font-weight:600;
+  font-size:12px;color:var(--text-faint)}
+.brandcur::before{content:"";width:1px;height:14px;background:var(--line-strong);margin-right:6px}
+.dropdown{position:absolute;top:42px;left:0;z-index:5;min-width:248px;background:var(--panel-solid);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:7px;
+  opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .16s,transform .16s,visibility .16s}
+.brandmenu.open .dropdown{opacity:1;visibility:visible;transform:translateY(0)}
+.dropdown .dlabel{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-faint);padding:7px 10px 5px}
+.ditem{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:10px;color:var(--text);
+  font-size:13px;font-weight:600;transition:background .15s}
+.ditem .material-symbols-outlined{font-size:19px;color:var(--text-dim)}
+.ditem:hover{background:var(--chip)}
+.ditem .sub{font-size:11px;font-weight:500;color:var(--text-faint);display:block;margin-top:1px}
+.ditem.on{color:var(--accent-strong)}
+.ditem.on .material-symbols-outlined{color:var(--accent)}
+.ditem .check{margin-left:auto;font-size:17px;color:var(--accent)}
+.ditem .soon{margin-left:auto;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-faint);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+
+/* ===== Variante 3 — Vertikale Icon-Rail (links) ===== */
+.railmock{display:flex;min-height:188px}
+.rail{width:60px;flex:none;border-right:1px solid var(--line);background:var(--panel);
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0}
+.rail .raillogo{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+  background:var(--accent);color:var(--accent-ink);margin-bottom:8px}
+.rail .raillogo .material-symbols-outlined{font-size:19px}
+.railitem{position:relative;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
+  color:var(--text-dim);transition:background .15s,color .15s}
+.railitem .material-symbols-outlined{font-size:21px}
+.railitem:hover{background:var(--chip);color:var(--text)}
+.railitem.on{background:var(--accent);color:var(--accent-ink)}
+.railitem .tip{position:absolute;left:50px;top:50%;transform:translateY(-50%) translateX(-4px);
+  white-space:nowrap;background:var(--panel-solid);border:1px solid var(--line);border-radius:8px;
+  padding:5px 9px;font-size:11.5px;font-weight:600;color:var(--text);box-shadow:var(--shadow);
+  opacity:0;visibility:hidden;transition:opacity .14s,transform .14s,visibility .14s;pointer-events:none;z-index:6}
+.railitem:hover .tip{opacity:1;visibility:visible;transform:translateY(-50%) translateX(0)}
+.railbody{flex:1;display:flex;align-items:center;justify-content:center;color:var(--text-faint);
+  font-size:12px;font-weight:600;text-align:center;padding:16px}
+.railbody .material-symbols-outlined{font-size:30px;opacity:.4;display:block;margin:0 auto 8px}
+
+/* ===== Variante 4 — Slide-out-Drawer (Hamburger, mobil) ===== */
+.drawerframe{position:relative;height:300px;overflow:hidden;max-width:380px;margin:0 auto;
+  border:1px solid var(--line-strong);border-radius:26px;background:var(--bg)}
+.drawerframe .phonebar{height:54px;display:flex;align-items:center;gap:10px;padding:0 14px;
+  border-bottom:1px solid var(--line)}
+.drawerframe .phonebar .brand{font-size:15px}
+.drawerframe .phonebar .brand small{display:none}
+.drawerframe .phonebody{display:flex;align-items:center;justify-content:center;height:calc(100% - 54px);
+  color:var(--text-faint);font-size:11.5px;font-weight:600;text-align:center;padding:0 24px;line-height:1.5}
+.drawerframe .phonebody .material-symbols-outlined{font-size:28px;opacity:.4;display:block;margin:0 auto 8px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;
+  transition:opacity .22s,visibility .22s;z-index:7}
+.drawerframe.open .scrim{opacity:1;visibility:visible}
+.drawer{position:absolute;top:0;left:0;bottom:0;width:240px;z-index:8;background:var(--panel-solid);
+  border-right:1px solid var(--line);transform:translateX(-100%);transition:transform .26s cubic-bezier(.4,.05,.2,1);
+  display:flex;flex-direction:column;padding:16px 12px}
+.drawerframe.open .drawer{transform:translateX(0)}
+.drawer .dtop{display:flex;align-items:center;gap:9px;margin:2px 4px 16px}
+.drawer .dtop .logo{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  background:var(--accent);color:var(--accent-ink)}
+.drawer .dtop .logo .material-symbols-outlined{font-size:17px}
+.drawer .dtop b{font-family:'Manrope';font-weight:800;font-size:15px}
+.drawer .ditem{font-size:13.5px;padding:11px 12px}
+.drawer .dclose{position:absolute;top:14px;right:12px;width:30px;height:30px;border-radius:999px;
+  border:1px solid var(--line);background:none;color:var(--text-dim);display:grid;place-items:center;cursor:pointer}
+.drawer .dclose .material-symbols-outlined{font-size:18px}
+
+/* ===== Variante 5 — Command-Palette-Erweiterung (⌘K) ===== */
+.cmdmock{padding:0}
+.cmdmock .mockbar{border-bottom:1px solid var(--line)}
+.searchpill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);color:var(--text-faint);font-size:12.5px;
+  font-weight:500;min-width:240px}
+.searchpill .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.searchpill kbd{margin-left:auto;font-size:10px;font-weight:600;color:var(--text-faint);background:var(--chip);
+  border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+.palette{margin:0 16px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel-solid);
+  box-shadow:var(--shadow);overflow:hidden}
+.palette .pinput{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--line);
+  color:var(--text-dim);font-size:13px}
+.palette .pinput .material-symbols-outlined{font-size:18px;color:var(--text-faint)}
+.palette .pinput .cursor{width:1px;height:15px;background:var(--accent)}
+.palette .pgroup{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-faint);padding:11px 14px 6px}
+.palette .pitem{display:flex;align-items:center;gap:11px;padding:9px 14px;color:var(--text);font-size:13px;
+  font-weight:600;transition:background .14s}
+.palette .pitem .material-symbols-outlined{font-size:19px;color:var(--text-dim)}
+.palette .pitem:hover{background:var(--chip)}
+.palette .pitem.on{background:var(--chip)}
+.palette .pitem.on .material-symbols-outlined{color:var(--accent)}
+.palette .pitem .meta{margin-left:auto;font-size:11px;font-weight:500;color:var(--text-faint)}
+.palette .pitem .enter{margin-left:auto;font-size:10px;font-weight:600;color:var(--text-faint);
+  background:var(--chip-2);border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+
+.foot{margin-top:40px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);
+  padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+@media (max-width:720px){
+  .wrap{padding:40px 16px 72px}
+  .lede h1{font-size:25px}
+  .themebtn{position:static;margin-top:14px}
+  .variant{padding:18px 16px}
+  .brandcur{display:none}
+  .seg{flex-wrap:wrap;height:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lede">
+    <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+    <button class="themebtn" id="themeBtn"><span class="material-symbols-outlined" id="themeIcon">light_mode</span><span id="themeLabel">Hell</span></button>
+    <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Navigations-Varianten</div>
+    <h1 style="margin-top:10px">Ansichten-Menü</h1>
+    <p>Die Plattform plant vier Hauptansichten: <b>Nachrichten</b> (die bestehende Karten-Hauptansicht),
+       <b>Rechtsprechung</b>, <b>Politik</b> und <b>Analysen</b>. Hier stehen fünf Wege nebeneinander, wie
+       der Nutzer zwischen ihnen wechselt — jeweils im echten Header-/Brand-Stil. In jeder Variante ist
+       „Nachrichten“ aktiv markiert; die drei anderen sind anklickbare Sprungziele auf die jeweiligen
+       Platzhalterseiten. Beide Paletten (hell/dunkel) über den Schalter oben rechts prüfbar.</p>
+    <div class="metaline">
+      <span class="metapill"><span class="material-symbols-outlined">event</span>Stand: 2026-06-17</span>
+      <span class="metapill status"><span class="material-symbols-outlined">check_circle</span>Status: entschieden</span>
+      <span class="metapill"><span class="material-symbols-outlined">touch_app</span>Menüpunkte sind echt verlinkt</span>
+    </div>
+    <div class="decision">
+      <span class="material-symbols-outlined">check_circle</span>
+      <div><span class="when">Entscheidung (final, 2026-06-17)</span><br>
+        <b>Vereinheitlichtes Overlay-Flyout (Variante 2) für alle Breiten</b> — löst den zuvor
+        gewählten Desktop-Segment-Switcher (Variante 1) ab (gefiel im Folgekommentar zu Issue #256
+        nicht). <b>Ruhezustand Desktop:</b> die aktive Ansicht „Nachrichten“ als beschriftete
+        Accent-Pille + die 3 anderen Ansichten als reine Icon-Links daneben (direkt klickbar).
+        <b>Hover/Fokus oder Klick</b> öffnet das Flyout als Overlay über der Karte (kein
+        Breitenwachstum); Mobile nutzt dasselbe Flyout per Tap. Auf schmaleren Schirmen verdrängt
+        die fix-zentrierte Suche progressiv (Theme-Label aus, dann Wortmarke + Icon-Links ins
+        Flyout). Die Platzhalterseiten werden unverändert übernommen.
+        <b>Umgesetzt in hauptansicht.html (2026-06-17).</b></div>
+    </div>
+  </div>
+
+  <div class="variants">
+
+    <!-- ===== Variante 1 — Segment-Switcher ===== -->
+    <div class="variant">
+      <div class="vhead">
+        <span class="tag">Variante 1</span><span class="dropped-tag"><span class="material-symbols-outlined">history</span>abgelöst · 2026-06-17</span>
+        <h3>Segment-Switcher im Header</h3>
+      </div>
+      <p class="trade"><b>Abgelöst (Folgekommentar Issue #256, 2026-06-17):</b> war zunächst die
+        Desktop-Wahl, gefiel im Betrieb aber nicht und kollidierte mit der Forderung nach einer
+        immer mittig sitzenden Suche. Ersetzt durch das vereinheitlichte Flyout (Variante 2).
+        Alle vier Ansichten als Tab-Segmente in der Kopfmitte — immer sichtbar, ein Klick
+        wechselt. Klar und ohne Interaktionsumweg, kostet aber waagerechten Platz neben Suche und Aktionen.</p>
+      <p class="mobile"><span class="material-symbols-outlined">smartphone</span>
+        Mobile mäßig: vier Segmente werden auf dem Telefon eng; eher für Tablet/Desktop.</p>
+      <div class="mock">
+        <div class="mockbar">
+          <div class="brand">
+            <span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>
+            Klinikpuls <small>Marktbeobachtung</small>
+          </div>
+          <div class="spacer"></div>
+          <div class="seg" role="navigation" aria-label="Hauptansichten">
+            <a class="navlink on" href="../hauptansicht.html" aria-current="page"><span class="material-symbols-outlined">newspaper</span>Nachrichten</a>
+            <a class="navlink" href="../seiten/rechtsprechung.html"><span class="material-symbols-outlined">gavel</span>Rechtsprechung</a>
+            <a class="navlink" href="../seiten/politik.html"><span class="material-symbols-outlined">account_balance</span>Politik</a>
+            <a class="navlink" href="../seiten/analysen.html"><span class="material-symbols-outlined">insights</span>Analysen</a>
+          </div>
+          <div class="spacer"></div>
+          <span class="mini-toggle"><span class="material-symbols-outlined">dark_mode</span>Dunkel</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Variante 2 — Brand-Dropdown ===== -->
+    <div class="variant">
+      <div class="vhead">
+        <span class="tag">Variante 2</span><span class="chosen-tag"><span class="material-symbols-outlined">check</span>gewählt · alle Breiten</span>
+        <h3>Flyout am Brand-Logo („Klinikpuls ▾“)</h3>
+      </div>
+      <p class="trade"><b>Gewählte Lösung (final 2026-06-17, umgesetzt in hauptansicht.html):</b> EIN
+        Overlay-Flyout für Desktop UND Mobile. In der Hauptansicht zeigt der Ruhezustand auf Desktop
+        zusätzlich die aktive Ansicht „Nachrichten“ als beschriftete Accent-Pille plus die 3 anderen
+        Ansichten als reine Icon-Links daneben (direkt klickbar); Hover/Fokus oder Klick öffnet dieses
+        Flyout als Overlay über der Karte (kein Breitenwachstum der Leiste), Mobile per Tap.
+        Das Markenlogo wird zum Menü: ein Klick öffnet ein Dropdown mit den vier Ansichten,
+        die aktuelle steht klein daneben. Extrem platzsparend und skaliert auf beliebig viele Ansichten —
+        kostet aber einen Klick, bis die Auswahl sichtbar ist.</p>
+      <p class="mobile good"><span class="material-symbols-outlined">smartphone</span>
+        Mobile gut: belegt im Ruhezustand nur das Logo, das Flyout deckt den Schirm bei Bedarf.</p>
+      <div class="mock">
+        <div class="mockbar">
+          <div class="brandmenu" id="bm">
+            <button class="brandtrigger" id="bmTrigger" aria-haspopup="true" aria-expanded="false">
+              <div class="brand">
+                <span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>
+                Klinikpuls
+              </div>
+              <span class="material-symbols-outlined caret">expand_more</span>
+            </button>
+            <span class="brandcur"><span class="material-symbols-outlined" style="font-size:15px">newspaper</span>Nachrichten</span>
+            <div class="dropdown" role="menu" aria-label="Ansicht wechseln">
+              <div class="dlabel">Ansicht wechseln</div>
+              <a class="ditem on navlink" href="../hauptansicht.html" role="menuitem">
+                <span class="material-symbols-outlined">newspaper</span>
+                <span>Nachrichten<span class="sub">Karten-Hauptansicht</span></span>
+                <span class="material-symbols-outlined check">check</span>
+              </a>
+              <a class="ditem navlink" href="../seiten/rechtsprechung.html" role="menuitem">
+                <span class="material-symbols-outlined">gavel</span>
+                <span>Rechtsprechung<span class="sub">Urteile zum Krankenhausmarkt</span></span>
+                <span class="soon">geplant</span>
+              </a>
+              <a class="ditem navlink" href="../seiten/politik.html" role="menuitem">
+                <span class="material-symbols-outlined">account_balance</span>
+                <span>Politik<span class="sub">Reformen & Gesetzgebung</span></span>
+                <span class="soon">geplant</span>
+              </a>
+              <a class="ditem navlink" href="../seiten/analysen.html" role="menuitem">
+                <span class="material-symbols-outlined">insights</span>
+                <span>Analysen<span class="sub">Reports & Auswertungen</span></span>
+                <span class="soon">geplant</span>
+              </a>
+            </div>
+          </div>
+          <div class="spacer"></div>
+          <span class="searchpill"><span class="material-symbols-outlined">search</span>Suchen<kbd>⌘K</kbd></span>
+          <span class="mini-toggle"><span class="material-symbols-outlined">dark_mode</span>Dunkel</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Variante 3 — Vertikale Icon-Rail ===== -->
+    <div class="variant">
+      <div class="vhead">
+        <span class="tag">Variante 3</span>
+        <h3>Linke vertikale Icon-Rail</h3>
+      </div>
+      <p class="trade">Eine schmale Schiene links mit je einem Icon pro Ansicht, Beschriftung als Tooltip.
+        Lässt der Karte die volle Breite oben und wirkt wie ein App-Gerüst — Icons allein sind aber
+        weniger selbsterklärend als Wortlabels.</p>
+      <p class="mobile"><span class="material-symbols-outlined">smartphone</span>
+        Mobile mäßig: 60 px Schiene kosten dauerhaft Breite; auf dem Telefon meist als Bottom-Bar besser.</p>
+      <div class="mock">
+        <div class="railmock">
+          <nav class="rail" aria-label="Hauptansichten">
+            <span class="raillogo"><span class="material-symbols-outlined">monitor_heart</span></span>
+            <a class="railitem on navlink" href="../hauptansicht.html" aria-current="page"><span class="material-symbols-outlined">newspaper</span><span class="tip">Nachrichten</span></a>
+            <a class="railitem navlink" href="../seiten/rechtsprechung.html"><span class="material-symbols-outlined">gavel</span><span class="tip">Rechtsprechung</span></a>
+            <a class="railitem navlink" href="../seiten/politik.html"><span class="material-symbols-outlined">account_balance</span><span class="tip">Politik</span></a>
+            <a class="railitem navlink" href="../seiten/analysen.html"><span class="material-symbols-outlined">insights</span><span class="tip">Analysen</span></a>
+          </nav>
+          <div class="railbody">
+            <div><span class="material-symbols-outlined">map</span>Karten-Hauptansicht „Nachrichten“</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Variante 4 — Slide-out-Drawer (mobil) ===== -->
+    <div class="variant">
+      <div class="vhead">
+        <span class="tag">Variante 4</span>
+        <h3>Slide-out-Drawer (Hamburger) — mobil gedacht</h3>
+      </div>
+      <p class="trade">Ein Hamburger-Knopf öffnet ein Schubfach von links mit der vollen Ansichtenliste samt
+        Beschreibung. Spart im Ruhezustand jeden Pixel und trägt beliebig viele Einträge — verlangt aber
+        einen Tipp zum Öffnen. Knopf antippen, um den Drawer zu zeigen.</p>
+      <p class="mobile good"><span class="material-symbols-outlined">smartphone</span>
+        Mobile sehr gut: der Standard-Pattern für knappen Platz; hier im Telefon-Rahmen demonstriert.</p>
+      <div class="drawerframe" id="df">
+        <div class="phonebar">
+          <button class="mini-icon" id="dfOpen" aria-label="Menü öffnen"><span class="material-symbols-outlined">menu</span></button>
+          <div class="brand"><span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>Klinikpuls</div>
+          <div class="spacer"></div>
+          <button class="mini-icon" aria-label="Theme"><span class="material-symbols-outlined">dark_mode</span></button>
+        </div>
+        <div class="phonebody">
+          <div><span class="material-symbols-outlined">map</span>Karten-Hauptansicht „Nachrichten“<br>(Telefon-Auflösung)</div>
+        </div>
+        <div class="scrim" id="dfScrim"></div>
+        <nav class="drawer" aria-label="Hauptansichten">
+          <button class="dclose" id="dfClose" aria-label="Menü schließen"><span class="material-symbols-outlined">close</span></button>
+          <div class="dtop"><span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span><b>Klinikpuls</b></div>
+          <a class="ditem on navlink" href="../hauptansicht.html">
+            <span class="material-symbols-outlined">newspaper</span>
+            <span>Nachrichten</span>
+            <span class="material-symbols-outlined check">check</span>
+          </a>
+          <a class="ditem navlink" href="../seiten/rechtsprechung.html">
+            <span class="material-symbols-outlined">gavel</span><span>Rechtsprechung</span><span class="soon">geplant</span>
+          </a>
+          <a class="ditem navlink" href="../seiten/politik.html">
+            <span class="material-symbols-outlined">account_balance</span><span>Politik</span><span class="soon">geplant</span>
+          </a>
+          <a class="ditem navlink" href="../seiten/analysen.html">
+            <span class="material-symbols-outlined">insights</span><span>Analysen</span><span class="soon">geplant</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ===== Variante 5 — Command-Palette-Erweiterung (⌘K) ===== -->
+    <div class="variant">
+      <div class="vhead">
+        <span class="tag">Variante 5</span>
+        <h3>Command-Palette-Erweiterung von ⌘K</h3>
+      </div>
+      <p class="trade">Die bestehende Suche (⌘K) bekommt eine Sektion „Ansicht wechseln“ ganz oben.
+        Power-User springen per Tastatur ohne Maus — als alleinige Navigation aber zu versteckt; eignet
+        sich als Ergänzung zu einer der sichtbaren Varianten.</p>
+      <p class="mobile"><span class="material-symbols-outlined">smartphone</span>
+        Mobile schwach als Primärnavigation (keine Tastatur), aber harmlos als Zusatzweg.</p>
+      <div class="mock cmdmock">
+        <div class="mockbar">
+          <div class="brand"><span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>Klinikpuls <small>Marktbeobachtung</small></div>
+          <div class="spacer"></div>
+          <span class="searchpill"><span class="material-symbols-outlined">search</span>Suchen oder springen …<kbd>⌘K</kbd></span>
+          <div class="spacer"></div>
+          <span class="mini-toggle"><span class="material-symbols-outlined">dark_mode</span>Dunkel</span>
+        </div>
+        <div class="palette" role="dialog" aria-label="Befehlspalette">
+          <div class="pinput"><span class="material-symbols-outlined">search</span>recht<span class="cursor"></span></div>
+          <div class="pgroup">Ansicht wechseln</div>
+          <a class="pitem on navlink" href="../hauptansicht.html">
+            <span class="material-symbols-outlined">newspaper</span>Nachrichten<span class="meta">aktuelle Ansicht</span>
+          </a>
+          <a class="pitem navlink" href="../seiten/rechtsprechung.html">
+            <span class="material-symbols-outlined">gavel</span>Rechtsprechung<span class="enter">↵</span>
+          </a>
+          <a class="pitem navlink" href="../seiten/politik.html">
+            <span class="material-symbols-outlined">account_balance</span>Politik<span class="enter">↵</span>
+          </a>
+          <a class="pitem navlink" href="../seiten/analysen.html">
+            <span class="material-symbols-outlined">insights</span>Analysen<span class="enter">↵</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    Varianten-Schaufenster, kein Produktcode. Fünf Navigationswege zwischen den vier Hauptansichten;
+    Status <b>entschieden</b> — gewählt: das vereinheitlichte Flyout (Variante 2) für alle Breiten,
+    umgesetzt in <code>../hauptansicht.html</code>; der Desktop-Segment-Switcher (Variante 1) wurde am
+    2026-06-17 abgelöst. Ziele: <code>../hauptansicht.html</code> (Nachrichten),
+    <code>../seiten/rechtsprechung.html</code>, <code>../seiten/politik.html</code>,
+    <code>../seiten/analysen.html</code>. Stand: 2026-06-17.
+  </div>
+
+</div>
+
+<script>
+/* ===== Variante 2 — Brand-Dropdown öffnen/schließen ===== */
+const bm=document.getElementById("bm");
+const bmTrigger=document.getElementById("bmTrigger");
+bmTrigger.addEventListener("click",(e)=>{
+  e.preventDefault();
+  const open=bm.classList.toggle("open");
+  bmTrigger.setAttribute("aria-expanded",String(open));
+});
+document.addEventListener("click",(e)=>{
+  if(!bm.contains(e.target)){ bm.classList.remove("open"); bmTrigger.setAttribute("aria-expanded","false"); }
+});
+
+/* ===== Variante 4 — Drawer öffnen/schließen ===== */
+const df=document.getElementById("df");
+document.getElementById("dfOpen").addEventListener("click",()=>df.classList.add("open"));
+document.getElementById("dfClose").addEventListener("click",()=>df.classList.remove("open"));
+document.getElementById("dfScrim").addEventListener("click",()=>df.classList.remove("open"));
+
+/* ===== Theme-Umschalter ===== */
+function currentTheme(){return document.documentElement.classList.contains("theme-hell")?"hell":"dunkel";}
+document.getElementById("themeBtn").addEventListener("click",()=>{
+  const next=currentTheme()==="hell"?"dunkel":"hell";
+  document.documentElement.className="theme-"+next;
+  document.getElementById("themeIcon").textContent=next==="hell"?"dark_mode":"light_mode";
+  document.getElementById("themeLabel").textContent=next==="hell"?"Dunkel":"Hell";
+});
+</script>
+</body>
+</html>

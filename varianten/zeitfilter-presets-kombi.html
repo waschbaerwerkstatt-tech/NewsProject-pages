@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kalendarische Suche · Presets-Kombi — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;--panel:rgba(22,23,28,0.80);--panel-solid:#16171c;--card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;--chip-2:#23242b;--line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;--text-dim:#a7a8b2;--text-faint:#6f707b;--accent:#8ab0d9;--accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;--glow:rgba(138,176,217,0.22);--shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;--warn:#e0b25a;--warn-ink:#241a09;
+}
+html.theme-hell{
+  --bg:#eef0f2;--panel:rgba(255,255,255,0.88);--panel-solid:#ffffff;--card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;--chip-2:#e6e8ee;--line:rgba(15,20,28,0.10);--line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;--text-dim:#5b616d;--text-faint:#9aa0ab;--accent:#2f6fb0;--accent-strong:#255c97;
+  --accent-ink:#ffffff;--glow:rgba(47,111,176,0.14);--shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;--warn:#9a6b16;--warn-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:52px 24px 90px}
+.lede{position:relative}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin-bottom:10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:740px;margin:0}
+.lede code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.themebtn{position:absolute;top:0;right:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel-solid);color:var(--text-dim);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12px;transition:.15s}
+.themebtn:hover{color:var(--text);border-color:var(--line-strong)}
+.themebtn .material-symbols-outlined{font-size:17px;color:var(--accent)}
+
+.status-line{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:12.5px;font-weight:600;
+  color:var(--text-dim);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.status-line .dot{width:8px;height:8px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.status-line b{color:var(--text)}
+
+/* Globale Steuerleiste: ein Zustand für alle Varianten */
+.control{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px;background:var(--card);
+  border:1px solid var(--line-strong);border-radius:16px;padding:14px 16px}
+.control .clabel{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint)}
+.control .effect{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--accent-strong)}
+.control .effect .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.control .effect b{color:var(--text)}
+.control .reset{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);color:var(--text-dim);font-family:'Inter';font-weight:600;
+  font-size:11.5px;cursor:pointer;transition:.15s}
+.control .reset:hover{color:var(--text);border-color:var(--line-strong)}
+.control .reset .material-symbols-outlined{font-size:15px}
+
+.sectionhead{margin-top:40px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding-bottom:12px}
+.sectionhead h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.sectionhead .num{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.sectionhead p{flex-basis:100%;font-size:13px;color:var(--text-dim);line-height:1.55;margin:0;max-width:760px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:18px;margin-top:22px;align-items:start}
+.variant{background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;
+  padding:18px 20px 20px;box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease;
+  display:flex;flex-direction:column}
+.variant .tag{display:inline-flex;align-items:center;align-self:flex-start;gap:5px;font-size:10px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--accent-strong);background:var(--chip);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.variant h3{font-size:15.5px;font-weight:700;margin:11px 0 5px}
+.variant p{font-size:12.5px;color:var(--text-dim);margin:0 0 16px;line-height:1.5}
+.variant .stage{margin-top:auto}
+.variant .hintrow{display:flex;align-items:center;gap:7px;margin-top:13px;font-size:11px;color:var(--text-faint);line-height:1.45}
+.variant .hintrow .material-symbols-outlined{font-size:15px;color:var(--text-dim);flex:none}
+
+.demobar{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;transition:background .4s ease}
+.demorow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* ===== Preset-Segment (Schnellfilter 7/30/Gesamt) ===== */
+.preset-seg{display:inline-flex;align-items:center;height:34px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);padding:3px;gap:2px;flex:none;
+  transition:opacity .3s,filter .3s}
+.preset-seg button{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:28px;padding:0 11px;
+  border:none;border-radius:999px;background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;
+  cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.preset-seg button:hover{color:var(--text)}
+.preset-seg button.on,.preset-seg button.on:hover{background:var(--accent);color:var(--accent-ink)}
+
+/* ===== Ebenen-Segment + Perioden-Pille (kalendarisch) ===== */
+.cal-block{display:inline-flex;align-items:center;gap:8px;transition:opacity .3s,filter .3s}
+.lvl-seg{display:inline-flex;align-items:center;height:34px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);padding:3px;gap:2px;flex:none}
+.lvl-seg button{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;border:none;
+  border-radius:999px;background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;
+  cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.lvl-seg button:hover{color:var(--text)}
+.lvl-seg button.on,.lvl-seg button.on:hover{background:var(--accent-strong);color:var(--accent-ink)}
+.period-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;flex:none;border-radius:999px;
+  border:1px dashed var(--line-strong);background:var(--chip);color:var(--text-dim);font-size:12.5px;font-weight:600;
+  cursor:pointer;white-space:nowrap;transition:.2s}
+.period-pill.set{border-style:solid;border-color:var(--accent);color:var(--text);background:var(--panel)}
+.period-pill>.material-symbols-outlined{font-size:16px}
+
+/* ===== Exklusivitäts-Darstellungen ===== */
+/* E1: inaktive Seite gedimmt (opacity) */
+.dimmed{opacity:.42;filter:saturate(.6)}
+/* E2: inaktive Seite mit „aus“-Schleier + Schloss-Hinweis */
+.veil{position:relative}
+.veil.off::after{content:"zurückgesetzt";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);
+  background:linear-gradient(var(--card),var(--card));border-radius:999px;backdrop-filter:blur(1px)}
+.veil.off>*{opacity:.25}
+
+/* aktiver-Modus-Marke */
+.modechip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:10.5px;
+  font-weight:700;letter-spacing:.04em}
+.modechip .material-symbols-outlined{font-size:14px}
+.modechip.cal{background:var(--accent);color:var(--accent-ink)}
+.modechip.preset{background:var(--chip);color:var(--text-dim);border:1px solid var(--line)}
+
+/* Toggle-Kopf für Variante „Modus-Umschalter“ */
+.modeswitch{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);padding:3px;gap:2px}
+.modeswitch button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 13px;border:none;border-radius:999px;
+  background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;cursor:pointer;transition:.2s}
+.modeswitch button .material-symbols-outlined{font-size:16px}
+.modeswitch button.on{background:var(--accent);color:var(--accent-ink)}
+
+.fdiv{width:1px;height:24px;background:var(--line-strong);flex:none}
+.xhint{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:var(--text-faint);
+  text-transform:uppercase;letter-spacing:.06em}
+.xhint .material-symbols-outlined{font-size:14px}
+
+.foot{margin-top:48px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.full{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lede">
+    <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+    <button class="themebtn" id="themeBtn"><span class="material-symbols-outlined" id="themeIcon">light_mode</span><span id="themeLabel">Hell</span></button>
+    <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Kalendarische Suche · Achse 3 — Presets-Kombi &amp; Exklusivität</div>
+    <h1 style="margin-top:10px">Schnellfilter ↔ kalendarische Suche</h1>
+    <p>Die Schnellfilter-Presets (<b>7&nbsp;Tage / 30&nbsp;Tage / Gesamt</b>) und die kalendarische Suche
+       (<b>Ebene → genau eine Periode</b>) sind <b>gegenseitig exklusiv</b>: das eine zu wählen setzt das andere
+       zurück. Beide Bedienelemente bleiben aber sichtbar. Diese Seite spielt durch, <b>wie</b> man die Exklusivität
+       sichtbar macht — das inaktive Element dimmen, es mit „zurückgesetzt“ markieren, oder gleich über einen
+       Modus-Umschalter führen. Die Steuerleiste unten ist global: alle Bühnen spiegeln denselben Zustand.</p>
+    <span class="status-line"><span class="dot"></span><b>Status:</b>&nbsp;offen. <b>Stand:</b>&nbsp;2026-06-23</span>
+
+    <div class="control">
+      <span class="clabel">Schnelltest</span>
+      <span class="effect"><span class="material-symbols-outlined">event</span><span id="fxText"></span></span>
+      <button class="reset" id="resetBtn" type="button"><span class="material-symbols-outlined">restart_alt</span>Auf „Gesamt“ zurücksetzen</button>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- E1: Dimmen -->
+  <!-- ============================================================= -->
+  <div class="sectionhead">
+    <span class="num">Darstellung 1</span>
+    <h2>Inaktive Seite dimmen</h2>
+    <p>Beide Bedienelemente bleiben in der Zeile. Sobald man eines aktiviert, wird das andere gedimmt (geringere
+       Deckkraft, leicht entsättigt) und bei Auswahl der einen Seite die andere zurückgesetzt — bleibt aber tippbar.</p>
+  </div>
+  <div class="grid">
+    <div class="variant full" style="max-width:680px;margin:0 auto">
+      <span class="tag">Darstellung 1 · Dim</span>
+      <h3>Presets &nbsp;✕&nbsp; Kalendarisch — die ruhende Seite verblasst</h3>
+      <p>Klare visuelle Sprache: die aktive Seite leuchtet, die ruhende verblasst. Ein Klick auf die verblasste
+         Seite übernimmt die Führung und setzt die andere zurück. Beide bleiben jederzeit erreichbar.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="demorow">
+            <div class="preset-seg js-preset js-dim-preset" role="group" aria-label="Schnellfilter">
+              <button data-days="7" type="button">7 T</button>
+              <button data-days="30" type="button">30 T</button>
+              <button data-days="0" type="button">Gesamt</button>
+            </div>
+            <span class="xhint"><span class="material-symbols-outlined">swap_horiz</span>oder</span>
+            <div class="cal-block js-dim-cal">
+              <div class="lvl-seg js-lvl" role="group" aria-label="Zeitebene">
+                <button data-lvl="kw" type="button">KW</button>
+                <button data-lvl="monat" type="button">Monat</button>
+                <button data-lvl="quartal" type="button">Quartal</button>
+              </div>
+              <button class="period-pill js-period-cycle" type="button">
+                <span class="material-symbols-outlined">event</span><span class="js-period-val">Periode wählen</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="hintrow"><span class="material-symbols-outlined">visibility</span>Klick auf die Perioden-Pille blättert hier zur Demo eine Periode weiter.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- E2: zurückgesetzt-Schleier -->
+  <!-- ============================================================= -->
+  <div class="sectionhead">
+    <span class="num">Darstellung 2</span>
+    <h2>Inaktive Seite explizit „zurückgesetzt“</h2>
+    <p>Statt nur zu dimmen wird die ruhende Seite klar als <b>zurückgesetzt</b> ausgewiesen (Schleier + Wort) — der
+       Nutzer sieht unmissverständlich, dass dort gerade nichts greift, das Element aber wieder aufgenommen werden kann.</p>
+  </div>
+  <div class="grid">
+    <div class="variant full" style="max-width:680px;margin:0 auto">
+      <span class="tag">Darstellung 2 · Schleier</span>
+      <h3>Aktiver Modus klar, ruhender Modus mit „zurückgesetzt“</h3>
+      <p>Zusätzlich ein kleiner Modus-Chip, der ansagt, was gerade greift („Kalendarisch“ / „Schnellfilter“).
+         Maximale Eindeutigkeit, etwas mehr visuelles Gewicht.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="demorow" style="margin-bottom:12px">
+            <span class="modechip js-modechip"><span class="material-symbols-outlined">bolt</span><span class="js-modechip-text">Schnellfilter</span></span>
+          </div>
+          <div class="demorow">
+            <div class="veil js-veil-preset">
+              <div class="preset-seg js-preset" role="group" aria-label="Schnellfilter">
+                <button data-days="7" type="button">7 T</button>
+                <button data-days="30" type="button">30 T</button>
+                <button data-days="0" type="button">Gesamt</button>
+              </div>
+            </div>
+            <span class="xhint"><span class="material-symbols-outlined">swap_horiz</span>oder</span>
+            <div class="veil js-veil-cal">
+              <div class="cal-block">
+                <div class="lvl-seg js-lvl" role="group" aria-label="Zeitebene">
+                  <button data-lvl="kw" type="button">KW</button>
+                  <button data-lvl="monat" type="button">Monat</button>
+                  <button data-lvl="quartal" type="button">Quartal</button>
+                </div>
+                <button class="period-pill js-period-cycle" type="button">
+                  <span class="material-symbols-outlined">event</span><span class="js-period-val">Periode wählen</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hintrow"><span class="material-symbols-outlined">lock_reset</span>Die ruhende Seite trägt das Wort „zurückgesetzt“; ein Klick aktiviert sie erneut.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- E3: Modus-Umschalter -->
+  <!-- ============================================================= -->
+  <div class="sectionhead">
+    <span class="num">Darstellung 3</span>
+    <h2>Modus-Umschalter davor</h2>
+    <p>Die Exklusivität als Architektur statt als Zustand: ein vorgeschalteter Umschalter <b>Schnell ↔ Kalendarisch</b>
+       zeigt jeweils nur das passende Bedienelement. Klarstes mentales Modell, dafür ein Tipp mehr zum Wechseln.</p>
+  </div>
+  <div class="grid">
+    <div class="variant full" style="max-width:680px;margin:0 auto">
+      <span class="tag">Darstellung 3 · Modus</span>
+      <h3>Erst Modus wählen, dann den passenden Filter</h3>
+      <p>Ein klarer Zwei-Modus-Schalter führt; darunter erscheint entweder das Preset-Segment oder die kalendarische
+         Suche. Beide Modi bleiben durch den Umschalter sichtbar/erreichbar — nur nicht gleichzeitig im Eingriff.</p>
+      <div class="stage">
+        <div class="demobar">
+          <div class="modeswitch js-modeswitch" role="group" aria-label="Filtermodus">
+            <button data-mode="preset" type="button"><span class="material-symbols-outlined">bolt</span>Schnell</button>
+            <button data-mode="cal" type="button"><span class="material-symbols-outlined">calendar_month</span>Kalendarisch</button>
+          </div>
+          <div class="demorow" style="margin-top:14px">
+            <!-- Preset-Form -->
+            <div class="preset-seg js-preset js-mode-preset" role="group" aria-label="Schnellfilter">
+              <button data-days="7" type="button">7 Tage</button>
+              <button data-days="30" type="button">30 Tage</button>
+              <button data-days="0" type="button">Gesamt</button>
+            </div>
+            <!-- Kalendarische Form -->
+            <div class="cal-block js-mode-cal" style="display:none">
+              <div class="lvl-seg js-lvl" role="group" aria-label="Zeitebene">
+                <button data-lvl="kw" type="button">KW</button>
+                <button data-lvl="monat" type="button">Monat</button>
+                <button data-lvl="quartal" type="button">Quartal</button>
+              </div>
+              <button class="period-pill js-period-cycle" type="button">
+                <span class="material-symbols-outlined">event</span><span class="js-period-val">Periode wählen</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="hintrow"><span class="material-symbols-outlined">alt_route</span>Auf „Kalendarisch“ wechseln setzt das Preset zurück und zeigt Ebene + Periode.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Varianten-Schaufenster, kein Produktcode. Geteilter Zustand: <code>mode</code> (preset / cal), <code>preset</code>
+    (7/30/0) und <code>periode</code>. Regel: Periode wählen ⇒ <code>mode=cal</code>, Presets aus; Preset wählen ⇒
+    <code>mode=preset</code>, Periode geleert. Status der Gruppe: <b>offen</b>. Stand: 2026-06-23.
+  </div>
+
+</div>
+
+<script>
+const MONATE_LANG=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const PERIODEN={
+  kw:    Array.from({length:26},(_,i)=>"KW "+String(i+1).padStart(2,"0")),
+  monat: ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],
+  quartal:["Q1","Q2","Q3","Q4"]
+};
+let mode="preset";       // preset | cal
+let preset=0;            // 7 / 30 / 0
+let ebene="monat";
+let periode=-1;
+
+function periodVal(){
+  if(periode<0)return null;
+  if(ebene==="kw")return "KW "+String(periode+1).padStart(2,"0");
+  if(ebene==="monat")return MONATE_LANG[periode];
+  return "Quartal "+(periode+1);
+}
+
+function syncAll(){
+  const calActive=(mode==="cal");
+  /* Preset-Segmente */
+  document.querySelectorAll(".js-preset button").forEach(b=>{
+    b.classList.toggle("on",!calActive && Number(b.dataset.days)===preset);
+  });
+  /* Ebenen-Segmente */
+  document.querySelectorAll(".js-lvl button[data-lvl]").forEach(b=>{
+    b.classList.toggle("on",b.dataset.lvl===ebene);
+  });
+  /* Perioden-Pillen */
+  const val=periodVal();
+  document.querySelectorAll(".js-period-val").forEach(el=>{ el.textContent=val?val:"Periode wählen"; });
+  document.querySelectorAll(".js-period-cycle").forEach(el=>{ el.classList.toggle("set",!!val); });
+
+  /* Darstellung 1: Dimmen der inaktiven Seite */
+  document.querySelectorAll(".js-dim-preset").forEach(el=>el.classList.toggle("dimmed",calActive));
+  document.querySelectorAll(".js-dim-cal").forEach(el=>el.classList.toggle("dimmed",!calActive));
+
+  /* Darstellung 2: Schleier + Modus-Chip */
+  document.querySelectorAll(".js-veil-preset").forEach(el=>el.classList.toggle("off",calActive));
+  document.querySelectorAll(".js-veil-cal").forEach(el=>el.classList.toggle("off",!calActive));
+  document.querySelectorAll(".js-modechip").forEach(chip=>{
+    chip.classList.toggle("cal",calActive); chip.classList.toggle("preset",!calActive);
+    chip.querySelector(".material-symbols-outlined").textContent=calActive?"calendar_month":"bolt";
+    chip.querySelector(".js-modechip-text").textContent=calActive?"Kalendarisch":"Schnellfilter";
+  });
+
+  /* Darstellung 3: Modus-Umschalter zeigt jeweils eine Form */
+  document.querySelectorAll(".js-modeswitch button").forEach(b=>{
+    b.classList.toggle("on",b.dataset.mode===mode);
+  });
+  document.querySelectorAll(".js-mode-preset").forEach(el=>{ el.style.display=calActive?"none":"inline-flex"; });
+  document.querySelectorAll(".js-mode-cal").forEach(el=>{ el.style.display=calActive?"inline-flex":"none"; });
+
+  /* Wirkungs-Text */
+  const fx=document.getElementById("fxText");
+  if(calActive && val){
+    fx.innerHTML="Kalendarisch: <b>"+val+"</b> · 2026 — Schnellfilter zurückgesetzt.";
+  }else if(calActive){
+    fx.innerHTML="Modus <b>Kalendarisch</b> — noch keine Periode gewählt.";
+  }else{
+    const L={7:"letzte 7 Tage",30:"letzte 30 Tage",0:"Gesamt"};
+    fx.innerHTML="Schnellfilter: <b>"+L[preset]+"</b> — kalendarische Suche zurückgesetzt.";
+  }
+}
+
+function chooseCal(){ mode="cal"; }
+function choosePreset(d){ mode="preset"; preset=d; periode=-1; }
+
+/* Preset wählen ⇒ Preset-Modus, Periode leeren */
+document.querySelectorAll(".js-preset button").forEach(b=>{
+  b.addEventListener("click",()=>{ choosePreset(Number(b.dataset.days)); syncAll(); });
+});
+/* Ebene wählen ⇒ Kalendarisch-Modus (Periode bleibt/wird neu gesetzt) */
+document.querySelectorAll(".js-lvl button[data-lvl]").forEach(b=>{
+  b.addEventListener("click",()=>{ chooseCal(); if(ebene!==b.dataset.lvl){ebene=b.dataset.lvl;periode=-1;} syncAll(); });
+});
+/* Perioden-Pille: zur Demo eine Periode weiterblättern ⇒ Kalendarisch-Modus */
+document.querySelectorAll(".js-period-cycle").forEach(el=>{
+  el.addEventListener("click",()=>{
+    chooseCal(); const max=PERIODEN[ebene].length; periode=periode<0?0:(periode+1)%max; syncAll();
+  });
+});
+/* Modus-Umschalter (Darstellung 3) */
+document.querySelectorAll(".js-modeswitch button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    if(b.dataset.mode==="cal"){ chooseCal(); }
+    else { choosePreset(preset); }
+    syncAll();
+  });
+});
+/* Reset */
+document.getElementById("resetBtn").addEventListener("click",()=>{ choosePreset(0); syncAll(); });
+
+/* Theme-Umschalter */
+function currentTheme(){return document.documentElement.classList.contains("theme-hell")?"hell":"dunkel";}
+document.getElementById("themeBtn").addEventListener("click",()=>{
+  const next=currentTheme()==="hell"?"dunkel":"hell";
+  document.documentElement.className="theme-"+next;
+  document.getElementById("themeIcon").textContent=next==="hell"?"dark_mode":"light_mode";
+  document.getElementById("themeLabel").textContent=next==="hell"?"Dunkel":"Hell";
+});
+
+syncAll();
+</script>
+</body>
+</html>

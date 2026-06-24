@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Klinikpuls — Hauptansicht (Prototyp)</title>
+
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+<script src="styles.js"></script>
+<script src="hauptansicht-map-style.js"></script>
+
+<link href="hauptansicht.css" rel="stylesheet"/>
+
+</head>
+<body>
+
+<header>
+  <div class="navgroup">
+    <div class="viewmenu" id="viewMenu">
+      <button class="brand" id="brandTrigger" type="button" aria-expanded="false"
+              aria-controls="viewFlyout" aria-current="page" title="Nachrichten — Ansicht wechseln">
+        <span class="logo"><span class="material-symbols-outlined" aria-hidden="true">monitor_heart</span></span>
+        <span class="brand-label">Nachrichten</span>
+        <span class="sr-only"> — aktive Ansicht, klicken zum Wechseln</span>
+        <span class="material-symbols-outlined brand-caret" aria-hidden="true">expand_more</span>
+      </button>
+      <nav class="viewflyout" id="viewFlyout" aria-label="Ansicht">
+        <div class="vf-label">Ansicht wechseln</div>
+        <a class="vf-item on" href="hauptansicht.html" aria-current="page">
+          <span class="material-symbols-outlined" aria-hidden="true">newspaper</span>
+          <span>Nachrichten<span class="sub">Karten-Hauptansicht</span></span>
+          <span class="material-symbols-outlined check" aria-hidden="true">check</span>
+        </a>
+        <a class="vf-item" href="seiten/rechtsprechung.html">
+          <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+          <span>Rechtsprechung<span class="sub">Urteile zum Krankenhausmarkt</span></span>
+          <span class="soon">geplant</span>
+        </a>
+        <a class="vf-item" href="seiten/politik.html">
+          <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
+          <span>Politik<span class="sub">Reformen & Gesetzgebung</span></span>
+          <span class="soon">geplant</span>
+        </a>
+        <a class="vf-item" href="seiten/analysen.html">
+          <span class="material-symbols-outlined" aria-hidden="true">insights</span>
+          <span>Analysen<span class="sub">Reports & Auswertungen</span></span>
+          <span class="soon">geplant</span>
+        </a>
+      </nav>
+    </div>
+    <!-- Die 3 anderen Ansichten als reine Icon-Links (Klartext im Flyout). Direkt klickbar
+         auch ohne Hover (wichtig für Touch); aria-label + title liefern den Namen. -->
+    <nav class="viewseg" aria-label="Weitere Ansichten">
+      <a class="navlink" href="seiten/rechtsprechung.html" aria-label="Rechtsprechung" title="Rechtsprechung"><span class="material-symbols-outlined" aria-hidden="true">gavel</span><span class="nl-label">Rechtsprechung</span></a>
+      <a class="navlink" href="seiten/politik.html" aria-label="Politik" title="Politik"><span class="material-symbols-outlined" aria-hidden="true">account_balance</span><span class="nl-label">Politik</span></a>
+      <a class="navlink" href="seiten/analysen.html" aria-label="Analysen" title="Analysen"><span class="material-symbols-outlined" aria-hidden="true">insights</span><span class="nl-label">Analysen</span></a>
+    </nav>
+  </div>
+  <div class="search">
+    <span class="material-symbols-outlined" aria-hidden="true">search</span>
+    <input id="search" type="text" placeholder="Klinik, Träger, Ort, Thema oder Schlagzeile suchen …"/>
+    <kbd>⌘K</kbd>
+  </div>
+  <div class="actions">
+    <button class="theme-toggle" id="themeToggle" aria-label="Farbschema umschalten">
+      <span class="material-symbols-outlined" id="themeIcon" aria-hidden="true">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+    <a class="icon-btn" href="seiten/einstellungen.html" title="Einstellungen & Konto" aria-label="Einstellungen"><span class="material-symbols-outlined" aria-hidden="true">settings</span></a>
+  </div>
+</header>
+
+<main>
+<h1 class="sr-only">Klinikpuls — Karten-Hauptansicht</h1>
+<div id="map"></div>
+
+<div class="filterbar" id="filterbar" data-open="none" role="toolbar" aria-label="Filter">
+  <button class="filter-trigger" id="trigTime" type="button">
+    <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+    <span id="trigTimeLabel">Alle</span>
+    <span class="material-symbols-outlined caret" aria-hidden="true">expand_more</span>
+  </button>
+  <button class="filter-trigger" id="trigTopics" type="button">
+    <span class="material-symbols-outlined" aria-hidden="true">sell</span>
+    <span>Themen</span>
+    <span class="count-badge is-empty" id="trigTopicsCount">0</span>
+    <span class="material-symbols-outlined caret" aria-hidden="true">expand_more</span>
+  </button>
+  <div class="range" id="rangeSlider">
+    <span class="lead"><span class="material-symbols-outlined" aria-hidden="true">schedule</span></span>
+    <span class="track">
+      <span class="thumb" id="rangeThumb"></span>
+      <span class="step" data-days="7">7 Tage</span>
+      <span class="step" data-days="30">30 Tage</span>
+      <span class="step" data-days="0">Alle</span>
+    </span>
+  </div>
+  <!-- Kalendarische Suche (Issue #262): Ebenen-Umschalter KW|Monat|Quartal + ein <select>
+       für die konkrete Periode (genau EINE Periode). Gegenseitig exklusiv zum Zeitraum-Preset. -->
+  <div class="period" id="periodPicker">
+    <span class="lead"><span class="material-symbols-outlined" aria-hidden="true">calendar_month</span></span>
+    <div class="period-seg" id="periodSeg" role="radiogroup" aria-label="Zeit-Ebene">
+      <button class="period-opt" data-level="kw" type="button" role="radio" aria-checked="false">KW</button>
+      <button class="period-opt" data-level="monat" type="button" role="radio" aria-checked="false">Monat</button>
+      <button class="period-opt" data-level="quartal" type="button" role="radio" aria-checked="false">Quartal</button>
+    </div>
+    <select class="period-select" id="periodSelect" aria-label="Periode wählen">
+      <option value="">– wählen –</option>
+    </select>
+    <button class="period-clear" id="periodClear" type="button" title="Kalenderfilter aufheben" aria-label="Kalenderfilter aufheben" hidden>
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+  <div class="divider"></div>
+  <div class="topseg" id="topSeg" role="radiogroup" aria-label="Top-Filter">
+    <button class="topseg-opt on" data-top="all" type="button" role="radio" aria-checked="true">Alle</button>
+    <button class="topseg-opt" data-top="top" type="button" role="radio" aria-checked="false"><span class="material-symbols-outlined" aria-hidden="true">star</span>Top</button>
+  </div>
+  <button class="top-pill" id="topPillMobile" type="button" role="switch" aria-checked="false" aria-label="Nur Top-Artikel">
+    <span class="material-symbols-outlined" aria-hidden="true">star</span>Top
+  </button>
+  <div class="divider"></div>
+  <div id="topicChips"></div>
+</div>
+
+<aside class="panel" id="panel" aria-label="Standort-Details">
+  <div class="sheet-handle" id="sheetHandle" aria-hidden="true"></div>
+  <!-- Spalten-Griff (nur Desktop): schaltet das Panel ein-/zweispaltig (Mauerwerk).
+       Außerhalb von #panelHead/#panelBody, damit er Re-Renders übersteht. -->
+  <button class="col-toggle" id="colToggle" type="button" aria-label="Panel auf zwei Spalten erweitern">
+    <span class="material-symbols-outlined ct-ico" aria-hidden="true">chevron_left</span>
+  </button>
+  <div class="panel-head" id="panelHead"></div>
+  <!-- Persistenter Hilfe-Button: ausserhalb von #panelHead, damit er bei Re-Renders erhalten bleibt. -->
+  <button class="panel-help" id="panelHelp" type="button" title="Erklärung: Artikelketten und Artikel" aria-label="Erklärung: Artikelketten und Artikel">?</button>
+  <div class="panel-scroll" id="panelBody"></div>
+</aside>
+</main>
+
+<div class="modal-backdrop" id="infoModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-grip" aria-hidden="true"></div>
+    <div class="modal-top">
+      <h3 id="infoModalTitle">Artikelketten &amp; Artikel</h3>
+      <button class="modal-close" id="infoModalClose" type="button" aria-label="Schließen">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="def-grid">
+        <div class="def">
+          <span class="material-symbols-outlined" aria-hidden="true">description</span>
+          <b>Artikel</b>
+          <small>eine einzelne Nachricht zu einem Klinikstandort — Schlagzeile mit Quelle und Datum</small>
+        </div>
+        <div class="def">
+          <span class="material-symbols-outlined" aria-hidden="true">timeline</span>
+          <b>Artikelkette</b>
+          <small>mehrere Artikel zu einem zusammenhängenden Vorgang an einem Standort, chronologisch gebündelt</small>
+        </div>
+      </div>
+      <p>Eine Artikelkette bündelt etwa einen Neubau, einen Trägerwechsel oder einen Tarifkonflikt.
+         Aufeinanderfolgende Artikel, deren Veröffentlichungen sich höchstens drei Tage berühren, werden
+         zu einer Artikelkette verkettet.</p>
+      <p><b>Woher kommen die Artikel?</b> Artikel stammen aus öffentlich zugänglichen
+         Nachrichtenquellen. Sie werden automatisiert (KI-gestützt) gesammelt und dem passenden
+         Klinikstandort zugeordnet.</p>
+      <p><b>Was hier erscheint — und was nicht.</b> Nicht jede Nachricht, in der ein Krankenhaus
+         vorkommt, landet hier. Wir konzentrieren uns auf strategisch bedeutsame Vorgänge an konkreten
+         Kliniken — etwa Trägerwechsel, Insolvenz, Fusion, große Bauvorhaben und Investitionen,
+         Veränderungen des Leistungsspektrums oder Auseinandersetzungen um den Fortbestand eines Hauses.
+         Reine Randerwähnungen, Routine-Personalien, werbliche Beiträge und allgemeine Gesundheitspolitik
+         ohne konkreten Klinikbezug sortieren wir bewusst aus.</p>
+      <p class="modal-note">Färbung, Größe und Zahl der Karten-Cluster kodieren die Anzahl Artikelketten
+         im gewählten Zeitraum/Thema.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Klinikdaten: Beim Deploy bettet scripts/deploy_karten_prototyp_share.sh die
+     GeoJSON hier ein (mit-verschluesselt). Lokal bleibt der Marker stehen und
+     der Loader faellt auf fetch("data/kliniken.geojson") zurueck. -->
+<script id="kliniken-data" type="application/json">/*__KLINIKEN_GEOJSON__*/</script>
+
+<script src="hauptansicht-map.js"></script>
+<script src="hauptansicht-fixtures.js"></script>
+<script src="hauptansicht-panel.js"></script>
+<script src="hauptansicht-controls.js"></script>
+<script src="hauptansicht-bootstrap.js"></script>
+
+</body>
+</html>

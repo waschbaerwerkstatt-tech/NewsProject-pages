@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Feed ohne Auswahl — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:1640px;margin:0 auto;padding:48px 24px 90px}
+
+/* Kopf der Schaufenster-Seite */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:12px 0 10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:880px;margin:0}
+.lede p b{color:var(--text)}
+.lede .meta{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.lede .hint{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.lede .hint .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.lede .stand{font-size:11.5px;font-weight:700;letter-spacing:.04em;color:var(--text-faint);
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.lede .stand.open{color:var(--text-dim)}
+/* Entscheidungs-Notiz (Issue #256), dezent gerahmt mit Theme-Tokens */
+.decision{display:flex;align-items:flex-start;gap:11px;margin-top:16px;max-width:880px;
+  background:var(--card);border:1px solid var(--ok);border-left:3px solid var(--ok);border-radius:14px;
+  padding:14px 16px;font-size:13px;line-height:1.55;color:var(--text-dim)}
+.decision .material-symbols-outlined{font-size:20px;color:var(--ok);flex:none;margin-top:1px}
+.decision b{color:var(--text)}
+.decision .when{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok)}
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* ============ Gemeinsame Filter-Steuerung ============ */
+.controls{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:26px;padding:14px 16px;
+  background:var(--panel-solid);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.controls .cgroup{display:inline-flex;align-items:center;gap:7px}
+.controls .clabel{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);margin-right:2px}
+/* Segment-Schalter (Zeitraum), 1:1-Optik wie hauptansicht-Filter */
+.seg{display:inline-flex;align-items:center;height:34px;border-radius:999px;border:1px solid var(--line);
+  background:var(--chip-2);padding:3px;gap:2px;flex:none}
+.seg button{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 13px;border:none;border-radius:999px;
+  background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12.5px;cursor:pointer;
+  white-space:nowrap;transition:color .2s,background .2s}
+.seg button .material-symbols-outlined{font-size:16px}
+.seg button:hover{color:var(--text)}
+.seg button.on,.seg button.on:hover{background:var(--accent);color:var(--accent-ink)}
+.fdiv{width:1px;height:22px;background:var(--line-strong);flex:none;margin:0 2px}
+/* Themen-Chips */
+.fchip{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--chip);
+  color:var(--text-dim);font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;transition:.15s}
+.fchip:hover{color:var(--text);border-color:var(--line-strong)}
+.fchip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+/* Top-Schalter */
+.topswitch{display:inline-flex;align-items:center;gap:9px;height:34px;padding:0 6px 0 12px;flex:none;
+  border-radius:999px;border:1px solid var(--line);background:var(--chip-2);cursor:pointer;user-select:none}
+.topswitch .ts-label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--text-dim);
+  transition:color .2s;white-space:nowrap}
+.topswitch .ts-label .material-symbols-outlined{font-size:16px}
+.topswitch.on .ts-label{color:var(--text)}
+.topswitch .switch{position:relative;width:40px;height:22px;flex:none;border-radius:999px;border:1px solid var(--line-strong);
+  background:var(--chip);transition:background .25s,border-color .2s}
+.topswitch.on .switch{background:var(--accent);border-color:transparent}
+.topswitch .switch .knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:999px;
+  background:var(--text-faint);box-shadow:0 2px 6px rgba(0,0,0,.30);
+  transition:transform .27s cubic-bezier(.4,.05,.2,1),background .25s}
+.topswitch.on .switch .knob{transform:translateX(18px);background:var(--accent-ink)}
+.controls .status{margin-left:auto;font-size:11.5px;color:var(--text-faint);font-weight:600;white-space:nowrap}
+.controls .status b{color:var(--text);font-weight:800;font-family:'Manrope'}
+
+/* ============ Varianten-Gitter ============ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(388px,1fr));gap:22px;margin-top:26px;
+  align-items:start}
+.vcol{display:flex;flex-direction:column;gap:13px}
+.vhead .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.vcol.is-bestand .vhead .tag{color:var(--text-dim)}
+.vhead h3{font-size:16.5px;font-weight:700;margin:11px 0 5px}
+.vhead .desc{font-size:12.5px;color:var(--text-dim);margin:0;line-height:1.55;min-height:54px}
+
+/* Faux-Karten-Rahmen, damit der Glas-Effekt des Panels sichtbar ist */
+.frame{position:relative;display:flex;align-items:stretch;justify-content:center;height:720px;padding:18px;
+  border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  background:
+    radial-gradient(circle at 28% 18%, var(--glow), transparent 42%),
+    radial-gradient(circle at 74% 78%, var(--glow), transparent 46%),
+    repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 44px),
+    var(--bg);
+  transition:background .4s ease}
+
+/* ============ Panel (aus hauptansicht.html, hier als relatives Element) ============ */
+.panel{position:relative;width:372px;max-width:100%;display:flex;flex-direction:column;border-radius:22px;
+  overflow:hidden;background:var(--panel);backdrop-filter:blur(26px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.panel-head{padding:20px 22px 14px;border-bottom:1px solid var(--line);flex:none}
+.panel-scroll{flex:1;overflow-y:auto;padding:8px 14px 20px}
+.panel-scroll::-webkit-scrollbar{width:8px}
+.panel-scroll::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px}
+
+/* Feed-Kopf */
+.feed-title{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
+.feed-sub{font-size:12.5px;color:var(--text-dim)}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:999px;background:var(--accent);
+  margin-right:7px;box-shadow:0 0 0 4px var(--glow)}
+
+/* News-Karte (Einzelmeldung) */
+.news{display:block;width:100%;text-align:left;border:1px solid transparent;cursor:pointer;background:none;
+  padding:13px 12px;border-radius:14px;transition:.13s}
+.news:hover{background:var(--card);border-color:var(--line)}
+.news+.news{margin-top:2px}
+.news-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.loc-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--accent-strong);
+  max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc-chip .material-symbols-outlined{font-size:15px}
+.topic-tag{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--text-dim);background:var(--chip);border:1px solid var(--line);border-radius:999px;
+  padding:3px 9px;white-space:nowrap;flex:none}
+.news h4{font-size:14.5px;font-weight:600;line-height:1.32;letter-spacing:-.01em;color:var(--text)}
+.news-meta{margin-top:7px;font-size:11.5px;color:var(--text-faint);display:flex;align-items:center;gap:7px}
+.news-meta b{color:var(--text-dim);font-weight:600}
+.empty{padding:30px 14px;text-align:center;color:var(--text-faint);font-size:13px;line-height:1.6}
+
+.timeline-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 8px}
+.timeline-head .eyebrow{margin:0}
+.timeline-head .count{font-size:11px;color:var(--text-faint);white-space:nowrap}
+
+/* Entwicklungs-Karte (gebündelt) — story-Optik aus hauptansicht.html */
+.story{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px 14px 12px;overflow:hidden;
+  width:100%;text-align:left;display:block;color:inherit;cursor:pointer;font:inherit;transition:.13s}
+.story:first-of-type{margin-top:6px}
+button.story:hover{border-color:var(--line-strong)}
+.story-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.story-head .topic-tag{display:inline-block}
+.story-head-main{min-width:0}
+.story-loc{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--accent-strong);margin-bottom:7px}
+.story-loc .material-symbols-outlined{font-size:15px}
+.story-meta{font-size:11px;color:var(--text-faint);font-weight:600;margin-top:7px}
+.story-badge{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;letter-spacing:.03em;
+  color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.story-badge .material-symbols-outlined{font-size:13px}
+
+/* Aufmacher in der gebündelten Karte */
+.st-date{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-strong)}
+.st-title{font-size:14px;font-weight:600;line-height:1.3;margin:5px 0 5px;color:var(--text)}
+.st-teaser{font-size:12px;color:var(--text-dim);line-height:1.5;margin-bottom:8px;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.st-src{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--text-faint)}
+.st-src .material-symbols-outlined{font-size:14px}
+
+/* Aufklapp-Bereich für ältere Meldungen (Variante "gebündelt") */
+.older{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:none}
+.story.open .older{display:block}
+.older-item{padding:9px 0}
+.older-item+.older-item{border-top:1px solid var(--line)}
+.older-date{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text-faint)}
+.older-title{font-size:12.5px;font-weight:600;line-height:1.3;margin:4px 0 3px;color:var(--text-dim)}
+.older-src{font-size:10.5px;color:var(--text-faint)}
+.older-toggle{display:inline-flex;align-items:center;gap:6px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line);
+  width:100%;justify-content:center;background:none;border-left:none;border-right:none;border-bottom:none;cursor:pointer;
+  font:inherit;font-size:11.5px;font-weight:600;color:var(--accent-strong);transition:.15s}
+.older-toggle:hover{color:var(--accent)}
+.older-toggle .material-symbols-outlined{font-size:17px;transition:transform .2s}
+.story.open .older-toggle .material-symbols-outlined{transform:rotate(180deg)}
+
+/* Karussell (Variante "gebündelt · Karussell"-freie B-Variante nutzt es nicht; reserviert) */
+
+/* Kompakte Zeile (Variante "Neueste Entwicklungen") */
+.line{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;border:1px solid transparent;
+  background:none;cursor:pointer;padding:11px 11px;border-radius:13px;transition:.13s;color:inherit;font:inherit}
+.line:hover{background:var(--card);border-color:var(--line)}
+.line+.line{margin-top:1px}
+.line-bullet{flex:none;margin-top:3px;width:8px;height:8px;border-radius:999px;background:var(--accent);opacity:.9}
+.line-bullet.single{background:var(--text-faint);opacity:.6}
+.line-main{min-width:0;flex:1}
+.line-top{display:flex;align-items:center;gap:7px;margin-bottom:4px;flex-wrap:wrap}
+.line-loc{font-size:11px;font-weight:600;color:var(--accent-strong);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.line-title{font-size:13.5px;font-weight:600;line-height:1.3;color:var(--text);letter-spacing:-.01em}
+.line-meta{margin-top:5px;font-size:11px;color:var(--text-faint);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.line-meta b{color:var(--text-dim);font-weight:600}
+.line-n{flex:none;font-size:10px;font-weight:700;color:var(--accent-strong);background:var(--chip);
+  border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+
+/* Standort-Gruppe (Variante "nach Standort gruppiert") */
+.grp{margin-top:10px;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.grp:first-of-type{margin-top:4px}
+.grp-head{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;background:none;
+  cursor:pointer;padding:12px 13px;color:inherit;font:inherit;transition:.13s}
+.grp-head:hover{background:var(--card)}
+.grp-name{flex:1;min-width:0}
+.grp-name b{font-size:13.5px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.grp-name small{font-size:11px;color:var(--text-faint)}
+.grp-n{flex:none;font-size:11px;font-weight:700;color:var(--accent-strong);background:var(--chip);
+  border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.grp-chev{flex:none;font-size:18px;color:var(--text-faint);transition:transform .2s}
+.grp.open .grp-chev{transform:rotate(180deg)}
+.grp-body{display:none;padding:0 11px 8px;border-top:1px solid var(--line)}
+.grp.open .grp-body{display:block}
+.grp-dev{padding:11px 2px}
+.grp-dev+.grp-dev{border-top:1px solid var(--line)}
+.grp-dev-top{display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}
+.grp-dev h4{font-size:13px;font-weight:600;line-height:1.3;color:var(--text);letter-spacing:-.01em}
+.grp-dev-meta{margin-top:5px;font-size:10.5px;color:var(--text-faint)}
+
+/* Zweistufiger Aufbau (Variante "Top-Entwicklungen + restliche Meldungen") */
+.band{margin:2px 4px 8px;display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--text-faint)}
+.band .material-symbols-outlined{font-size:15px;color:var(--accent)}
+.band .b-n{margin-left:auto;font-size:10px;letter-spacing:.04em;color:var(--text-faint);text-transform:none;font-weight:600}
+.band.second{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+
+.foot{margin-top:36px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.foot b{color:var(--text-dim)}
+
+.loadstate{padding:48px 14px;text-align:center;color:var(--text-faint);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="lede">
+      <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+      <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Ansichts-Varianten · Issue #256</div>
+      <h1>Feed ohne Auswahl</h1>
+      <p>Startzustand des rechten Panels, solange <b>kein Standort gewählt</b> ist: ein globaler News-Feed
+         über alle (such-)sichtbaren Standorte. Im Bestand listet er <b>jede Einzelmeldung</b> als eigene Karte,
+         chronologisch. Eine mehrteilige <b>Entwicklung</b> (gebündelte Meldungskette zu einem Vorgang) erscheint
+         dadurch als mehrere fast gleiche Karten direkt hintereinander — das wirkt wie Doppelung. Die Varianten
+         bündeln Entwicklungen auf Feed-Ebene, sodass nichts doppelt auftaucht. Alle Spalten teilen <b>dieselbe
+         Filter-Steuerung</b> und laden die echten Daten aus <code style="font-family:ui-monospace,Menlo,monospace">data/kliniken.geojson</code>
+         — die Bündelung ist also filterfest.</p>
+      <div class="meta">
+        <span class="hint"><span class="material-symbols-outlined">touch_app</span>Filter oben wirken auf alle Spalten; Karten auf-/zuklappen ist klickbar.</span>
+        <span class="stand">Stand 2026-06-16 · Status: entschieden</span>
+      </div>
+      <div class="decision">
+        <span class="material-symbols-outlined">check_circle</span>
+        <div><span class="when">Entscheidung (2026-06-16)</span><br>
+          <b>Variante 1 (nach Entwicklung gebündelt)</b>, aber Meldungen als <b>horizontales Karussell</b> (wischbar
+          wie im Standort-Detail) statt aufklappbar; <b>Top-Entwicklungen zuerst</b> (zweistufig wie Variante 3),
+          wobei „Top“ die Top-Filter-Definition meint (Kette ≥&nbsp;2 Meldungen), <b>nicht</b> „verfolgte Entwicklungen“.
+          Umgesetzt in <b>hauptansicht.html</b>.</div>
+      </div>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <!-- Gemeinsame Filter-Steuerung — speist alle Varianten -->
+  <div class="controls" id="controls">
+    <div class="cgroup">
+      <span class="clabel">Zeitraum</span>
+      <div class="seg" id="rangeSeg">
+        <button data-range="7"><span class="material-symbols-outlined">bolt</span>7 Tage</button>
+        <button data-range="30">30 Tage</button>
+        <button data-range="0" class="on">Alle</button>
+      </div>
+    </div>
+    <span class="fdiv"></span>
+    <div class="cgroup" id="topicGroup">
+      <span class="clabel">Themen</span>
+      <!-- Themen-Chips per JS aus TOPICS -->
+    </div>
+    <span class="fdiv"></span>
+    <button class="topswitch" id="topSwitch" role="switch" aria-checked="false" aria-label="Nur Top-Entwicklungen">
+      <span class="ts-label"><span class="material-symbols-outlined">star</span>Nur Top</span>
+      <span class="switch"><span class="knob"></span></span>
+    </button>
+    <span class="status" id="status">lädt …</span>
+  </div>
+
+  <div class="grid" id="grid">
+
+    <!-- Bestand -->
+    <div class="vcol is-bestand">
+      <div class="vhead">
+        <span class="tag">Bestand · heute verbaut</span>
+        <h3>Chronologischer Einzelmeldungs-Feed</h3>
+        <p class="desc">Jede Meldung eine Karte, rein nach Datum sortiert. Eine mehrteilige Entwicklung
+           zerfällt in mehrere fast gleiche Karten in Folge — das ist die sichtbare Doppelung aus dem Issue.</p>
+      </div>
+      <div class="frame"><div class="panel" id="pBestand"></div></div>
+    </div>
+
+    <!-- Variante 1: nach Entwicklung gebündelt -->
+    <div class="vcol">
+      <div class="vhead">
+        <span class="tag">Variante 1 · neu</span>
+        <h3>Nach Entwicklung gebündelt</h3>
+        <p class="desc">Eine Karte je Entwicklung: jüngste Meldung als Aufmacher, ältere zusammengeklappt
+           hinter „N Meldungen“ (aufklappbar). Einteilige Entwicklungen bleiben eine schlichte Karte. Sortiert
+           nach jüngster Meldung. Beseitigt die Doppelung, behält den Kontext.</p>
+      </div>
+      <div class="frame"><div class="panel" id="pBundle"></div></div>
+    </div>
+
+    <!-- Variante 2: Neueste Entwicklungen (kompakt) -->
+    <div class="vcol">
+      <div class="vhead">
+        <span class="tag">Variante 2 · neu</span>
+        <h3>Neueste Entwicklungen · kompakt</h3>
+        <p class="desc">Nur die jeweils jüngste Meldung je Entwicklung, als dichte Zeilenliste. Maximale
+           Übersicht „was ist neu“ pro Vorgang; ein „N“-Zähler verweist auf die Kette. Details erst im
+           Standort-Panel. Am dichtesten — gut für schnelle Marktbeobachtung.</p>
+      </div>
+      <div class="frame"><div class="panel" id="pCompact"></div></div>
+    </div>
+
+    <!-- Variante 3: zweistufig Top + Rest -->
+    <div class="vcol">
+      <div class="vhead">
+        <span class="tag">Variante 3 · neu</span>
+        <h3>Top-Entwicklungen, dann restliche Meldungen</h3>
+        <p class="desc">Zweistufig: oben die Top-Entwicklungen (Kette ≥ 2 Meldungen) als gebündelte Karten,
+           darunter ein Band mit den einzelnen Restmeldungen. Trennt verfolgte Vorgänge von Einzelnews,
+           ohne etwas wegzulassen.</p>
+      </div>
+      <div class="frame"><div class="panel" id="pTwoTier"></div></div>
+    </div>
+
+    <!-- Variante 4: nach Standort gruppiert -->
+    <div class="vcol">
+      <div class="vhead">
+        <span class="tag">Variante 4 · neu</span>
+        <h3>Nach Standort gruppiert</h3>
+        <p class="desc">Eine aufklappbare Gruppe je Standort mit den meisten Entwicklungen, jede Gruppe listet
+           ihre Entwicklungen (gebündelt). Beantwortet „wo passiert gerade am meisten“ statt „was ist zuletzt
+           passiert“ — nützlich, wenn ein Haus die Schlagzeilen dominiert.</p>
+      </div>
+      <div class="frame"><div class="panel" id="pByLoc"></div></div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    Varianten-Schaufenster, kein Produktcode — zeigt nur das rechte Feed-Panel, ohne Karte. Daten real aus
+    <code>../data/kliniken.geojson</code> (≈ 1595 Standorte); Filter, <code>globalFeed</code>-Logik, Heute-Datum
+    (<code>2026-06-13</code>), <code>FEED_LIMIT=60</code> und die Top-Schwelle (<code>TOP_MIN_MELDUNGEN=2</code>)
+    sind aus <code>hauptansicht.html</code> übernommen. Die Bündelung greift auf <b>Entwicklungs-Ebene</b>: pro
+    Entwicklung höchstens eine Karte. Wird eine Variante gewählt, wandert sie als Tweak in <code>renderFeed()</code>.
+    Stand: 2026-06-16. Status der Gruppe: <b>entschieden</b>.
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   Echte Logik aus hauptansicht.html — wiederverwendet, nicht neu erfunden.
+   ===================================================================== */
+const TODAY=new Date(2026,5,13);
+const TOPICS=["Insolvenz","Investition","Trägerwechsel","Personal","Versorgung","Reform"];
+const FEED_LIMIT=60;          // globaler Feed: nur die neuesten N rendern (DOM-leicht)
+const TOP_MIN_MELDUNGEN=2;    // "Top"-Entwicklung = Kette aus >= so vielen Meldungen
+const GROUP_LIMIT=24;         // Variante 4: max. so viele Standort-Gruppen rendern (DOM-leicht)
+
+/* Geteilter Filter-Zustand (wie state in hauptansicht.html, ohne Karte/Suche). */
+const state={rangeDays:0,topics:new Set(),topOnly:false};
+
+let FEATS=[];
+
+const fmtNum=n=>(n==null?"–":Number(n).toLocaleString("de-DE"));
+const fmtDate=d=>new Date(d).toLocaleDateString("de-DE",{day:"2-digit",month:"short",year:"numeric"});
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function daysAgo(iso){return Math.floor((TODAY-new Date(iso))/86400000);}
+function inRange(iso){return state.rangeDays===0 || daysAgo(iso)<=state.rangeDays;}
+function topicMatch(topics){return state.topics.size===0 || (topics||[]).some(t=>state.topics.has(t));}
+function devTop(d){return (d.items||[]).length>=TOP_MIN_MELDUNGEN;}
+const rangeLabel=()=>({7:"den letzten 7 Tagen",30:"den letzten 30 Tagen",0:"gesamt"}[state.rangeDays]);
+
+/* ---- Globaler Feed (1:1 aus hauptansicht.html): Quelle der Doppelung ----
+   Jede Einzelmeldung wird einzeln ausgegeben, dann nach Datum absteigend sortiert. */
+function globalFeed(feats){
+  const out=[];
+  feats.forEach(f=>{
+    (f.properties.developments||[]).forEach(d=>{
+      if(!topicMatch(d.topics))return;
+      if(state.topOnly&&!devTop(d))return;
+      d.items.forEach(m=>{if(inRange(m.datum))out.push({...m,topics:d.topics,loc:f});});
+    });
+  });
+  out.sort((a,b)=>b.datum.localeCompare(a.datum));
+  return out;
+}
+
+/* ---- Entwicklungs-Ebene: pro sichtbarer Entwicklung höchstens ein Eintrag ----
+   Eine Entwicklung ist sichtbar, wenn Thema passt, Top-Gate passt und mindestens
+   eine ihrer Meldungen im Zeitraum liegt. Items werden auf den Zeitraum gefiltert
+   und nach Datum absteigend sortiert; "latest" = jüngste sichtbare Meldung. */
+function devFeed(feats){
+  const out=[];
+  feats.forEach(f=>{
+    (f.properties.developments||[]).forEach(d=>{
+      if(!topicMatch(d.topics))return;
+      if(state.topOnly&&!devTop(d))return;
+      const items=(d.items||[]).filter(m=>inRange(m.datum)).sort((a,b)=>b.datum.localeCompare(a.datum));
+      if(!items.length)return;
+      out.push({loc:f,topics:d.topics,items,latest:items[0],count:items.length,multi:items.length>1});
+    });
+  });
+  out.sort((a,b)=>b.latest.datum.localeCompare(a.latest.datum));
+  return out;
+}
+
+/* ---- Wiederverwendete Bausteine ---- */
+function topicTags(topics){
+  return (topics&&topics.length)
+    ? topics.map(t=>`<span class="topic-tag">${esc(t)}</span>`).join(" ")
+    : `<span class="topic-tag">Unkategorisiert</span>`;
+}
+function locName(f){return esc(f.properties.name);}
+function locSub(f){return esc([f.properties.traeger,f.properties.city].filter(Boolean).join(" · "));}
+
+/* Einzelmeldungs-Karte (Bestand / Restmeldungen) */
+function newsCard(m){
+  const topic=(m.topics&&m.topics[0])||"Unkategorisiert";
+  return `<div class="news" role="button" tabindex="0">
+    <div class="news-top">
+      <span class="loc-chip"><span class="material-symbols-outlined">location_on</span>${locName(m.loc)}</span>
+      <span class="topic-tag">${esc(topic)}</span>
+    </div>
+    <h4>${esc(m.titel)}</h4>
+    <div class="news-meta"><b>${esc(m.quelle)}</b> · ${fmtDate(m.datum)}</div>
+  </div>`;
+}
+
+function feedHeadHTML(title,subHtml){
+  return `<div class="eyebrow">Marktbeobachtung</div>
+    <h1 class="feed-title">${title}</h1>
+    <div class="feed-sub">${subHtml}</div>`;
+}
+
+/* =====================================================================
+   Bestand: chronologischer Einzelmeldungs-Feed (zeigt die Doppelung)
+   ===================================================================== */
+function buildBestand(p){
+  const all=globalFeed(FEATS);const feed=all.slice(0,FEED_LIMIT);
+  p.querySelector(".panel-head").innerHTML=feedHeadHTML("Aktuelle Meldungen",
+    `<span class="live-dot"></span>${fmtNum(all.length)} Meldungen aus ${rangeLabel()} · ${fmtNum(FEATS.length)} Standorte`);
+  const body=p.querySelector(".panel-scroll");
+  body.innerHTML = feed.length
+    ? feed.map(newsCard).join("") +
+      (all.length>feed.length?`<div class="empty">+ ${fmtNum(all.length-feed.length)} weitere Meldungen — Zeitraum, Thema oder Suche eingrenzen.</div>`:"")
+    : `<div class="empty">Keine Meldungen im gewählten Zeitraum oder Filter.</div>`;
+}
+
+/* =====================================================================
+   Variante 1: nach Entwicklung gebündelt
+   ===================================================================== */
+function bundleCard(dev){
+  const m=dev.latest;
+  const older=dev.items.slice(1);
+  const badge=dev.multi
+    ? `<span class="story-badge"><span class="material-symbols-outlined">layers</span>${dev.count} Meldungen</span>`
+    : "";
+  const olderHtml=older.length?`
+    <button class="older-toggle" type="button">
+      <span class="material-symbols-outlined">expand_more</span>
+      <span class="older-toggle-lbl">${older.length} ${older.length===1?"ältere Meldung":"ältere Meldungen"} anzeigen</span>
+    </button>
+    <div class="older">${older.map(o=>`
+      <div class="older-item">
+        <div class="older-date">${fmtDate(o.datum)}</div>
+        <div class="older-title">${esc(o.titel)}</div>
+        <div class="older-src">${esc(o.quelle)}</div>
+      </div>`).join("")}</div>`:"";
+  return `<div class="story${dev.multi?'':' is-single'}">
+    <div class="story-head">
+      <div class="story-head-main">
+        <div class="story-loc"><span class="material-symbols-outlined">location_on</span>${locName(dev.loc)}</div>
+        ${topicTags(dev.topics)}
+      </div>
+      ${badge}
+    </div>
+    <div class="st-date">${fmtDate(m.datum)}</div>
+    <h4 class="st-title">${esc(m.titel)}</h4>
+    ${m.teaser?`<div class="st-teaser">${esc(m.teaser)}</div>`:""}
+    <span class="st-src"><span class="material-symbols-outlined">newspaper</span>Quelle: ${esc(m.quelle)}</span>
+    ${olderHtml}
+  </div>`;
+}
+function buildBundle(p){
+  const devs=devFeed(FEATS);const shown=devs.slice(0,FEED_LIMIT);
+  const totalM=devs.reduce((s,d)=>s+d.count,0);
+  p.querySelector(".panel-head").innerHTML=feedHeadHTML("Aktuelle Entwicklungen",
+    `<span class="live-dot"></span>${fmtNum(devs.length)} Entwicklungen · ${fmtNum(totalM)} Meldungen aus ${rangeLabel()}`);
+  const body=p.querySelector(".panel-scroll");
+  body.innerHTML = shown.length
+    ? shown.map(bundleCard).join("") +
+      (devs.length>shown.length?`<div class="empty">+ ${fmtNum(devs.length-shown.length)} weitere Entwicklungen — Filter eingrenzen.</div>`:"")
+    : `<div class="empty">Keine Entwicklungen im gewählten Zeitraum oder Filter.</div>`;
+  body.querySelectorAll(".story").forEach(s=>{
+    const t=s.querySelector(".older-toggle");if(!t)return;
+    const lbl=t.querySelector(".older-toggle-lbl");
+    const n=s.querySelectorAll(".older-item").length;
+    t.addEventListener("click",()=>{
+      const open=s.classList.toggle("open");
+      lbl.textContent=open?"Ältere Meldungen ausblenden":`${n} ${n===1?"ältere Meldung":"ältere Meldungen"} anzeigen`;
+    });
+  });
+}
+
+/* =====================================================================
+   Variante 2: Neueste Entwicklungen · kompakt (nur jüngste Meldung je Entwicklung)
+   ===================================================================== */
+function compactRow(dev){
+  const m=dev.latest;const topic=(dev.topics&&dev.topics[0])||"Unkategorisiert";
+  const n=dev.multi?`<span class="line-n">${dev.count}×</span>`:"";
+  return `<div class="line" role="button" tabindex="0">
+    <span class="line-bullet${dev.multi?'':' single'}"></span>
+    <div class="line-main">
+      <div class="line-top">
+        <span class="line-loc">${locName(dev.loc)}</span>
+        ${n}
+      </div>
+      <div class="line-title">${esc(m.titel)}</div>
+      <div class="line-meta"><span class="topic-tag">${esc(topic)}</span><b>${esc(m.quelle)}</b> · ${fmtDate(m.datum)}</div>
+    </div>
+  </div>`;
+}
+function buildCompact(p){
+  const devs=devFeed(FEATS);const shown=devs.slice(0,FEED_LIMIT);
+  p.querySelector(".panel-head").innerHTML=feedHeadHTML("Neueste Entwicklungen",
+    `<span class="live-dot"></span>${fmtNum(devs.length)} Entwicklungen aus ${rangeLabel()} · jüngste Meldung je Vorgang`);
+  const body=p.querySelector(".panel-scroll");
+  body.innerHTML = shown.length
+    ? shown.map(compactRow).join("") +
+      (devs.length>shown.length?`<div class="empty">+ ${fmtNum(devs.length-shown.length)} weitere Entwicklungen — Filter eingrenzen.</div>`:"")
+    : `<div class="empty">Keine Entwicklungen im gewählten Zeitraum oder Filter.</div>`;
+}
+
+/* =====================================================================
+   Variante 3: Top-Entwicklungen, dann restliche Meldungen (zweistufig)
+   ===================================================================== */
+function buildTwoTier(p){
+  const devs=devFeed(FEATS);
+  const top=devs.filter(d=>d.multi);
+  const rest=devs.filter(d=>!d.multi);                      // einteilige Entwicklungen = Einzelmeldungen
+  const restMsgs=rest.map(d=>({...d.latest,topics:d.topics,loc:d.loc}))
+    .sort((a,b)=>b.datum.localeCompare(a.datum));
+  const topShown=top.slice(0,FEED_LIMIT);
+  const restShown=restMsgs.slice(0,FEED_LIMIT);
+  const totalM=devs.reduce((s,d)=>s+d.count,0);
+  p.querySelector(".panel-head").innerHTML=feedHeadHTML("Aktuelle Meldungen",
+    `<span class="live-dot"></span>${fmtNum(top.length)} Top-Entwicklungen · ${fmtNum(totalM)} Meldungen aus ${rangeLabel()}`);
+  const body=p.querySelector(".panel-scroll");
+  let html="";
+  if(top.length){
+    html+=`<div class="band"><span class="material-symbols-outlined">star</span>Verfolgte Entwicklungen<span class="b-n">${fmtNum(top.length)} Ketten</span></div>`;
+    html+=topShown.map(bundleCard).join("");
+    if(top.length>topShown.length)html+=`<div class="empty">+ ${fmtNum(top.length-topShown.length)} weitere Entwicklungen.</div>`;
+  }
+  if(restMsgs.length){
+    html+=`<div class="band second"><span class="material-symbols-outlined">article</span>Weitere Einzelmeldungen<span class="b-n">${fmtNum(restMsgs.length)} Meldungen</span></div>`;
+    html+=restShown.map(newsCard).join("");
+    if(restMsgs.length>restShown.length)html+=`<div class="empty">+ ${fmtNum(restMsgs.length-restShown.length)} weitere Einzelmeldungen.</div>`;
+  }
+  body.innerHTML=html||`<div class="empty">Keine Meldungen im gewählten Zeitraum oder Filter.</div>`;
+  body.querySelectorAll(".story").forEach(s=>{
+    const t=s.querySelector(".older-toggle");if(!t)return;
+    const lbl=t.querySelector(".older-toggle-lbl");
+    const n=s.querySelectorAll(".older-item").length;
+    t.addEventListener("click",()=>{
+      const open=s.classList.toggle("open");
+      lbl.textContent=open?"Ältere Meldungen ausblenden":`${n} ${n===1?"ältere Meldung":"ältere Meldungen"} anzeigen`;
+    });
+  });
+}
+
+/* =====================================================================
+   Variante 4: nach Standort gruppiert
+   ===================================================================== */
+function buildByLoc(p){
+  const devs=devFeed(FEATS);
+  const byLoc=new Map();   // standort_id -> {f, devs:[]}
+  devs.forEach(d=>{
+    const id=d.loc.properties.standort_id;
+    if(!byLoc.has(id))byLoc.set(id,{f:d.loc,devs:[]});
+    byLoc.get(id).devs.push(d);
+  });
+  // jüngste Aktivität je Standort bestimmt die Reihenfolge; Tie-Break: mehr Entwicklungen zuerst
+  const groups=[...byLoc.values()].map(g=>({
+    f:g.f,devs:g.devs,
+    latest:g.devs.reduce((mx,d)=>d.latest.datum>mx?d.latest.datum:mx,""),
+    msgs:g.devs.reduce((s,d)=>s+d.count,0),
+  })).sort((a,b)=> b.latest.localeCompare(a.latest) || b.devs.length-a.devs.length);
+  const shown=groups.slice(0,GROUP_LIMIT);
+  p.querySelector(".panel-head").innerHTML=feedHeadHTML("Standorte mit Bewegung",
+    `<span class="live-dot"></span>${fmtNum(groups.length)} Standorte · ${fmtNum(devs.length)} Entwicklungen aus ${rangeLabel()}`);
+  const body=p.querySelector(".panel-scroll");
+  if(!shown.length){body.innerHTML=`<div class="empty">Keine Standorte mit Meldungen im gewählten Zeitraum oder Filter.</div>`;return;}
+  body.innerHTML = shown.map((g,gi)=>`
+    <div class="grp${gi===0?' open':''}">
+      <button class="grp-head" type="button">
+        <span class="grp-name"><b>${locName(g.f)}</b><small>${locSub(g.f)}</small></span>
+        <span class="grp-n">${g.devs.length} ${g.devs.length===1?"Entw.":"Entw."}</span>
+        <span class="material-symbols-outlined grp-chev">expand_more</span>
+      </button>
+      <div class="grp-body">${g.devs.map(d=>{
+        const m=d.latest;const topic=(d.topics&&d.topics[0])||"Unkategorisiert";
+        return `<div class="grp-dev">
+          <div class="grp-dev-top"><span class="topic-tag">${esc(topic)}</span>${d.multi?`<span class="line-n">${d.count}×</span>`:""}</div>
+          <h4>${esc(m.titel)}</h4>
+          <div class="grp-dev-meta"><b>${esc(m.quelle)}</b> · ${fmtDate(m.datum)}</div>
+        </div>`;}).join("")}</div>
+    </div>`).join("") +
+    (groups.length>shown.length?`<div class="empty">+ ${fmtNum(groups.length-shown.length)} weitere Standorte — Filter eingrenzen.</div>`:"");
+  body.querySelectorAll(".grp-head").forEach(h=>{
+    h.addEventListener("click",()=>h.closest(".grp").classList.toggle("open"));
+  });
+}
+
+/* =====================================================================
+   Aufbau + gemeinsame Steuerung
+   ===================================================================== */
+const PANELS={pBestand:buildBestand,pBundle:buildBundle,pCompact:buildCompact,pTwoTier:buildTwoTier,pByLoc:buildByLoc};
+
+function panelShell(){return `<div class="panel-head"></div><div class="panel-scroll"></div>`;}
+
+function renderAll(){
+  if(!FEATS.length)return;
+  Object.entries(PANELS).forEach(([id,fn])=>{
+    const p=document.getElementById(id);
+    if(!p.querySelector(".panel-head"))p.innerHTML=panelShell();
+    fn(p);
+  });
+  updateStatus();
+}
+
+function updateStatus(){
+  const devs=devFeed(FEATS);
+  const all=globalFeed(FEATS);
+  const top=devs.filter(d=>d.multi).length;
+  document.getElementById("status").innerHTML=
+    `<b>${fmtNum(all.length)}</b> Einzelmeldungen → <b>${fmtNum(devs.length)}</b> Entwicklungen (${fmtNum(top)} Top)`;
+}
+
+/* ---- Filter-Steuerung ---- */
+function buildTopicChips(){
+  const g=document.getElementById("topicGroup");
+  TOPICS.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="fchip";b.dataset.topic=t;b.textContent=t;
+    b.addEventListener("click",()=>{
+      if(state.topics.has(t))state.topics.delete(t);else state.topics.add(t);
+      b.classList.toggle("on");
+      renderAll();
+    });
+    g.appendChild(b);
+  });
+}
+function wireControls(){
+  document.querySelectorAll("#rangeSeg button").forEach(b=>{
+    b.addEventListener("click",()=>{
+      state.rangeDays=Number(b.dataset.range);
+      document.querySelectorAll("#rangeSeg button").forEach(x=>x.classList.toggle("on",x===b));
+      renderAll();
+    });
+  });
+  const sw=document.getElementById("topSwitch");
+  sw.addEventListener("click",()=>{
+    state.topOnly=!state.topOnly;
+    sw.classList.toggle("on",state.topOnly);
+    sw.setAttribute("aria-checked",String(state.topOnly));
+    renderAll();
+  });
+  buildTopicChips();
+}
+
+/* ---- Theme ---- */
+function setTheme(t){
+  document.documentElement.className="theme-"+t;
+  document.getElementById("themeIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("themeLabel").textContent=t==="hell"?"Hell":"Dunkel";
+}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  setTheme(document.documentElement.classList.contains("theme-hell")?"dunkel":"hell");
+});
+
+/* ---- Daten laden (echte GeoJSON) ---- */
+Object.keys(PANELS).forEach(id=>{document.getElementById(id).innerHTML=`<div class="loadstate">Lädt Daten …</div>`;});
+wireControls();
+
+fetch("../data/kliniken.geojson",{cache:"no-store"})
+  .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+  .then(data=>{
+    FEATS=(data.features||[]).filter(f=>(f.properties.developments||[]).length>0);
+    renderAll();
+  })
+  .catch(err=>{
+    document.getElementById("status").textContent="Daten konnten nicht geladen werden.";
+    Object.keys(PANELS).forEach(id=>{
+      document.getElementById(id).innerHTML=
+        `<div class="loadstate">Daten konnten nicht geladen werden.<br>${esc(err.message)}<br><br>
+         Seite über einen lokalen Server öffnen:<br>
+         <code style="font-family:ui-monospace,Menlo,monospace">python3 -m http.server</code> im Prototyp-Root.</div>`;
+    });
+  });
+</script>
+</body>
+</html>

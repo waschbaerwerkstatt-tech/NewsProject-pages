@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Klinikpuls — Klinik-Namen ab Zoomstufe (Variante, Stand 2026-06-18)</title>
+
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+<!-- Basiskarten-Stile (MAP_STYLE_DUNKEL / _HELL) aus dem Haupt-Prototyp wiederverwenden -->
+<script src="../styles.js"></script>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  overflow:hidden;transition:background .4s ease,color .4s ease}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+#map{position:fixed;inset:0;z-index:0}
+.maplibregl-ctrl-attrib{font-size:10px;background:transparent!important}
+html.theme-dunkel .maplibregl-ctrl-attrib a{color:var(--text-faint)}
+
+/* ============ Kopf-/Steuerpanel ============ */
+.panel{position:fixed;top:16px;left:16px;z-index:30;width:330px;max-width:calc(100vw - 32px);
+  max-height:calc(100vh - 32px);overflow-y:auto;
+  background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px}
+.panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.title{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:3px 0 0}
+.lede{font-size:12.5px;line-height:1.55;color:var(--text-dim)}
+.lede code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.theme-toggle{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--chip);color:var(--text);cursor:pointer;
+  font-family:'Inter';font-weight:600;font-size:12px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:17px;color:var(--accent)}
+
+.decision{display:flex;align-items:flex-start;gap:9px;
+  background:var(--card);border:1px solid var(--accent);border-left:3px solid var(--accent);border-radius:12px;
+  padding:11px 13px;font-size:11.5px;line-height:1.5;color:var(--text-dim)}
+.decision .material-symbols-outlined{font-size:17px;color:var(--accent);flex:none;margin-top:1px}
+.decision b{color:var(--text)}
+.decision .when{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-strong)}
+
+/* ============ Tweaks ============ */
+.tweaks{display:flex;flex-direction:column;gap:11px;border-top:1px solid var(--line);padding-top:13px}
+.ctrl-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.ctrl-label .tb-num{color:var(--accent-strong)}
+.tw-row{display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:rgba(127,127,127,.10);border:1px solid var(--line);
+  border-radius:11px;padding:3px}
+.seg button{flex:1 1 auto;border:0;background:transparent;color:var(--text-dim);font:inherit;font-size:12px;
+  font-weight:600;padding:7px 6px;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.hint{font-size:10.5px;color:var(--text-faint);line-height:1.45}
+
+/* Live-Zoom-Anzeige */
+.zoomline{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+.zoomline .zl-k{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint)}
+.zoomline .zl-v{font-size:20px;font-weight:800;font-family:'Manrope';letter-spacing:-.02em}
+.zoomline .zl-state{font-size:11.5px;font-weight:600;color:var(--text-dim);text-align:right}
+.zoomline .zl-state b{color:var(--accent-strong);font-weight:700}
+
+.foot{font-size:10.5px;color:var(--text-faint);line-height:1.5;border-top:1px solid var(--line);padding-top:11px}
+.foot .status{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.foot .status .material-symbols-outlined{font-size:13px}
+.err{color:#e0b15a;font-weight:600}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="panel">
+  <div class="panel-top">
+    <div>
+      <div class="eyebrow">Karten-Frontend · Variante · Issue #256</div>
+      <h1 class="title">Klinik-Namen ab Zoomstufe</h1>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <p class="lede">Punkt <b>P5</b> aus Issue #256 (Folgekommentar 2026-06-18): Klinik-Namen direkt auf
+     der Karte einblenden — aber erst ab einem Zoom, in dem sie lesbar bleiben und sich nicht überlagern.
+     Die Standorte aus <code>../data/kliniken.geojson</code> liegen als kleine Punkte; ein Symbol-Layer
+     zeigt den Namen (<code>properties.name</code>) mit Kollisionserkennung
+     (<code>text-allow-overlap:false</code>). Drei Achsen sind schaltbar: die <b>minzoom</b>-Schwelle,
+     die <b>Label-Farbe</b> (neutral wie die OSM-Ortsnamen vs. Markenblau-Familie) und ob <b>ruhende
+     Kliniken</b> ohne Entwicklung gleichzeitig oder erst zwei Stufen später erscheinen. Entwicklungs-
+     und Ruhe-Kliniken liegen dafür in zwei getrennten Symbol-Layern (Filter auf
+     <code>properties.entwicklungen</code>).</p>
+
+  <div class="decision">
+    <span class="material-symbols-outlined">check_circle</span>
+    <div><span class="when">Entschieden (2026-06-18) · in hauptansicht.html</span><br>
+      Gewählt: Namen ab <b>Zoom 8</b>, <b>Markenblau-Familie</b>, ruhende Kliniken <b>gestaffelt</b> (+2 Stufen).
+      In <code>hauptansicht.html</code> als <code>LABEL_MINZOOM=8</code> / <code>LABEL_STAGGER=2</code> über zwei
+      Symbol-Layer (<code>points-label-dev</code> / <code>points-label-idle</code>) gebacken — dort koppeln die
+      Labels zusätzlich an die aktiven Filter (<code>entFiltered</code> statt rohem <code>entwicklungen</code>).</div>
+  </div>
+
+  <div class="zoomline">
+    <div>
+      <div class="zl-k">Aktueller Zoom</div>
+      <div class="zl-v" id="zoomVal">–</div>
+    </div>
+    <div class="zl-state" id="labelState">Labels: <b>aus</b></div>
+  </div>
+
+  <div class="tweaks">
+    <div class="tw-row">
+      <div class="ctrl-label">Namen erscheinen ab Zoom <span class="tb-num" id="mzVal">8</span></div>
+      <div class="seg" data-tw="minzoom">
+        <button data-val="8" type="button">8</button>
+        <button data-val="9" type="button">9</button>
+        <button data-val="10" type="button">10</button>
+        <button data-val="11" type="button">11</button>
+      </div>
+      <div class="hint">Schwelle für die <b>Entwicklungs-Kliniken</b>. Tiefer = früh (mehr Gedränge),
+        höher = luftiger. <b>Gewählt: Stufe 8</b> — Namen erscheinen, sobald ein Punkt aus dem Cluster
+        gelöst ist (Cluster brechen bis Zoom 10 auf). Punkte bleiben immer sichtbar.</div>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Label-Farbe</div>
+      <div class="seg" data-tw="farbe">
+        <button data-val="neutral" type="button">neutral</button>
+        <button data-val="blau" type="button">markenblau</button>
+      </div>
+      <div class="hint"><b>neutral</b>: gleiche Helligkeitsfamilie wie die OSM-Ortsnamen (verschwimmt leicht).
+        <b>markenblau</b>: Klinik-Labels in der Blau-Familie — Entwicklungs-Kliniken hell &amp; halbfett,
+        ruhende in gedämpftem Blaugrau. Hebt die Daten-Ebene von der Geografie ab.</div>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Ruhende Kliniken (ohne Entwicklung)</div>
+      <div class="seg" data-tw="ruhend">
+        <button data-val="gleich" type="button">gleich</button>
+        <button data-val="gestaffelt" type="button">gestaffelt</button>
+      </div>
+      <div class="hint"><b>gleich</b>: alle Namen ab derselben Stufe. <b>gestaffelt</b>: ruhende Kliniken
+        erst zwei Zoomstufen später (<code>minzoom + 2</code>) — Entwicklungen werden zuerst lesbar.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Schaufenster, kein Produktcode. Punkte + Namen-Layer auf
+    <code>../data/kliniken.geojson</code> (echte Standorte). Die gewählte Kombi ist in
+    <code>hauptansicht.html</code> gebacken und im PRD <code>docs/prd/karten-frontend.md</code> (P5)
+    vermerkt; dieses Schaufenster bleibt zum Nachjustieren der drei Achsen.
+    <span class="status" style="margin-left:4px"><span class="material-symbols-outlined">check_circle</span>Status: entschieden</span>
+    &nbsp;Stand: 2026-06-18.
+    <div id="errBox"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   P5 — Klinik-Namen ab Zoomstufe (Issue #256, 2026-06-18).
+   Live-MapLibre-Karte: ../data/kliniken.geojson als circle-Punkte plus ein
+   symbol-Layer mit text-field=["get","name"], Kollisionserkennung an
+   (text-allow-overlap:false). Tweak schaltet die minzoom des Label-Layers.
+   ===================================================================== */
+const SRC="kliniken";
+const HOME_CENTER=[10.4,51.2], HOME_ZOOM=6;
+const STAGGER=2;   // ruhende Kliniken erscheinen "minzoom + STAGGER" Stufen später (gestaffelt)
+let THEME="dunkel";
+/* Default = die in hauptansicht.html gebackene Entscheidung (2026-06-18): Schwelle 8,
+   Markenblau, ruhende Kliniken gestaffelt. Das Schaufenster öffnet auf der gewählten Kombi. */
+let tw={minzoom:8, farbe:"blau", ruhend:"gestaffelt"};
+let DATA=null;
+
+/* Punktfarbe je Theme (unverändert; diese Studie variiert nur die Labels). */
+const COL={
+  dunkel:{dot:"#5d9af1", dotStroke:"#ffffff"},
+  hell:  {dot:"#2d5cbd", dotStroke:"#ffffff"},
+};
+const col=()=>COL[THEME];
+
+/* Label-Paletten: pro Theme zwei Farbmodi (neutral | blau), je mit eigener Farbe
+   für Entwicklungs-Kliniken (dev) und ruhende Kliniken (idle) plus Halo.
+   - neutral: beide gleich, in der Helligkeitsfamilie der OSM-Ortsnamen.
+   - blau:    Markenblau-Familie; dev hell/satt, idle als gedämpftes Blaugrau. */
+const LBL={
+  dunkel:{
+    neutral:{dev:"#f2f4f8", idle:"#f2f4f8", halo:"rgba(8,10,14,0.92)"},
+    blau:   {dev:"#cfe0f7", idle:"#8f9fb5", halo:"rgba(8,12,20,0.92)"},
+  },
+  hell:{
+    neutral:{dev:"#172033", idle:"#172033", halo:"rgba(255,255,255,0.92)"},
+    blau:   {dev:"#193f8e", idle:"#5a6b86", halo:"rgba(255,255,255,0.92)"},
+  },
+};
+const lbl=()=>LBL[THEME][tw.farbe];
+/* Filter: mit / ohne Entwicklung (coalesce, falls das Feld mal fehlt). */
+const hasDev=[">", ["coalesce",["get","entwicklungen"],0], 0];
+const noDev =["<=",["coalesce",["get","entwicklungen"],0], 0];
+
+const map=new maplibregl.Map({
+  container:"map",
+  style:MAP_STYLE_DUNKEL,
+  center:HOME_CENTER,
+  zoom:HOME_ZOOM,
+  minZoom:4.3,
+  maxZoom:16,
+  attributionControl:{compact:true},
+});
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-right");
+
+/* Gemeinsame Layout-Basis beider Label-Layer; Farbe/Font/Zoom setzt applyLabelStyle(). */
+function labelLayerDef(id, filter){
+  return {
+    id, type:"symbol", source:SRC, filter, minzoom:tw.minzoom,
+    layout:{
+      "text-field":["get","name"],
+      "text-font":["Noto Sans Regular"],
+      "text-size":11,
+      "text-anchor":"left",
+      "text-offset":[0.6,0],
+      "text-allow-overlap":false,   // Kollisionserkennung an → Namen weichen sich aus
+      "text-padding":3,
+      "text-max-width":11,
+    },
+    paint:{ "text-color":"#ffffff", "text-halo-color":"rgba(0,0,0,0.9)", "text-halo-width":1.4 },
+  };
+}
+
+function addClinicLayers(){
+  if(!DATA||!map.getStyle()) return;
+  const C=col();
+  if(!map.getSource(SRC)) map.addSource(SRC,{type:"geojson",data:DATA});
+  if(!map.getLayer("klinik-points")){
+    map.addLayer({
+      id:"klinik-points",
+      type:"circle",
+      source:SRC,
+      paint:{
+        "circle-color":C.dot,
+        "circle-radius":["interpolate",["linear"],["zoom"],5,2.2,10,3.6,14,5],
+        "circle-opacity":0.95,
+        "circle-stroke-width":1,
+        "circle-stroke-color":C.dotStroke,
+      },
+    });
+  }
+  /* Dev-Layer zuerst → gewinnt die Kollision gegenüber den vielen ruhenden Kliniken. */
+  if(!map.getLayer("klinik-labels-dev"))  map.addLayer(labelLayerDef("klinik-labels-dev",  hasDev));
+  if(!map.getLayer("klinik-labels-idle")) map.addLayer(labelLayerDef("klinik-labels-idle", noDev));
+  applyTheme();
+  updateLabelState();
+}
+
+function applyTheme(){
+  if(!map.getLayer("klinik-points")) return;
+  const C=col();
+  map.setPaintProperty("klinik-points","circle-color",C.dot);
+  map.setPaintProperty("klinik-points","circle-stroke-color",C.dotStroke);
+  applyLabelStyle();
+}
+
+/* Farbe, Schriftschnitt und Zoom-Bereich beider Label-Layer aus tw + THEME. */
+function applyLabelStyle(){
+  const C=lbl();
+  const devFont = tw.farbe==="blau" ? ["Noto Sans Bold"] : ["Noto Sans Regular"];
+  setLabelLayer("klinik-labels-dev",  C.dev,  C.halo, devFont,               tw.minzoom);
+  const idleMin = tw.minzoom + (tw.ruhend==="gestaffelt" ? STAGGER : 0);
+  setLabelLayer("klinik-labels-idle", C.idle, C.halo, ["Noto Sans Regular"], idleMin);
+}
+function setLabelLayer(id,color,halo,font,minz){
+  if(!map.getLayer(id)) return;
+  map.setPaintProperty(id,"text-color",color);
+  map.setPaintProperty(id,"text-halo-color",halo);
+  map.setLayoutProperty(id,"text-font",font);
+  map.setLayerZoomRange(id,minz,24);
+}
+
+function applyMinzoom(){
+  const mv=document.getElementById("mzVal"); if(mv) mv.textContent=tw.minzoom;
+  applyLabelStyle();
+  updateLabelState();
+}
+
+function updateLabelState(){
+  const z=map.getZoom();
+  document.getElementById("zoomVal").textContent=z.toFixed(1).replace(".",",");
+  const idleMin=tw.minzoom+(tw.ruhend==="gestaffelt"?STAGGER:0);
+  let txt;
+  if(z<tw.minzoom)   txt=`Labels: <b>aus</b> (ab ${tw.minzoom})`;
+  else if(z<idleMin) txt=`Labels: <b>Entwicklungen</b> (≥ ${tw.minzoom}) · ruhende ab ${idleMin}`;
+  else               txt=`Labels: <b>alle an</b> (≥ ${idleMin})`;
+  document.getElementById("labelState").innerHTML=txt;
+}
+
+function syncButtons(){
+  document.querySelectorAll('.seg[data-tw]').forEach(seg=>{
+    const cur=String(tw[seg.dataset.tw]);
+    seg.querySelectorAll('button').forEach(b=>{
+      b.classList.toggle("on", b.dataset.val===cur);
+    });
+  });
+}
+
+/* ============ Steuerung ============ */
+document.querySelectorAll('.seg[data-tw]').forEach(seg=>{
+  seg.addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    const key=seg.dataset.tw;
+    tw[key] = key==="minzoom" ? +b.dataset.val : b.dataset.val;
+    syncButtons();
+    applyMinzoom();   // setzt Zoom-Bereich + Farbe/Font beider Layer neu
+  });
+});
+
+map.on("zoom", updateLabelState);
+map.on("moveend", updateLabelState);
+
+/* ============ Theme ============ */
+function setTheme(t){
+  THEME=t;
+  document.documentElement.className="theme-"+t;
+  document.getElementById("themeIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("themeLabel").textContent=t==="hell"?"Hell":"Dunkel";
+  /* Basiskarten-Stil wechseln; danach Punkt-/Label-Layer neu aufbauen. */
+  map.setStyle(t==="hell"?MAP_STYLE_HELL:MAP_STYLE_DUNKEL);
+  map.once("styledata",()=>{ addClinicLayers(); applyMinzoom(); });
+}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  setTheme(document.documentElement.classList.contains("theme-hell")?"dunkel":"hell");
+});
+
+/* ============ Laden ============ */
+async function loadData(){
+  try{
+    /* Cache-Buster, damit ein frisch erzeugter Export nicht aus dem Cache kommt. */
+    const res=await fetch("../data/kliniken.geojson?v="+Date.now(),{cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    DATA=await res.json();
+    addClinicLayers();
+    applyMinzoom();
+  }catch(err){
+    document.getElementById("errBox").innerHTML=
+      `<div class="err" style="margin-top:8px">Daten nicht ladbar: ${String(err.message||err)}. `+
+      `Bitte über einen lokalen Server öffnen.</div>`;
+  }
+}
+
+let started=false;
+function start(){
+  if(started) return; started=true;
+  syncButtons();
+  loadData();
+}
+if(map.isStyleLoaded()) start();
+else map.on("load", start);
+</script>
+</body>
+</html>

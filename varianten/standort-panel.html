@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Standort-Panel — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:1320px;margin:0 auto;padding:48px 24px 90px}
+
+/* Kopf der Schaufenster-Seite */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:12px 0 10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:720px;margin:0}
+.lede .hint{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.lede .hint .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* ============ Varianten-Gitter ============ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(412px,1fr));gap:20px;margin-top:30px}
+.vcard{background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;padding:18px 18px 18px;
+  box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease}
+.vcard.is-chosen{border-color:var(--ok)}
+.vcard .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.vcard.is-bestand .tag{color:var(--text-dim)}
+.vcard .tag.win{background:var(--ok);color:var(--ok-ink);border-color:transparent}
+.vcard h3{font-size:16.5px;font-weight:700;margin:11px 0 5px}
+.vcard .desc{font-size:12.5px;color:var(--text-dim);margin:0 0 16px;line-height:1.55;min-height:54px}
+
+/* Faux-Karten-Rahmen, damit der Glas-Effekt des Panels sichtbar ist */
+.frame{position:relative;display:flex;align-items:stretch;justify-content:center;height:660px;padding:18px;
+  border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  background:
+    radial-gradient(circle at 28% 18%, var(--glow), transparent 42%),
+    radial-gradient(circle at 74% 78%, var(--glow), transparent 46%),
+    repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 44px),
+    var(--bg);
+  transition:background .4s ease}
+
+/* ============ Panel (aus hauptansicht.html, hier als relatives Element) ============ */
+.panel{position:relative;width:372px;max-width:100%;display:flex;flex-direction:column;border-radius:22px;
+  overflow:hidden;background:var(--panel);backdrop-filter:blur(26px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.panel-head{padding:20px 22px 14px;border-bottom:1px solid var(--line);flex:none}
+.panel-scroll{flex:1;overflow-y:auto;padding:8px 14px 20px}
+.panel-scroll::-webkit-scrollbar{width:8px}
+.panel-scroll::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px}
+
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--text-dim);background:none;border:none;cursor:pointer;
+  font-family:'Inter';font-weight:600;font-size:12px;padding:0 0 10px}
+.back:hover{color:var(--text)}
+.back .material-symbols-outlined{font-size:17px}
+
+/* Standort-Identitaet */
+.id-name{font-size:22px;font-weight:800;letter-spacing:-.025em;line-height:1.1;margin:7px 0 6px}
+.id-traeger{font-size:12.5px;color:var(--text-dim);display:flex;align-items:center;gap:6px}
+.id-traeger .material-symbols-outlined{font-size:16px;color:var(--text-faint)}
+.id-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.pill{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-strong);
+  background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+
+.section{margin-top:18px}
+.section>.eyebrow{margin-bottom:9px;display:block}
+
+/* Meldungs-Aktivitaet */
+.activity{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:15px 16px}
+.activity .big{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.activity .big span{font-size:12.5px;font-weight:600;color:var(--text-dim);margin-left:7px;letter-spacing:0}
+.activity .sub{font-size:11.5px;color:var(--text-faint);margin-top:5px}
+.spark{display:flex;align-items:flex-end;gap:3px;height:40px}
+.spark i{width:6px;border-radius:3px;background:var(--accent);opacity:.35;display:block}
+.spark i.hot{opacity:1}
+
+/* Themen-Chips */
+.topic-row{display:flex;flex-wrap:wrap;gap:6px}
+.topic-row .chip{height:30px;padding:0 11px;font-size:11.5px;border-radius:999px;border:1px solid var(--line);
+  background:var(--chip);color:var(--text-dim);font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
+.topic-row .chip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.topic-row.tight{gap:5px}
+.topic-row.tight .chip{height:27px;padding:0 10px;font-size:11px}
+
+/* Stammdaten-Grid */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi .k{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
+.kpi .v{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-top:4px;font-family:'Manrope'}
+.kpi .v.muted{color:var(--text-faint);font-style:italic;font-weight:600;font-size:13px}
+
+/* Meldungs-Liste (kompakt) */
+.timeline-head{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-bottom:8px}
+.timeline-head .eyebrow{margin:0;white-space:nowrap}
+.timeline-head .count{font-size:11px;color:var(--text-faint);white-space:nowrap}
+.news{display:block;width:100%;text-align:left;border:1px solid transparent;cursor:pointer;background:none;
+  padding:12px 12px;border-radius:14px;transition:.13s}
+.news:hover{background:var(--card);border-color:var(--line)}
+.news+.news{margin-top:2px}
+.news-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.topic-tag{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap;flex:none}
+.news h4{font-size:14px;font-weight:600;line-height:1.32;letter-spacing:-.01em;color:var(--text)}
+.news-meta{margin-top:7px;font-size:11.5px;color:var(--text-faint);display:flex;align-items:center;gap:7px}
+.news-meta b{color:var(--text-dim);font-weight:600}
+
+/* ===== Variante B/D: verdichteter Steckbrief (Statstrip) ===== */
+.statstrip{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat .k{font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint)}
+.stat .v{font-size:15px;font-weight:700;font-family:'Manrope';letter-spacing:-.01em}
+.stat .v.muted{color:var(--text-faint);font-style:italic;font-weight:600;font-size:12.5px}
+.mini-activity{display:flex;flex-direction:column;align-items:flex-end;gap:5px;margin-left:auto}
+.mini-cap{font-size:11px;font-weight:600;color:var(--text-dim);white-space:nowrap}
+.mini-cap b{color:var(--text);font-weight:800;font-family:'Manrope'}
+.mini-spark{display:flex;align-items:flex-end;gap:2px;height:20px}
+.mini-spark i{width:4px;border-radius:2px;background:var(--accent);opacity:.4;display:block}
+.mini-spark i.hot{opacity:1}
+
+/* ===== Variante A: Kontext einklappbar ===== */
+.disc{margin-top:18px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.disc-btn{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:none;
+  cursor:pointer;color:var(--text);padding:13px 14px;font-family:'Inter';font-weight:600;font-size:12.5px}
+.disc-btn .lbl{display:flex;align-items:center;gap:8px}
+.disc-btn .lbl .material-symbols-outlined{font-size:18px;color:var(--text-dim)}
+.disc-btn .chev{font-size:18px;color:var(--text-dim);transition:transform .2s}
+.disc.open .disc-btn .chev{transform:rotate(180deg)}
+.disc-body{display:none;padding:0 14px 14px;border-top:1px solid var(--line)}
+.disc.open .disc-body{display:block}
+.disc-body .section:first-child{margin-top:14px}
+
+/* ===== Variante C: Tab-Umschalter ===== */
+.tabs{position:relative;display:inline-flex;height:34px;border-radius:999px;border:1px solid var(--line);
+  background:var(--chip-2);padding:3px;margin-top:12px;font-family:'Inter';font-weight:600;font-size:12px;user-select:none}
+.tabs .tab{position:relative;z-index:1;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:999px;
+  color:var(--text-dim);cursor:pointer;white-space:nowrap;transition:color .22s}
+.tabs .tab .material-symbols-outlined{font-size:15px}
+.tabs .tab.on{color:var(--accent-ink)}
+.tabs .tabthumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:0;border-radius:999px;background:var(--accent);
+  box-shadow:0 2px 7px rgba(0,0,0,.30);transition:left .27s cubic-bezier(.4,.05,.2,1),width .27s cubic-bezier(.4,.05,.2,1)}
+.pane{display:none}
+.pane.on{display:block}
+
+/* ===== Variante D: echte Zeitachse ===== */
+.tl{position:relative;margin-top:4px;padding-left:24px}
+.tl::before{content:"";position:absolute;left:6px;top:8px;bottom:8px;width:2px;background:var(--line-strong)}
+.tl-item{position:relative;padding:0 0 20px}
+.tl-item:last-child{padding-bottom:2px}
+.tl-item::before{content:"";position:absolute;left:-23px;top:4px;width:12px;height:12px;border-radius:999px;
+  background:var(--accent);border:3px solid var(--panel-solid);box-shadow:0 0 0 3px var(--glow)}
+.tl-date{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-strong)}
+.tl-item h4{font-size:14.5px;font-weight:600;line-height:1.3;letter-spacing:-.01em;margin:5px 0 5px;color:var(--text)}
+.tl-teaser{font-size:12px;color:var(--text-dim);line-height:1.5;margin-bottom:7px}
+.tl-meta{font-size:11.5px;color:var(--text-faint);display:flex;align-items:center;gap:8px}
+.tl-meta b{color:var(--text-dim);font-weight:600}
+.tl-meta .topic-tag{padding:2px 8px}
+
+/* ===== Variante F1–F3: Entwicklungen ===== */
+.story{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px 14px 12px;overflow:hidden}
+.story:first-of-type{margin-top:6px}
+.story-head{margin-bottom:12px}
+.story-head .topic-tag{display:inline-block}
+.story-title{font-size:15px;font-weight:700;letter-spacing:-.01em;margin:7px 0 4px;color:var(--text)}
+.story-meta{font-size:11px;color:var(--text-faint);font-weight:600}
+
+/* Einzelmeldung in der Entwicklung (geteilt) */
+.st-date{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent-strong)}
+.st-title{font-size:14px;font-weight:600;line-height:1.3;margin:5px 0 5px;color:var(--text)}
+.st-teaser{font-size:12px;color:var(--text-dim);line-height:1.5;margin-bottom:8px}
+.st-src{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--text-faint)}
+.st-src .material-symbols-outlined{font-size:14px}
+
+/* Navigationsleiste (geteilt F1/F2/F3) */
+.car-nav{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.car-btn{width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--panel-solid);color:var(--text-dim);
+  cursor:pointer;display:grid;place-items:center;flex:none;transition:.15s}
+.car-btn:hover{color:var(--text);border-color:var(--line-strong)}
+.car-btn:disabled{opacity:.35;cursor:default}
+.car-btn .material-symbols-outlined{font-size:18px}
+.dots{display:flex;gap:5px;flex:1;justify-content:center}
+.dots .dot{width:6px;height:6px;border-radius:999px;background:var(--line-strong);cursor:pointer;transition:.2s}
+.dots .dot.on{background:var(--accent);width:16px}
+.car-count{font-size:11px;color:var(--text-faint);font-weight:600;white-space:nowrap}
+.car-count b{color:var(--text);font-weight:800;font-family:'Manrope'}
+
+/* F1: Karussell */
+.carousel{overflow:hidden}
+.car-track{display:flex;transition:transform .32s cubic-bezier(.4,.05,.2,1)}
+.car-slide{flex:0 0 100%;min-width:100%}
+
+/* F2: Karten-Stapel */
+.deck{position:relative;height:190px}
+.deck-card{position:absolute;left:0;right:0;top:0;background:var(--panel-solid);border:1px solid var(--line);border-radius:12px;
+  padding:12px 13px;transition:transform .34s cubic-bezier(.4,.05,.2,1),opacity .3s;box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
+.deck-card .st-teaser{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
+
+/* F3: Horizontale Schiene */
+.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
+.rail::-webkit-scrollbar{display:none}
+.rail-item{flex:0 0 88%;scroll-snap-align:start;background:var(--panel-solid);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.rail-item .st-teaser{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
+
+.foot{margin-top:34px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="lede">
+      <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+      <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Komponenten-Varianten</div>
+      <h1>Standort-Panel</h1>
+      <p>Aufbau des rechten Panels in der <b>Standortansicht</b>. In der „Alle Meldungen“-Ansicht ist
+         der Meldungs-Verlauf der ganze Inhalt; in der Standortansicht steht er aktuell als letzter von
+         fünf Abschnitten ganz unten und geht zwischen Kennzahlen und Kontext unter. Ziel dieser
+         Varianten: <b>den Meldungs-Verlauf stärker gewichten</b>, ohne den Kontext zu verlieren. Gleicher
+         Beispielstandort, identische Daten — nur der Panel-Aufbau unterscheidet sich. Noch nichts gewählt.</p>
+      <span class="hint"><span class="material-symbols-outlined">touch_app</span>A auf-/zuklappen, C umschalten, F1–F3 horizontal durchblättern — alles klickbar.</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <div class="grid">
+
+    <!-- Bestand -->
+    <div class="vcard is-bestand">
+      <span class="tag">Bestand · heute verbaut</span>
+      <h3>Kontext zuerst, Historie zuletzt</h3>
+      <p class="desc">Der aktuelle Aufbau: Aktivität, Themen und Kennzahlen stehen oben, der Meldungs-Verlauf
+         als letzter Abschnitt. Hier sieht man das Problem — bis dahin muss man scrollen.</p>
+      <div class="frame"><div class="panel" id="pBestand"></div></div>
+    </div>
+
+    <!-- Variante A -->
+    <div class="vcard">
+      <span class="tag">Variante A · neu</span>
+      <h3>Meldungen oben, Kontext einklappbar</h3>
+      <p class="desc">Schlichtester Hebel: die Historie rückt direkt unter den Standort-Kopf. Aktivität,
+         Kennzahlen und Themen liegen darunter in einem einklappbaren „Standortprofil“ — präsent, aber
+         nachgeordnet.</p>
+      <div class="frame"><div class="panel" id="pA"></div></div>
+    </div>
+
+    <!-- Variante B -->
+    <div class="vcard">
+      <span class="tag">Variante B · neu</span>
+      <h3>Verdichteter Steckbrief + große Timeline</h3>
+      <p class="desc">Identität und Kennzahlen schrumpfen zu einem kompakten Steckbrief-Band im Kopf
+         (kleine Inline-Werte statt 2×2-Grid). Der gesamte Scrollbereich gehört der Historie.</p>
+      <div class="frame"><div class="panel" id="pB"></div></div>
+    </div>
+
+    <!-- Variante C -->
+    <div class="vcard">
+      <span class="tag">Variante C · neu</span>
+      <h3>Reiter: Meldungen | Profil</h3>
+      <p class="desc">Zwei Reiter. Standardmäßig „Meldungen“ über die volle Höhe — volle Parität zur
+         „Alle Meldungen“-Ansicht. Stammdaten, Kennzahlen und Themen liegen im Reiter „Profil“.</p>
+      <div class="frame"><div class="panel" id="pC"></div></div>
+    </div>
+
+    <!-- Variante D -->
+    <div class="vcard">
+      <span class="tag">Variante D · neu</span>
+      <h3>Echte Zeitachse</h3>
+      <p class="desc">Die Historie wird zur vertikalen Zeitachse mit Datumsmarken, Teaser und mehr Luft;
+         Kennzahlen als schmale Zeile im Kopf. Die Meldungen wirken durch Gestaltung als Hauptereignis,
+         nicht nur durch Position.</p>
+      <div class="frame"><div class="panel" id="pD"></div></div>
+    </div>
+
+    <!-- Variante E -->
+    <div class="vcard">
+      <span class="tag">Variante E · neu</span>
+      <h3>Steckbrief + vertikale Zeitachse</h3>
+      <p class="desc">Kombination aus B und D: der verdichtete Steckbrief mit 90-Tage-Aktivität im Kopf,
+         darunter der Meldungs-Verlauf als vertikale Zeitachse mit Datumsmarken und Teaser. Kompakter
+         Kontext oben, redaktioneller Verlauf als Hauptinhalt.</p>
+      <div class="frame"><div class="panel" id="pE"></div></div>
+    </div>
+
+    <!-- Variante F1 -->
+    <div class="vcard is-chosen">
+      <span class="tag win"><span class="material-symbols-outlined">check_circle</span> Variante F1 · Gewählt</span>
+      <h3>Entwicklungen · Karussell</h3>
+      <p class="desc">E mit Entwicklungen: Einzelmeldungen werden thematisch zu Entwicklungen gebündelt. Pro
+         Entwicklung eine Karte, innen mit ‹ ›-Pfeilen und Punkten horizontal durch die Einzelmeldungen.</p>
+      <div class="frame"><div class="panel" id="pF1"></div></div>
+    </div>
+
+    <!-- Variante F2 -->
+    <div class="vcard">
+      <span class="tag">Variante F2 · neu</span>
+      <h3>Entwicklungen · Karten-Stapel</h3>
+      <p class="desc">Gleiche Bündelung, andere Mechanik: die Einzelmeldungen liegen als Karten-Stapel;
+         vor-/zurückblättern schiebt die oberste Karte weg und legt die nächste frei.</p>
+      <div class="frame"><div class="panel" id="pF2"></div></div>
+    </div>
+
+    <!-- Variante F3 -->
+    <div class="vcard">
+      <span class="tag">Variante F3 · neu</span>
+      <h3>Entwicklungen · Horizontale Schiene</h3>
+      <p class="desc">Die Einzelmeldungen einer Entwicklung liegen in einer horizontal wischbaren,
+         einrastenden Schiene, zusätzlich per Pfeilen steuerbar. Betont die seitliche Wisch-Geste.</p>
+      <div class="frame"><div class="panel" id="pF3"></div></div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    Schaufenster, kein Produktcode. Beispieldaten sind erfunden und nur für Layout/Interaktion belastbar.
+    Wird eine Variante gewählt, wandert sie als gezielter Tweak in <code>renderStandort()</code> in
+    <code>hauptansicht.html</code> und wird im PRD <code>docs/prd/karten-frontend.md</code> vermerkt. Stand: 2026-06-14.
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   Beispieldaten — erfunden, nur fuer Layout/Interaktion (nicht belastbar).
+   Ein dichterer Standort als im Hauptprototyp, damit der Unterschied
+   "Historie geht unter" vs. "Historie dominiert" sichtbar wird.
+   ===================================================================== */
+const STD={
+  name:"Sana Klinikum Offenbach", traeger:"Sana Kliniken AG", ort:"Offenbach",
+  region:"Hessen", stufe:"Schwerpunktversorgung", betten:900, faelle:40000, abt:20,
+  news:[
+    {t:"Sana prüft Trägerwechsel für Standort Offenbach", src:"Offenbach-Post", d:"2026-06-01", topic:"Trägerwechsel",
+     teaser:"Die Sana Kliniken AG sondiert laut Bericht mögliche Partner für eine Übernahme des defizitären Standorts."},
+    {t:"Defizit zwingt Klinikum Offenbach zu Einschnitten", src:"FAZ", d:"2026-04-10", topic:"Insolvenz",
+     teaser:"Ein zweistelliges Millionendefizit setzt die Geschäftsführung unter Druck; ein Sparprogramm ist angekündigt."},
+    {t:"Land Hessen prüft Strukturhilfe für Offenbach", src:"hr", d:"2026-03-22", topic:"Versorgung",
+     teaser:"Das Sozialministerium signalisiert Unterstützung, knüpft sie aber an einen tragfähigen Sanierungsplan."},
+    {t:"Betriebsrat warnt vor Stellenabbau in der Pflege", src:"Frankfurter Rundschau", d:"2026-02-15", topic:"Personal",
+     teaser:"Die Arbeitnehmervertretung befürchtet den Abbau von bis zu 120 Stellen und kündigt Widerstand an."},
+    {t:"Stadt prüft Teilschließung einzelner Abteilungen", src:"hr", d:"2026-01-18", topic:"Schließung",
+     teaser:"Im Gespräch ist die Zusammenlegung kleinerer Fachbereiche mit Häusern im Umland."},
+    {t:"Neue Geschäftsführung soll Sanierung verantworten", src:"Ärzteblatt", d:"2025-12-05", topic:"Personal",
+     teaser:"Mit dem Führungswechsel verbindet der Träger die Hoffnung auf einen wirtschaftlichen Neustart."},
+  ]
+};
+const TOPICS_ON=["Trägerwechsel","Insolvenz","Versorgung","Personal","Schließung"];
+const SPARK=[0,1,0,0,2,1,0,1,2,1,1,3]; // Meldungen je Monat, 12 Monate
+const TODAY=new Date(2026,5,14);
+const newsInDays=n=>STD.news.filter(x=>(TODAY-new Date(x.d))/86400000<=n).length;
+
+/* Entwicklungen (F1–F3): Einzelmeldungen thematisch zu Entwicklungen gebuendelt. */
+const STORIES=[
+  {topic:"Insolvenz", title:"Finanzielle Schieflage & Trägersuche", items:[
+    {t:"Neue Geschäftsführung soll Sanierung verantworten", src:"Ärzteblatt", d:"2025-12-05",
+     teaser:"Mit dem Führungswechsel verbindet der Träger die Hoffnung auf einen wirtschaftlichen Neustart."},
+    {t:"Land Hessen prüft Strukturhilfe für Offenbach", src:"hr", d:"2026-03-22",
+     teaser:"Das Sozialministerium signalisiert Unterstützung, knüpft sie aber an einen tragfähigen Sanierungsplan."},
+    {t:"Defizit zwingt Klinikum Offenbach zu Einschnitten", src:"FAZ", d:"2026-04-10",
+     teaser:"Ein zweistelliges Millionendefizit setzt die Geschäftsführung unter Druck; ein Sparprogramm ist angekündigt."},
+    {t:"Sana prüft Trägerwechsel für Standort Offenbach", src:"Offenbach-Post", d:"2026-06-01",
+     teaser:"Die Sana Kliniken AG sondiert laut Bericht mögliche Partner für eine Übernahme des Standorts."},
+  ]},
+  {topic:"Personal", title:"Personalabbau in der Pflege", items:[
+    {t:"Betriebsrat warnt vor Stellenabbau in der Pflege", src:"Frankfurter Rundschau", d:"2026-02-15",
+     teaser:"Die Arbeitnehmervertretung befürchtet den Abbau von bis zu 120 Stellen und kündigt Widerstand an."},
+    {t:"Pflegekräfte kündigen Protestwoche an", src:"hr", d:"2026-02-28",
+     teaser:"Mehrere Stationen wollen mit Aktionen auf die angespannte Personalsituation aufmerksam machen."},
+  ]},
+  {topic:"Schließung", title:"Teilschließung von Abteilungen", items:[
+    {t:"Stadt prüft Teilschließung einzelner Abteilungen", src:"hr", d:"2026-01-18",
+     teaser:"Im Gespräch ist die Zusammenlegung kleinerer Fachbereiche mit Häusern im Umland."},
+    {t:"Geburtshilfe soll mit Nachbarklinik zusammengehen", src:"Offenbach-Post", d:"2026-05-12",
+     teaser:"Ein gemeinsamer Standort soll die Geburtshilfe in der Region langfristig sichern."},
+  ]},
+];
+
+const fmtNum=n=>n.toLocaleString("de-DE");
+const fmtDate=d=>new Date(d).toLocaleDateString("de-DE",{day:"2-digit",month:"short",year:"numeric"});
+
+/* ---- Bausteine ---- */
+function sparkBars(cls){
+  const max=Math.max(1,...SPARK);
+  return SPARK.map(c=>`<i class="${c>0?'hot':''}" style="height:${4+Math.round(c/max*(cls==='mini'?16:36))}px"></i>`).join("");
+}
+function activityBlock(){
+  return `<div class="activity">
+      <div>
+        <div class="big">${STD.news.length}<span>Meldungen</span></div>
+        <div class="sub">über die letzten 12 Monate</div>
+      </div>
+      <div class="spark">${sparkBars()}</div>
+    </div>`;
+}
+function topicChips(opts){
+  const o=opts||{};
+  const cls="chip"+(o.active===false?"":" on");
+  return `<div class="topic-row${o.tight?' tight':''}">${TOPICS_ON.map(t=>`<button class="${cls}">${t}</button>`).join("")}</div>`;
+}
+function kpiGrid(){
+  return `<div class="kpis">
+      <div class="kpi"><div class="k">Betten</div><div class="v">${fmtNum(STD.betten)}</div></div>
+      <div class="kpi"><div class="k">Fälle / Jahr</div><div class="v">${fmtNum(STD.faelle)}</div></div>
+      <div class="kpi"><div class="k">Fachabteilungen</div><div class="v">${STD.abt}</div></div>
+      <div class="kpi"><div class="k">Trägerverbund</div><div class="v muted">k. A.</div></div>
+    </div>`;
+}
+function statStrip(withSpark){
+  return `<div class="statstrip">
+      <div class="stat"><div class="k">Betten</div><div class="v">${fmtNum(STD.betten)}</div></div>
+      <div class="stat"><div class="k">Fälle / J.</div><div class="v">${fmtNum(STD.faelle)}</div></div>
+      <div class="stat"><div class="k">Abteil.</div><div class="v">${STD.abt}</div></div>
+      ${withSpark?`<div class="mini-activity">
+        <div class="mini-cap"><b>${newsInDays(90)}</b> Meldungen · 90 Tage</div>
+        <div class="mini-spark" title="Meldungen je Monat">${sparkBars('mini')}</div>
+      </div>`:""}
+    </div>`;
+}
+function newsCard(n){
+  return `<button class="news">
+      <div class="news-top"><span></span><span class="topic-tag">${n.topic}</span></div>
+      <h4>${n.t}</h4>
+      <div class="news-meta"><b>${n.src}</b> · ${fmtDate(n.d)}</div>
+    </button>`;
+}
+function newsList(){ return STD.news.map(newsCard).join(""); }
+function timelineList(){
+  return `<div class="tl">${STD.news.map(n=>`
+      <div class="tl-item">
+        <div class="tl-date">${fmtDate(n.d)}</div>
+        <h4>${n.t}</h4>
+        <div class="tl-teaser">${n.teaser}</div>
+        <div class="tl-meta"><b>${n.src}</b><span class="topic-tag">${n.topic}</span></div>
+      </div>`).join("")}</div>`;
+}
+function idHead(extra){
+  return `<button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Meldungen</button>
+      <div class="eyebrow">${STD.region}</div>
+      <h1 class="id-name">${STD.name}</h1>
+      <div class="id-traeger"><span class="material-symbols-outlined">apartment</span>${STD.traeger}</div>
+      ${extra||`<div class="id-chips"><span class="pill">${STD.stufe}</span><span class="pill">${STD.ort}</span></div>`}`;
+}
+function timelineHead(label){
+  return `<div class="timeline-head"><div class="eyebrow">${label||"Meldungs-Verlauf"}</div>
+      <div class="count">${STD.news.length} Einträge</div></div>`;
+}
+
+/* ---- Bestand: Kontext zuerst, Historie zuletzt ---- */
+function buildBestand(p){
+  p.innerHTML=`
+    <div class="panel-head">${idHead()}</div>
+    <div class="panel-scroll">
+      <div class="section">${activityBlock()}</div>
+      <div class="section"><div class="eyebrow">Themen am Standort</div>${topicChips()}</div>
+      <div class="section"><div class="eyebrow">Stammdaten &amp; Kennzahlen</div>${kpiGrid()}</div>
+      <div class="section">${timelineHead()}${newsList()}</div>
+    </div>`;
+}
+
+/* ---- A: Meldungen oben, Kontext einklappbar ---- */
+function buildA(p){
+  p.innerHTML=`
+    <div class="panel-head">${idHead()}</div>
+    <div class="panel-scroll">
+      <div class="section" style="margin-top:8px">${timelineHead()}${newsList()}</div>
+      <div class="disc" id="discA">
+        <button class="disc-btn" id="discBtnA">
+          <span class="lbl"><span class="material-symbols-outlined">insights</span>Standortprofil &amp; Kennzahlen</span>
+          <span class="material-symbols-outlined chev">expand_more</span>
+        </button>
+        <div class="disc-body">
+          <div class="section">${activityBlock()}</div>
+          <div class="section"><div class="eyebrow">Themen am Standort</div>${topicChips()}</div>
+          <div class="section"><div class="eyebrow">Stammdaten &amp; Kennzahlen</div>${kpiGrid()}</div>
+        </div>
+      </div>
+    </div>`;
+  const disc=p.querySelector("#discA");
+  p.querySelector("#discBtnA").addEventListener("click",()=>disc.classList.toggle("open"));
+}
+
+/* ---- B: verdichteter Steckbrief + grosse Timeline ---- */
+function buildB(p){
+  const head=idHead(`<div class="id-chips"><span class="pill">${STD.stufe}</span><span class="pill">${STD.ort}</span></div>${statStrip(true)}`);
+  p.innerHTML=`
+    <div class="panel-head">${head}</div>
+    <div class="panel-scroll">
+      <div class="section" style="margin-top:10px"><div class="eyebrow" style="margin-bottom:8px;display:block">Themen am Standort</div>${topicChips({active:false,tight:true})}</div>
+      <div class="section" style="margin-top:16px">${timelineHead()}${newsList()}</div>
+    </div>`;
+}
+
+/* ---- C: Reiter Meldungen | Profil ---- */
+function buildC(p){
+  const head=idHead(`<div class="tabs" id="tabsC">
+      <span class="tabthumb" id="tabThumbC"></span>
+      <span class="tab on" data-pane="news"><span class="material-symbols-outlined">feed</span>Meldungen</span>
+      <span class="tab" data-pane="profil"><span class="material-symbols-outlined">info</span>Profil</span>
+    </div>`);
+  p.innerHTML=`
+    <div class="panel-head">${head}</div>
+    <div class="panel-scroll">
+      <div class="pane on" data-pane="news">
+        <div class="section" style="margin-top:6px">${timelineHead()}${newsList()}</div>
+      </div>
+      <div class="pane" data-pane="profil">
+        <div class="section" style="margin-top:6px">${activityBlock()}</div>
+        <div class="section"><div class="eyebrow">Themen am Standort</div>${topicChips()}</div>
+        <div class="section"><div class="eyebrow">Stammdaten &amp; Kennzahlen</div>${kpiGrid()}</div>
+      </div>
+    </div>`;
+  const tabs=p.querySelector("#tabsC");
+  const thumb=p.querySelector("#tabThumbC");
+  const opts=[...tabs.querySelectorAll(".tab")];
+  function place(active){
+    opts.forEach(o=>o.classList.toggle("on",o===active));
+    thumb.style.left=active.offsetLeft+"px";
+    thumb.style.width=active.offsetWidth+"px";
+    p.querySelectorAll(".pane").forEach(pane=>pane.classList.toggle("on",pane.dataset.pane===active.dataset.pane));
+  }
+  opts.forEach(o=>o.addEventListener("click",()=>place(o)));
+  p._placeTabs=()=>place(opts.find(o=>o.classList.contains("on"))||opts[0]);
+  p._placeTabs();
+}
+
+/* ---- D: echte Zeitachse ---- */
+function buildD(p){
+  const head=idHead(`<div class="id-chips"><span class="pill">${STD.stufe}</span><span class="pill">${STD.ort}</span></div>${statStrip(false)}`);
+  p.innerHTML=`
+    <div class="panel-head">${head}</div>
+    <div class="panel-scroll">
+      <div class="section" style="margin-top:10px">${timelineHead()}${timelineList()}</div>
+    </div>`;
+}
+
+/* ---- E: Variante B + vertikale Zeitachse (aus D) ---- */
+function buildE(p){
+  const head=idHead(`<div class="id-chips"><span class="pill">${STD.stufe}</span><span class="pill">${STD.ort}</span></div>${statStrip(true)}`);
+  p.innerHTML=`
+    <div class="panel-head">${head}</div>
+    <div class="panel-scroll">
+      <div class="section" style="margin-top:10px"><div class="eyebrow" style="margin-bottom:8px;display:block">Themen am Standort</div>${topicChips({active:false,tight:true})}</div>
+      <div class="section" style="margin-top:16px">${timelineHead()}${timelineList()}</div>
+    </div>`;
+}
+
+/* ---- F1–F3: Entwicklungen (baut auf E auf) ---- */
+function storyRange(items){
+  const ds=items.map(n=>new Date(n.d)).sort((a,b)=>a-b);
+  const f=d=>d.toLocaleDateString("de-DE",{month:"short",year:"numeric"});
+  const a=f(ds[0]),b=f(ds[ds.length-1]);
+  return a===b?a:`${a} – ${b}`;
+}
+function storyItemInner(n){
+  return `<div class="st-date">${fmtDate(n.d)}</div>
+    <h4 class="st-title">${n.t}</h4>
+    <div class="st-teaser">${n.teaser}</div>
+    <div class="st-src"><span class="material-symbols-outlined">newspaper</span>Quelle: ${n.src}</div>`;
+}
+function storyHeadInner(story,items){
+  return `<span class="topic-tag">${story.topic}</span>
+    <h4 class="story-title">${story.title}</h4>
+    <div class="story-meta">${items.length} Meldungen · ${storyRange(items)}</div>`;
+}
+function storyModeHead(){
+  const total=STORIES.reduce((s,x)=>s+x.items.length,0);
+  return `<div class="timeline-head"><div class="eyebrow">Meldungs-Verlauf</div>
+    <div class="count">${STORIES.length} Entwicklungen · ${total} Meldungen</div></div>`;
+}
+const sortDesc=items=>[...items].sort((a,b)=>new Date(b.d)-new Date(a.d));
+function navBar(n){
+  return `<div class="car-nav">
+    <button class="car-btn prev"><span class="material-symbols-outlined">chevron_left</span></button>
+    <div class="dots">${Array.from({length:n},(_,i)=>`<span class="dot ${i===0?'on':''}" data-i="${i}"></span>`).join("")}</div>
+    <div class="car-count"><b>1</b>/${n}</div>
+    <button class="car-btn next"><span class="material-symbols-outlined">chevron_right</span></button>
+  </div>`;
+}
+function fHead(){
+  return idHead(`<div class="id-chips"><span class="pill">${STD.stufe}</span><span class="pill">${STD.ort}</span></div>${statStrip(true)}`);
+}
+function fBody(cards){
+  return `<div class="panel-head">${fHead()}</div>
+    <div class="panel-scroll">
+      <div class="section" style="margin-top:10px"><div class="eyebrow" style="margin-bottom:8px;display:block">Themen am Standort</div>${topicChips({active:false,tight:true})}</div>
+      <div class="section" style="margin-top:16px">${storyModeHead()}${cards}</div>
+    </div>`;
+}
+
+/* F1: Karussell */
+function buildF1(p){
+  p.innerHTML=fBody(STORIES.map(story=>{
+    const items=sortDesc(story.items);
+    return `<div class="story">
+      <div class="story-head">${storyHeadInner(story,items)}</div>
+      <div class="carousel"><div class="car-track">${items.map(n=>`<div class="car-slide">${storyItemInner(n)}</div>`).join("")}</div></div>
+      ${navBar(items.length)}
+    </div>`;
+  }).join(""));
+  p.querySelectorAll(".story").forEach(story=>{
+    const track=story.querySelector(".car-track");
+    const dots=[...story.querySelectorAll(".dot")];
+    const prev=story.querySelector(".prev"),next=story.querySelector(".next"),cb=story.querySelector(".car-count b");
+    const max=track.children.length-1;let i=0;
+    const go=n=>{i=Math.max(0,Math.min(max,n));track.style.transform=`translateX(${-i*100}%)`;
+      dots.forEach((d,k)=>d.classList.toggle("on",k===i));cb.textContent=i+1;prev.disabled=i===0;next.disabled=i===max;};
+    prev.onclick=()=>go(i-1);next.onclick=()=>go(i+1);dots.forEach((d,k)=>d.onclick=()=>go(k));go(0);
+  });
+}
+
+/* F2: Karten-Stapel */
+function buildF2(p){
+  p.innerHTML=fBody(STORIES.map(story=>{
+    const items=sortDesc(story.items);
+    return `<div class="story">
+      <div class="story-head">${storyHeadInner(story,items)}</div>
+      <div class="deck">${items.map(n=>`<div class="deck-card">${storyItemInner(n)}</div>`).join("")}</div>
+      ${navBar(items.length)}
+    </div>`;
+  }).join(""));
+  p.querySelectorAll(".story").forEach(story=>{
+    const cards=[...story.querySelectorAll(".deck-card")];
+    const dots=[...story.querySelectorAll(".dot")];
+    const prev=story.querySelector(".prev"),next=story.querySelector(".next"),cb=story.querySelector(".car-count b");
+    const max=cards.length-1;let i=0;
+    const render=()=>{
+      cards.forEach((c,k)=>{
+        const off=k-i;let t,op,z=100-Math.abs(off);
+        if(off<0){t="translateX(-115%) rotate(-3deg)";op=0;}
+        else if(off===0){t="translateY(0) scale(1)";op=1;}
+        else if(off<=2){t=`translateY(${off*9}px) scale(${1-off*0.04})`;op=.55;}
+        else {t="translateY(20px) scale(.9)";op=0;}
+        c.style.transform=t;c.style.opacity=op;c.style.zIndex=z;c.style.pointerEvents=off===0?"auto":"none";
+      });
+      dots.forEach((d,k)=>d.classList.toggle("on",k===i));cb.textContent=i+1;prev.disabled=i===0;next.disabled=i===max;
+    };
+    prev.onclick=()=>{if(i>0){i--;render();}};next.onclick=()=>{if(i<max){i++;render();}};
+    dots.forEach((d,k)=>d.onclick=()=>{i=k;render();});render();
+  });
+}
+
+/* F3: Horizontale Schiene (einrastend) */
+function buildF3(p){
+  p.innerHTML=fBody(STORIES.map(story=>{
+    const items=sortDesc(story.items);
+    return `<div class="story">
+      <div class="story-head">${storyHeadInner(story,items)}</div>
+      <div class="rail">${items.map(n=>`<div class="rail-item">${storyItemInner(n)}</div>`).join("")}</div>
+      ${navBar(items.length)}
+    </div>`;
+  }).join(""));
+  p.querySelectorAll(".story").forEach(story=>{
+    const rail=story.querySelector(".rail");
+    const items=[...rail.children];
+    const dots=[...story.querySelectorAll(".dot")];
+    const prev=story.querySelector(".prev"),next=story.querySelector(".next"),cb=story.querySelector(".car-count b");
+    const max=items.length-1;
+    const step=()=>items[0].getBoundingClientRect().width+10;
+    const idx=()=>Math.max(0,Math.min(max,Math.round(rail.scrollLeft/step())));
+    const sync=()=>{const i=idx();dots.forEach((d,k)=>d.classList.toggle("on",k===i));cb.textContent=i+1;prev.disabled=i===0;next.disabled=i===max;};
+    const go=n=>rail.scrollTo({left:Math.max(0,Math.min(max,n))*step(),behavior:"smooth"});
+    prev.onclick=()=>go(idx()-1);next.onclick=()=>go(idx()+1);dots.forEach((d,k)=>d.onclick=()=>go(k));
+    rail.addEventListener("scroll",()=>{clearTimeout(rail._t);rail._t=setTimeout(sync,80);});sync();
+  });
+}
+
+/* ---- Aufbau + Theme ---- */
+const panels={pBestand:buildBestand,pA:buildA,pB:buildB,pC:buildC,pD:buildD,pE:buildE,pF1:buildF1,pF2:buildF2,pF3:buildF3};
+function buildAll(){ Object.entries(panels).forEach(([id,fn])=>fn(document.getElementById(id))); }
+
+function setTheme(t){
+  document.documentElement.className="theme-"+t;
+  document.getElementById("themeIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("themeLabel").textContent=t==="hell"?"Hell":"Dunkel";
+}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  setTheme(document.documentElement.classList.contains("theme-hell")?"dunkel":"hell");
+});
+
+buildAll();
+/* Tab-Thumb erst nach Font-Load korrekt vermessen */
+function remeasure(){const c=document.getElementById("pC");if(c&&c._placeTabs)c._placeTabs();}
+window.addEventListener("load",remeasure);
+window.addEventListener("resize",remeasure);
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(remeasure);}
+</script>
+</body>
+</html>

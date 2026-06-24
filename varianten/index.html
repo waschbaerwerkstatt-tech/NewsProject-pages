@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Karten-Frontend — Varianten-Galerie</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;--panel:rgba(22,23,28,0.80);--panel-solid:#16171c;--card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;--chip-2:#23242b;--line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;--text-dim:#a7a8b2;--text-faint:#6f707b;--accent:#8ab0d9;--accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;--glow:rgba(138,176,217,0.22);--shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;--warn:#e0b25a;--warn-ink:#241a09;
+}
+html.theme-hell{
+  --bg:#eef0f2;--panel:rgba(255,255,255,0.88);--panel-solid:#ffffff;--card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;--chip-2:#e6e8ee;--line:rgba(15,20,28,0.10);--line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;--text-dim:#5b616d;--text-faint:#9aa0ab;--accent:#2f6fb0;--accent-strong:#255c97;
+  --accent-ink:#ffffff;--glow:rgba(47,111,176,0.14);--shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;--warn:#9a6b16;--warn-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+a{color:inherit;text-decoration:none}
+
+.wrap{max-width:1000px;margin:0 auto;padding:52px 24px 90px}
+
+/* Kopf */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:10px 0 10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:680px;margin:0}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong)}
+.lede a.up .material-symbols-outlined{font-size:17px}
+
+/* Theme-Schalter = gewaehlte Variante A (Icon-Button) */
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* Registry-Gitter */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:30px}
+.group{display:flex;flex-direction:column;background:var(--panel-solid);border:1px solid var(--line);
+  border-radius:18px;padding:20px 20px 16px;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.group:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.group .ghead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.group h3{font-size:16px;font-weight:700}
+.gmeta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.gdate{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--text-faint);white-space:nowrap}
+.gdate .material-symbols-outlined{font-size:13px}
+.status{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;
+  padding:3px 9px;white-space:nowrap;border:1px solid transparent}
+.status.entschieden{background:var(--ok);color:var(--ok-ink)}
+.status.teils{background:var(--warn);color:var(--warn-ink)}
+.status.offen{background:var(--chip);color:var(--text-dim);border-color:var(--line)}
+.status.abgelehnt{background:rgba(208,86,86,0.16);color:#e08a8a;border-color:rgba(208,86,86,0.42)}
+html.theme-hell .status.abgelehnt{background:rgba(190,60,60,0.12);color:#b23b3b;border-color:rgba(190,60,60,0.32)}
+/* Abgelehnte Sammelkachel: dezent gedaempft, mehrere Links statt einem Ziel */
+.group.rejected{opacity:.92}
+.group.rejected h3{color:var(--text-dim)}
+.group .links{display:flex;flex-direction:column;gap:2px;margin:0 0 14px}
+.group .links a{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--accent);
+  padding:6px 8px;border-radius:8px;transition:.15s}
+.group .links a:hover{background:var(--card);color:var(--accent-strong)}
+.group .links a .material-symbols-outlined{font-size:15px;color:var(--text-faint);transition:transform .15s}
+.group .links a:hover .material-symbols-outlined{transform:translateX(2px);color:var(--accent)}
+.group .winner{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--accent-strong);margin-bottom:8px}
+.group .winner .material-symbols-outlined{font-size:16px}
+.group p{font-size:12.5px;color:var(--text-dim);line-height:1.5;margin:0 0 16px;flex:1}
+.group .gfoot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
+.group .count{font-size:11px;color:var(--text-faint)}
+.group .open{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--accent)}
+.group .open .material-symbols-outlined{font-size:16px;transition:transform .15s}
+.group:hover .open .material-symbols-outlined{transform:translateX(3px)}
+
+/* Anleitung: wie kommt eine neue Gruppe rein */
+.howto{margin-top:30px;background:var(--card);border:1px dashed var(--line-strong);border-radius:16px;padding:18px 20px}
+.howto h3{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.howto h3 .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.howto ol{margin:0;padding-left:20px;font-size:12.5px;color:var(--text-dim);line-height:1.7}
+.howto code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+.foot{margin-top:30px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="lede">
+      <div class="eyebrow">Karten-Frontend</div>
+      <h1>Varianten-Galerie</h1>
+      <p>Sammelstelle fuer alle Design-Varianten der Hauptansicht. Pro Bedienelement eine
+         eigenstaendige Schaufenster-Seite, die Bestand und Alternativen nebeneinander zeigt — verworfene
+         Entwuerfe bleiben so auffindbar und koennen bei Bedarf wieder hervorgeholt werden. Die jeweils
+         <b>gewaehlte</b> Variante ist markiert. Diese Registry ist die gefuehrte Quelle der
+         Variantenentscheidungen (Status, Gewinner, Begruendung); das PRD verweist nur darauf.</p>
+      <a class="up" href="../hauptansicht.html"><span class="material-symbols-outlined">arrow_back</span>Zur Hauptansicht</a>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="howto">
+    <h3><span class="material-symbols-outlined">add_circle</span>Neue Variantengruppe aufnehmen</h3>
+    <ol>
+      <li>Schaufenster-Datei anlegen: <code>varianten/&lt;element&gt;.html</code> (Theme-Tokens kopieren, Bestand + Alternativen zeigen, datieren).</li>
+      <li>Eintrag im Array <code>GROUPS</code> unten in dieser Datei ergaenzen, inkl. <code>date</code> (<code>"JJJJ-MM-TT"</code>) — die Karte erscheint automatisch und wird einsortiert: <b>offene Punkte zuerst, dann nach Datum (neueste zuerst)</b>.</li>
+      <li>Sobald entschieden: Status auf <code>entschieden</code> setzen und <code>winner</code> (Gewinner + kurze Begruendung) eintragen — die Entscheidung lebt hier, nicht im PRD.</li>
+    </ol>
+  </div>
+
+  <div class="foot">
+    Schaufenster, kein Produktcode. Die getroffenen Variantenentscheidungen werden hier gefuehrt; das PRD
+    <code>docs/prd/karten-frontend.md</code> (Abschnitt „Varianten-Galerie") nennt nur die Konvention und verweist hierher. Sortierung: offene Punkte zuerst, dann Datum (neueste zuerst). Stand: 2026-06-19.
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   Registry aller Variantengruppen. Neue Gruppe = neuer Eintrag.
+   status: "entschieden" | "teils" | "offen"
+   ===================================================================== */
+const GROUPS=[
+  {
+    title:"Gesamtdesign-Richtungen (visuelle Sprache der ganzen Hauptansicht)",
+    date:"2026-06-24",
+    status:"offen",
+    winner:"",
+    desc:"Neue Achse neben den Pro-Bedienelement-Varianten: nicht ein einzelnes Bauteil, sondern die GESAMTE visuelle Sprache der Hauptansicht zur Auswahl. Abgeleitet aus einem impeccable-Design-Review, das vier „AI-Dashboard\"-Marker des Ist-Zustands benannte (Glassmorphism überall, entsättigtes Stahlblau, Inter+Manrope, alles in 999px-Pillen). Vier mutige Gegenentwürfe, jeder behebt diese Marker: A · Redaktion (hell, Editorial-Serife Newsreader für Titel, kein Blur, Tinten-Akzent Oxblood — Newsdesk-Seriosität), B · Leitstand (dunkel, flach, hochkontrast, Signal-Teal, tabellarische Mono-Ziffern IBM Plex — Control-Room), C · Atlas (warme Stein-/Sand-Neutrals, erdiger Terrakotta-Akzent, humanistischer Sans Hanken Grotesk — ruhiger Almanach), D · Swiss Grid (radikal reduziert, eckig, ohne Schatten/Blur, ein scharfes Rot — International Style). Mechanik: EIN Showcase lädt die echte Hauptansicht in einem iframe (alle echten Module, veraltet nicht) und injiziert pro Richtung nur Fonts + Token-/Komponenten-Override; die Karten-Basemap (hell/dunkel) schaltet via setTheme passend mit. Live über die Tweak-Leiste umschaltbar inkl. Bestand. Offen: welche Richtung (oder Kombination) wird verfolgt.",
+    href:"design-richtungen.html",
+    count:"Bestand + 4 Richtungen · A Redaktion · B Leitstand · C Atlas · D Swiss Grid"
+  },
+  {
+    title:"Kalendarische Suche · Eingabe-Form (KW · Monat · Quartal → eine Periode)",
+    date:"2026-06-23",
+    status:"offen",
+    winner:"",
+    desc:"Achse 1 (Eingabe-Form) der neuen kalendarischen Suche aus Issue #262: ein hierarchischer Zeitfilter zusätzlich zu den Schnellfilter-Presets (7 Tage / 30 Tage / Gesamt). Man wählt zuerst eine Ebene — KW · Monat · Quartal — und dann GENAU EINE Periode dieser Ebene (eine Kalenderwoche, einen Monat oder ein Quartal); keine Spanne, kein Jahr-Level (Daten nur 2026). Dieses Schaufenster spielt die Bauformen durch: den Ebenen-Umschalter als Segmented Control, Unterstrich-Tabs, Dropdown und Pills (Teil A) und die Periodenauswahl als Chips-Wolke, Kalender-Raster, Stepper ‹ › und Listen-Dropdown (Teil B). Geteilter Zustand: Ebene + gewählte Periode wechseln über alle Bühnen mit. Reine UI-Skizze ohne echte Kartenlogik.",
+    href:"zeitfilter-eingabeform.html",
+    count:"Ebenen-Umschalter: 4 · Periodenauswahl: 4 · Entwurf"
+  },
+  {
+    title:"Kalendarische Suche · Platzierung (inline · Panel · Popover)",
+    date:"2026-06-23",
+    status:"offen",
+    winner:"",
+    desc:"Achse 2 (Platzierung) der kalendarischen Suche aus Issue #262: wie viel Raum bekommt der hierarchische Zeitfilter (Ebene KW·Monat·Quartal → genau eine Periode) in der Desktop-Hauptansicht? Drei Platzierungen am echten Header-/Filterzeile-/Karte-Aufbau: komplett INLINE in der Filterzeile, ein EIGENES Zeit-Panel unter der Zeile und ein ausklappbares POPOVER hinter einem schmalen Trigger. Die Schnellfilter-Presets (7 / 30 / Gesamt) bleiben in allen drei Varianten sichtbar; Presets und kalendarische Suche schließen sich gegenseitig aus. Geteilter Zustand über alle Bühnen. Reine UI-Skizze.",
+    href:"zeitfilter-platzierung.html",
+    count:"3 Platzierungen · Entwurf"
+  },
+  {
+    title:"Kalendarische Suche · Presets-Kombi & Exklusivität",
+    date:"2026-06-23",
+    status:"offen",
+    winner:"",
+    desc:"Achse 3 (Presets-Kombi) der kalendarischen Suche aus Issue #262: das visuelle Zusammenspiel von Schnellfilter-Presets (7 Tage / 30 Tage / Gesamt) und Hierarchie-Periode (Ebene → genau eine Periode). Beide sind gegenseitig EXKLUSIV — das eine zu wählen setzt das andere zurück, beide Bedienelemente bleiben aber sichtbar. Das Schaufenster spielt durch, WIE man die Exklusivität zeigt: die inaktive Seite dimmen (Darstellung 1), sie explizit als „zurückgesetzt“ ausweisen samt Modus-Chip (Darstellung 2) oder einen Modus-Umschalter Schnell ↔ Kalendarisch davorschalten (Darstellung 3). Globale Steuerleiste mit Schnelltest + Reset; alle Bühnen teilen denselben Zustand. Reine UI-Skizze.",
+    href:"zeitfilter-presets-kombi.html",
+    count:"3 Exklusivitäts-Darstellungen · Entwurf"
+  },
+  {
+    title:"Kalendarische Suche · Mobile (Bottom-Sheets)",
+    date:"2026-06-23",
+    status:"offen",
+    winner:"",
+    desc:"Achse 4 (Mobile-Verhalten) der kalendarischen Suche aus Issue #262: Ebene + Periode passen mobil nicht in die Filterzeile, also leben sie in einem Bottom-Sheet hinter einer schmalen Zeit-Pille. Drei Aufbauten im ~340-px-Telefonrahmen: ein KOMBINIERTES Sheet (Presets + kalendarisch in einem, getrennt durch „oder“), ein SCHRITTWEISES Sheet (erst Ebene, dann passendes Periodenraster) und eine KOMPAKTE Zeile mit Ebenen-Segment direkt in der Leiste plus nur der Periodenliste im Sheet. Presets und kalendarische Suche bleiben exklusiv — die ruhende Seite wird im Sheet gedimmt. Tippbare Sheets, geteilter Zustand, beide Themes. Reine UI-Skizze.",
+    href:"zeitfilter-mobil-sheet.html",
+    count:"3 Sheet-Aufbauten · Entwurf"
+  },
+  {
+    title:"Einstellungs-Menü: anonym (Konto anlegen) ↔ angemeldet (Einstellungen)",
+    date:"2026-06-19",
+    status:"offen",
+    winner:"",
+    desc:"Das Menü hinter dem Einstellungs-Zahnrad im Header (Einstieg so in „Einstellungen & Monetarisierung\" entschieden) hat zwei Aufgaben je Anmeldezustand. NICHT ANGEMELDET: das Menü dient dem Konto-Anlegen — kostenlos per E-Mail (voller Nachrichtenzugriff) oder zahlend unterstützen (mehr Funktionen + weitere Ansichten). ANGEMELDET: dasselbe Zahnrad verwaltet die Einstellungen — Newsletter-Intervall (Sofort/Täglich/Wöchentlich/Aus), Favoriten verwalten und Service-Upgrade, dazu Konto-Kopf und Abmelden. Nach Rückmeldung (die kleinen, angedockten Menüs wirken „fummelig\") sind pro Zustand jetzt ZWEI großflächige Leitformen oben: ein breites, zentriertes Overlay über der Karte und eine eigene Seite/Route (knüpft an die „Account\"-Vollseite aus „Einstellungen & Monetarisierung\" an). Die kompakten Menü-Formen (anonym: Dropdown, Slide-over, Modal/Plan-Karten, Stepper; angemeldet: Dropdown, Slide-over, Reiter, Akkordeon) bleiben als weitere Optionen darunter erhalten. Reine UI-Skizze ohne echte Auth/Zahlung; Beträge und Intervalle sind Beispiele. Bündelt die früheren Erkundungen „Einstellungen & Monetarisierung\" (Zugangsmodell) und „Favoriten\" (Verwaltung) zu genau diesem Bauteil.",
+    href:"einstellungen-menue.html",
+    count:"2 Zustände × (2 Leitformen + 4 Optionen) · Entwurf"
+  },
+  {
+    title:"Mehrspaltiges Panel (Mauerwerk) + Spalten-Griff",
+    date:"2026-06-19",
+    status:"entschieden",
+    winner:"In hauptansicht.html übernommen (2026-06-19): schmaler Spalten-Griff am linken Panelrand schaltet ein- ↔ zweispaltig (Default einspaltig), zweispaltig als Mauerwerk (CSS-Spalten, break-inside:avoid; Bänder/Kopfzeilen überspannen beide Spalten) in allen drei Panel-Zuständen. Beim Umschalten zieht die Karte horizontal mit (map.panBy um die halbe Breitenänderung), damit der sichtbare Ausschnitt nicht hinter dem breiter werdenden Panel verschwindet; das flyTo-Padding folgt der Panelbreite. Kein eigenes Schaufenster mehr — direkt in der Hauptansicht erlebbar.",
+    desc:"Auf dem Desktop lässt sich das rechte Panel per Klick zwischen einer und zwei Spalten umschalten — ein dezenter, sehr schmaler Griff am linken Panelrand (Richtungs-Chevron, analog zum grauen Greifbalken des Bottom-Sheets), immer verfügbar (nicht nur bei aktivem Filter). Standard ist einspaltig; zweispaltig wachsen Panel und Inhalt auf ein Mauerwerk-Layout (Masonry über CSS-Spalten, break-inside:avoid): die Artikelketten-Karten fließen höhenvariabel, Bänder/Tabs/Kopfzeilen überspannen beide Spalten. Greift in allen drei Panel-Zuständen (globaler Feed, gewählter Ausschnitt, Standort-Detail). Beim Auf-/Einklappen wird die Karte horizontal mitgezogen (map.panBy), sodass der relevante Ausschnitt sichtbar bleibt. Direkt in hauptansicht.html (CSS, hauptansicht-panel.js renderPanel, hauptansicht-controls.js, hauptansicht-map.js) verbaut, daher kein separates Schaufenster.",
+    href:"../hauptansicht.html",
+    count:"in Hauptansicht übernommen"
+  },
+  {
+    title:"Andere Länder ausgrauen + Weiche Maske (Fokus Deutschland)",
+    date:"2026-06-18",
+    status:"entschieden",
+    winner:"Technik 3 „Weiche Maske“: Schnitt entlang der echten Küstenlinie inkl. Inseln (keine groben Seekästen) · harte Kante per gestapelter Feder weichgezeichnet · Schrittweite „Dicht“ + Federbreite 16 Stufen · Stil „Kräftig“ / Deckkraft 0,70 · Maske über den Labels (Nachbarland-Namen mitgedimmt) · Fremd-Ländernamen via iso_a2-Filter aus (Luxemburg-Fall) · in hauptansicht.html übernommen (2026-06-18)",
+    desc:"Punkt P1 aus Issue #256: Alles außerhalb Deutschlands abdunkeln/entsättigen, damit der Fokus klar auf dem deutschen Markt liegt. Die Maske data/deutschland_maske.geojson ist neu berechnet und schneidet die deutsche Landmasse inklusive der Küstengebiete aus (echte Küstenlinie + Inseln aus isellsoap 3_mittel, keine groben Nord-/Ostsee-Rechtecke mehr). Sie liegt als Fill-Layer GANZ OBEN — auch über die Beschriftungen — damit die Orts-/Ländernamen der Nachbarländer mit-abgedunkelt werden (DE bleibt als Loch klar); große Fremd-Ländernamen (z. B. Luxemburg) per Laufzeit-Filter iso_a2==DE ganz ausgeblendet. Technik 3 „Weiche Maske“ (Technik 1 Line-Blur-Glow verworfen): vorberechnete, nach außen wachsende Puffer (data/deutschland_maske_feather.geojson, tools/build_deutschland_feather.py) werden als gleich-deckende Fill-Layer GESTAPELT → Verlauf von 0 an der Küste auf volle Deckkraft außen; die harte Küstenkante wird verwischt statt betont. Bedienung: Ausgrau-Stil/Deckkraft links (Farbe + Ziel der Feder), rechts mehrere Layer-Optionen — Schnellwahl Aus/Schmal/Mittel/Breit, ein Stufen-Slider für die Federbreite (0–16) und eine Schrittweite Dicht/Normal/Weit. Der Slider stapelt nur gebackene Stufen, ändert also die Dateigröße NICHT — die hängt allein an der gebackenen Stufenzahl (--steps) der Datei. Entscheidung: Schrittweite „Dicht“ + Federbreite 16 Stufen, in die Hauptansicht gebacken.",
+    href:"laender-ausgrauen.html",
+    count:"Maske: Küstenschnitt inkl. Inseln · Feder: Dicht + 16 Stufen (gewählt, übernommen)"
+  },
+  {
+    title:"Klinik-Namen ab Zoomstufe (Karten-Labels)",
+    date:"2026-06-18",
+    status:"entschieden",
+    winner:"minzoom 8 · Markenblau-Familie · ruhende Kliniken gestaffelt (+2 Stufen) · in hauptansicht.html übernommen (2026-06-18)",
+    desc:"Punkt P5 aus Issue #256, Folgekommentar 2026-06-18: Klinik-Namen direkt auf der Karte einblenden, aber erst ab einem Zoom, in dem sie lesbar bleiben und sich nicht überlagern. Live-MapLibre-Karte auf data/kliniken.geojson: Standorte als kleine circle-Punkte plus zwei symbol-Layer mit text-field=[\"get\",\"name\"] und Kollisionserkennung (text-allow-overlap:false). Drei Achsen: (1) ab welcher Zoomstufe die Namen erscheinen (minzoom 8 / 9 / 10 / 11, mit Live-Zoom-Anzeige); (2) Label-Farbe — neutral wie die OSM-Ortsnamen vs. Markenblau-Familie; (3) ruhende Kliniken ohne Entwicklung gleichzeitig oder gestaffelt zwei Stufen später. Entschieden: Schwelle 8, Markenblau, gestaffelt — in hauptansicht.html als LABEL_MINZOOM=8 / LABEL_STAGGER=2 über zwei Layer (points-label-dev/-idle) gebacken; dort zusätzlich an die aktiven Filter gekoppelt (entFiltered).",
+    href:"karten-label-zoomstufe.html",
+    count:"3 Achsen · gewählt: minzoom 8 · Markenblau · gestaffelt"
+  },
+  {
+    title:"Favoriten: Standorte, Landkreise & Bundesländer",
+    date:"2026-06-18",
+    status:"entschieden",
+    winner:"Geparkt mit vorläufiger Wahl: Lesezeichen-Symbol · Eckakzent · Bezeichnung „Favoriten\"; festlegen nur im Standort-Panel & in den Einstellungen, Karte zeigt nur an. Die Menü-Frage (wie das Verwalten im Einstellungs-Menü konkret aussieht) wird in der kombinierten Übersicht „Einstellungs-Menü: anonym ↔ angemeldet\" weitergeführt.",
+    desc:"Punkt P3 aus Issue #256, Folgekommentar 2026-06-18: Favoriten auf drei Ebenen — Bundesländer, Landkreise und Einzelstandorte. Festlegen kann man sie nur an zwei Stellen: im Standort-Panel-Kopf (einzelner Standort) und in den Einstellungen über eine Namens-/Trägersuche (z. B. AGAPLESION; einzelne Treffer oder alle auf einmal, auch Regionen). Je eingeloggtem Benutzer sammeln sie sich dort in einer gruppierten, filterbaren Liste. Die Karte ist reine Anzeige: favorisierte Standorte mit goldenem Ring, favorisierte Regionen mit goldenem Umriss (kein Markieren per Klick). Der Stern bleibt für Top-Entwicklungen reserviert, deshalb ist das Favoriten-Symbol eine wählbare Achse (Lesezeichen / Anheften / Beobachten / Fähnchen / Herz); dazu goldener Rahmen-Stil (Dezent / Deutlich / Eckakzent) und Listen-Bezeichnung. Ein Favoriten-Set per localStorage-Stub. Vorläufig gewählt: Lesezeichen · Eckakzent · Favoriten; festlegen nur im Standort-Panel & in den Einstellungen.",
+    href:"favoriten.html",
+    count:"3 Ebenen · festlegen: Panel + Einstellungen · Suche"
+  },
+  {
+    title:"Hilfe-Popup mobil: Fragezeichen-Erklärung",
+    date:"2026-06-19",
+    status:"entschieden",
+    winner:"Bottom-Sheet „Kurz & Details“ (Definitions-Chips Artikel/Artikelkette + Details, höhenbegrenzt, mit Greifbalken) · in hauptansicht.html mobil übernommen (2026-06-19); Desktop bleibt zentriertes Modal mit derselben Aufbereitung. Die anderen vier (Modal-Bestand, Sprechblase, Inline, Coachmark) bleiben als Vergleich.",
+    desc:"Das Hilfe-Fenster hinter dem persistenten Fragezeichen im Panel-Kopf wirkte auf Mobilgeräten fast wie Vollbild. Schaufenster als echte Mobil-App (Gerät + Steuerkonsole) mit Bestand und vier Alternativen am realen Panel/Feed: zentriertes Modal (Bestand), Bottom-Sheet mit Kurzfassung + Details, angedockte Sprechblase, Inline-Hilfe im Panel und Coachmark mit optionalem Mehr-lesen. Ziel: den Erklärtext zu Artikel, Artikelkette, Herkunft und Aussortierung erhalten, aber den Karten-/Panel-Kontext auf Mobile nicht vollständig verdecken. Entschieden: Bottom-Sheet „Kurz & Details“.",
+    href:"hilfe-popup-mobil.html",
+    count:"Bestand + 4 Alternativen · gewählt: Bottom-Sheet"
+  },
+  {
+    title:"Standort-Kopf mobil verdichten",
+    date:"2026-06-18",
+    status:"entschieden",
+    winner:"Variante 1 · „Verdichtet, alles sichtbar“ (Website als Icon-Button, Träger·Ort·Notfallstufe als Icon-Meta-Zeile, Kennzahlen als Icon-Chips + Sparkline) · in hauptansicht.html (standortHead) übernommen (2026-06-18)",
+    desc:"Punkt aus Issue #256, Folgekommentar 2026-06-18 (Runde 8): Der Standort-Detail-Kopf nutzt auf Mobile zu viel Höhe — Identität (Region, Name, Träger, Website als eigene Zeile) und Steckbrief-Strip (Betten/Fälle/Abteilungen + 90-Tage-Sparkline) stapeln vertikal und füllen das Bottom-Sheet, bevor der erste Artikel erscheint. Schaufenster mit Referenz + 4 verdichteten Kandidaten im ~360px-Telefonrahmen an einer echten Klinik (Klinikum Ernst von Bergmann, Potsdam): (1) Verdichtet, alles sichtbar (Website als Icon, Meta als Icon-Zeile, Stat als Icon-Chips); (2) Steckbrief einklappbar; (3) Zwei-Spalten-Steckbrief (2×2-Kennzahlen-Grid); (4) Stat als Inline-Pillen (dichteste). Begriffe neu: Artikel / Artikelkette. Entschieden: Variante 1 — in hauptansicht.html verbaut, die anderen drei bleiben als Vergleich.",
+    href:"standort-kopf-mobil.html",
+    count:"1 Referenz + 4 Kandidaten · gewählt: Variante 1"
+  },
+  {
+    title:"Website-Link im Standort-Panel",
+    date:"2026-06-19",
+    status:"entschieden",
+    winner:"Variante C · Website als sprechend beschriftetes Glied der Meta-Zeile (Domain statt Globus, null zusätzliche Höhe, direkt unter dem Namen) · in hauptansicht.html (standortHead, .id-meta-link) übernommen (2026-06-19); das alte .id-website-icon ist entfernt.",
+    desc:"Die Klinik-Website hing als nackter Globus-Icon-Button oben rechts in der Panel-Kopfzeile (standortHead, .id-website-icon) — man sah dem Symbol nicht an, wohin es führt, und es stand vom Namen abgesetzt. Gewünscht: sprechend beschriftet (Domain statt Globus) und platzsparend direkt unter der Bezeichnung der Klinik. Schaufenster im ~404px-Side-Panel an einer echten Klinik (Klinikum Ernst von Bergmann, Potsdam) mit Referenz + 4 Kandidaten: (A) Domain-Pille unter dem Namen (Globus + „klinikumevb.de“); (B) beschrifteter Aktions-Link „Klinik-Website“ + Außen-Pfeil; (C) Website als klickbares Glied der Meta-Zeile (null Mehrhöhe); (D) nackte Domain als dezenter Untertitel. Domain-Anzeige reduziert auf die registrierbare Domain (prettyHost: ohne Subdomain wie www./sb., ohne Pfad/Query; auch Deep-Links zeigen nur die nackte Domain), der href bleibt die volle URL. Entschieden: Variante C — in hauptansicht.html verbaut, die übrigen drei bleiben als Vergleich.",
+    href:"website-link.html",
+    count:"1 Referenz + 4 Kandidaten · gewählt: Variante C"
+  },
+  {
+    title:"Filterleiste mobil: Top-Schalter & Zeitraum-Pille",
+    date:"2026-06-17",
+    status:"entschieden",
+    winner:"Top-Schalter Variante 1·B (★ Top) · Zeitraum-Pille unveraendert (Bestand)",
+    desc:"Mobile Verdichtung der überladenen Filterzeile (Issue #256). Auf dem Telefon besteht die Zeile aus [Zeitraum-Pille][Themen-Pille][Alle | Top-Segment]; das Segment belegt volle Breite, die Zeitraum-Pille trägt einen langen Wort-Wert. Schaufenster zeigt Bestand und Alternativen je Bedienelement im ~390px-Telefonrahmen, geteilter Zustand: Top-Schalter (Icon-Toggle, Icon-Pille ★Top, Mini-Toggle, eingeklappt ins Filter-Sheet), Zeitraum-Pille (Kalender+Kurzwert, Icon-only+Badge, kompaktes Segment) sowie eine Kombi-Variante, die beide Elemente in einen einzigen Filter-Sheet-Trigger bündelt.",
+    href:"filterleiste-mobil.html",
+    count:"Top: 4 · Zeitraum: 3 · Kombi: 1"
+  },
+  {
+    title:"Mobile: Karte, Bottom-Sheet & Bereichs-Zählung",
+    date:"2026-06-16",
+    status:"entschieden",
+    winner:"Pin oberes Drittel · Verschiebezone bis zur ersten Trennlinie · Zaehlzeile kompakt",
+    desc:"Drei mobile Interaktions-Themen aus Issue #256 als Voll-Fork der Hauptansicht mit live umschaltbaren Tweaks: (1) Pin-Zentrierung beim Standort-Klick, damit der Pin nicht hinter den Filterpills verschwindet, sondern zwischen oberem und mittlerem Drittel liegt (rein über flyTo-padding, kein Loop); (2) größere Verschiebezone des Bottom-Sheets (22px / 40px / 56px / ganzer Panel-Kopf ziehbar); (3) Cluster-Zählzeile ('X Kliniken im Cluster · Y ohne Meldungen'), die mobil unschön umbricht — Layout-Varianten zweizeilig / Badges / kompakt. Begriffe des Bereichs-Umschalters bleiben unangetastet (separater Punkt).",
+    href:"mobile-karte-sheet.html",
+    count:"3 Themen · Tweaks: Pin · Griff · Zählzeile"
+  },
+  {
+    title:"Globaler Feed ohne Standortauswahl",
+    date:"2026-06-16",
+    status:"entschieden",
+    winner:"Variante 1 gebuendelt · als Karussell · Top zuerst · Mehr-Klinik dedupliziert (Variante D: 'Betrifft N Standorte')",
+    desc:"Der Startzustand des rechten Panels (kein Standort gewählt) ist ein globaler News-Feed. Bestand listet jede Einzelmeldung als eigene Karte — eine mehrteilige Entwicklung zerfällt dadurch in fast gleiche Karten in Folge und wirkt doppelt (Issue #256). Schaufenster mit echten Daten und gemeinsamer Filter-Steuerung (Zeitraum/Themen/Top), das Bestand und vier entbündelte Alternativen nebeneinander zeigt: nach Entwicklung gebündelt (eine Karte je Vorgang, jüngste Meldung als Aufmacher + 'N Meldungen', aufklappbar), Neueste Entwicklungen (kompakte Zeilenliste), zweistufig Top-Entwicklungen + restliche Meldungen, nach Standort gruppiert. Empfehlung des Entwurfs: 'Nach Entwicklung gebündelt' (Variante 1), 'zweistufig' (Variante 3) als Steigerung.",
+    href:"feed-ohne-auswahl.html",
+    count:"Bestand + 4 Varianten"
+  },
+  {
+    title:"Label-Zähler (Themen-Chips)",
+    date:"2026-06-16",
+    status:"entschieden",
+    winner:"Entwicklungen zaehlen · B2 dezent · on-the-fly",
+    desc:"Dynamischer Zähler je Themen-Label: wie viele Entwicklungen bzw. Meldungen entfallen darauf (Issue #256)? Die Zahl hängt an den aktiven Filtern (Zeitraum/Top/Suche), daher Performance-Frage. Schaufenster mit echten Daten und drei Achsen: (A) was wird gezählt — Entwicklungen (deckt sich mit der Cluster-Größe) vs. Meldungen; (B) Chip-Darstellung — Badge, dezente Zahl, Heat-Sättigung, On-Demand bei Hover/aktiv, plus Bestand ohne Zahl; (C) Performance — on-the-fly (immer korrekt), vorberechnete Basiszahl (~0 ms, ignoriert Filter), Stufen-Cache (7/30/Alle). Live-Messung: on-the-fly über 1595 Features ist mit niedrigem einstelligem ms-Bereich praktisch vernachlässigbar. Empfehlung des Entwurfs: Entwicklungen zählen, Badge, on-the-fly.",
+    href:"label-zaehler.html",
+    count:"Zählart × Darstellung × Performance"
+  },
+  {
+    title:"Ansichten-Menü & Platzhalterseiten",
+    date:"2026-06-17",
+    status:"entschieden",
+    winner:"Desktop = Segment-Switcher (V1) · Mobile = Flyout am Brand-Logo (V2) · verheiratet (gleiche Ziele, nahtloser Wechsel)",
+    desc:"Die Plattform plant vier Hauptansichten: Nachrichten (bestehende Karten-Hauptansicht), Rechtsprechung, Politik, Analysen (Issue #256). Schaufenster mit fünf Wegen, wie man dazwischen wechselt — je im echten Header-/Brand-Stil, 'Nachrichten' aktiv, die anderen drei real verlinkt: Segment-Switcher im Header, Flyout am Brand-Logo, linke Icon-Rail, Slide-out-Drawer (mobil mitgedacht), ⌘K-Command-Palette. Dazu drei schlichte Platzhalterseiten (seiten/rechtsprechung.html, politik.html, analysen.html) mit 'In Arbeit'-Charakter, knapper Feature-Skizze im Marktkontext und Rückweg zu den Nachrichten. Empfehlung des Entwurfs: Flyout (Desktop) + Drawer (mobil), ⌘K als Ergänzung.",
+    href:"ansichten-menue.html",
+    count:"5 Menü-Varianten + 3 Platzhalterseiten"
+  },
+  {
+    title:"Einstellungen & Monetarisierung",
+    date:"2026-06-17",
+    status:"entschieden",
+    winner:"Variante 3 (Account) · Einstieg via Einstellungs-Zahnrad (links der Glocke, auf Mobile sichtbar); Glocke entfernt. Wie das Menü hinter diesem Zahnrad je Anmeldezustand konkret aussieht, wird in der kombinierten Übersicht „Einstellungs-Menü: anonym ↔ angemeldet\" weiterverfolgt.",
+    desc:"Skizze einer User-Einstellungs-/Account-Seite, die das angedachte Zugangs- und Monetarisierungsmodell zeigt (Issue #256): anonym = sehr begrenzter Ausschnitt, kostenlose E-Mail-Registrierung = Vollzugriff auf die Nachrichten inkl. 'Nur neueste Meldungen', zahlende Unterstützer = mehr Funktionen (Umfang offen); die drei weiteren Ansichten kostenpflichtig; pay-what-you-want als Alternative. Die Login-Schranke ist zugleich der bevorzugte, cache-/perf-verträgliche Schutz der kuratierten Aggregation gegen Scraping; Hobbycharakter betont. Vier Darstellungen: Plan-Matrix, Pay-what-you-want, Account (eingeloggt), 'Warum Login & Hobby'. Klar als 'Entwurf · offene Produktentscheidung' markiert, reine UI-Skizze (keine echten Zahlungen/Logins).",
+    href:"einstellungen-monetarisierung.html",
+    count:"4 Varianten · Entwurf"
+  },
+  {
+    title:"Cluster-Auswahl: Begriffe & Zoom beim Auflösen",
+    date:"2026-06-17",
+    status:"entschieden",
+    winner:"Begriffe ‚Entwicklungen / Standorte‘ · Zoom ‚Ausgangs-Uebersicht‘",
+    desc:"Zwei Verfeinerungen der Cluster-Auswahl (Issue #256) als Voll-Fork mit Tweaks. (1) Begriffe des Bereichs-Schalters: die heutigen Labels 'Gebündelter Feed'/'Kliniken', Chip-Titel 'Ausgewählter Bereich' und Back-Text sind suboptimal — drei alternative, bewusst neutrale Begriffs-Sets (kein Region-/Träger-Etikett, da ein Cluster fachlich weder Region noch Träger ist): 'Meldungen/Standorte', 'Verlauf/Kliniken', 'Nach Zeit/Nach Klinik'. (2) Zoom beim Auflösen des Bereichs: heute bleibt der (ggf. enge) Zoom stehen — Varianten Bestand / Ausgangs-Übersicht / Bereich einpassen (fitBounds auf die Mitglieder, maxZoom 11) / Zustand vor dem Einfrieren / eine Stufe sanft raus. Empfehlung des Entwurfs: 'Meldungen/Standorte' und 'Bereich einpassen'.",
+    href:"cluster-auswahl-begriffe-zoom.html",
+    count:"Begriffe: 4 · Zoom: 5"
+  },
+  {
+    title:"Standort: Mehr-Klinik-Entwicklung & Sparkline-Max",
+    date:"2026-06-16",
+    status:"entschieden",
+    winner:"Mehr-Klinik Variante A (aufklappbar, klickbar, ohne Bewertung) · echte kuratierte Verbuende · Sparkline Variante A: fester Max 5, schlicht (ohne Ueberlauf-Marke)",
+    desc:"Zwei offene Designfragen am Standort-Detail (Issue #256). (1) Mehr-Klinik-Entwicklung: heute hängt jede Entwicklung an genau einem Standort — wie wird im Meldungs-Verlauf ersichtlich, dass ein Vorgang (z.B. Trägerfusion über drei Häuser) mehrere Kliniken betrifft? Darstellungs-Varianten: 'Betrifft N Standorte'-Badge (aufklappbar), betroffene Kliniken als Chips, Standort je Meldung gekennzeichnet, Markierung im globalen Feed. Berührt das Datenmodell (Entwicklung müsste mehrere Standort-Bezüge tragen) — hier nur als UI-Skizze mit konstruierten Daten. (2) Sparkline-Maximum: die Mini-Sparkline skaliert heute dynamisch je Standort (ruhige und aktive Standorte sehen gleich 'voll' aus) — Varianten mit festem Max (4, 5, 5+Überlauf-Marke) machen die Balkenhöhen über Standorte vergleichbar. Empfehlung des Entwurfs: aufklappbares Badge (#7), fester Max 5 mit Überlauf-Marke (#10).",
+    href:"standort-entwicklung-multi-klinik.html",
+    count:"#7: Bestand + 4 · #10: Bestand + 3"
+  },
+  {
+    title:"Cluster-Auswahl: Verhalten",
+    date:"2026-06-14",
+    status:"entschieden",
+    winner:"Eingefrorener Bereichs-Filter · Hervorhebung Beide · Panel-Inhalt Umschalter",
+    desc:"Was passiert beim Klick auf einen Cluster? Bestand (nur Aufzoomen) gegen den gewaehlten Bereichs-Filter: der Klick friert die Kliniken des Clusters als raeumlichen Filter ein (standort_id-Set), die Karte bleibt stehen, der Cluster wird hervorgehoben und der Rest gedimmt, der Feed rechts zeigt nur deren Meldungen ('Ausgewaehlter Bereich · X Standorte · Y Meldungen', neutrale Zaehlung, kein Regions-Dossier). Hervorhebung: Beide (Ring + Rest dimmen). Panel-Inhalt: Umschalter — der Endnutzer waehlt im Panel selbst zwischen gebuendeltem Feed und Klinikliste. Vier weitere Panel-Varianten (Nur Feed, Feed + Liste, Nur Kliniken, Gruppiert) bleiben als Vergleich umschaltbar.",
+    href:"cluster-auswahl-bereichsfilter.html",
+    count:"Bereichs-Filter · Panel: Umschalter (von 5)"
+  },
+  {
+    title:"Karte: alle Kliniken (Cluster)",
+    date:"2026-06-17",
+    status:"entschieden",
+    winner:"Standard-Dichte · Faerbung nach Entwicklungen (einfarbig)",
+    desc:"Alle ~1595 BKA-Standorte mit nativem MapLibre-Clustering (cluster:true, keine Plugins), Zahlen im Kreis. Faerbung einfarbig nach Anzahl Entwicklungen, Kreisgroesse nach Anzahl Standorte. Drei Dichte-Stufen (Eng/Standard/Weit) zum Vergleich; Standard gewaehlt.",
+    href:"cluster-alle-kliniken.html",
+    count:"3 Dichte-Stufen"
+  },
+  {
+    title:"Cluster-Färbung & Dichte-Darstellung",
+    date:"2026-06-17",
+    status:"abgelehnt",
+    winner:"",
+    desc:"Explorationen zur Darstellung der Entwicklungen auf der Karte — allesamt verworfen. Fünf Ansätze gegen 'helle Kreise stechen heraus, dunkle versinken': eine glühende Heatmap-Dichtefläche (mit optionalen Hotspot-Labels), entschlackte einfarbige Bubbles sowie drei Cluster-Färbungen (Heat-Verlauf, entkoppelter Ring, Hotspot-Glow nach Dichte). Bleiben als Referenz auffindbar.",
+    links:[
+      {label:"Heatmap-Dichtefläche",href:"entwicklungen-heatmap.html"},
+      {label:"Entschlackte Bubbles",href:"cluster-minimal.html"},
+      {label:"Färbung A · Heat-Verlauf",href:"cluster-farbe-heat.html"},
+      {label:"Färbung B · Ring entkoppelt",href:"cluster-farbe-ring.html"},
+      {label:"Färbung C · Hotspot + Glow",href:"cluster-farbe-hotspot.html"}
+    ],
+    count:"5 verworfene Ansätze"
+  },
+  {
+    title:"Hell/Dunkel-Schalter",
+    date:"2026-06-17",
+    status:"entschieden",
+    winner:"Variante A · Icon-Button (Bestand)",
+    desc:"Theme-Umschalter im Header. Bestand (Icon-Button mit Beschriftung) gegen zwei Schieberegler-Entwuerfe (kompakt, beschriftet).",
+    href:"hell-dunkel-schalter.html",
+    count:"3 Varianten"
+  },
+  {
+    title:"Werkzeug-Capsule (linke Leiste)",
+    date:"2026-06-14",
+    status:"entschieden",
+    winner:"Entfernt — nicht Teil der Hauptansicht",
+    desc:"Vertikale Werkzeugleiste (Karte / Liste / Gemerkt / Einstellungen), die links mittig ueber der Karte schwebte. Entscheidung: bleibt aus der Hauptansicht entfernt und hier nur als Entwurf geparkt — auffindbar, falls die Funktionen spaeter zurueckkehren.",
+    href:"werkzeug-capsule.html",
+    count:"Bestand · geparkt"
+  },
+  {
+    title:"Standort-Panel",
+    date:"2026-06-14",
+    status:"entschieden",
+    winner:"Variante F1 · Entwicklungen · Karussell",
+    desc:"Aufbau des Panels in der Standortansicht. Ziel: den Meldungs-Verlauf staerker gewichten. Bestand gegen acht Alternativen (Meldungen oben, verdichteter Steckbrief, Tabs, Zeitachse, Steckbrief + Zeitachse, drei Entwicklungs-Ansichten). Gewaehlt: F1 — Einzelmeldungen thematisch zu Entwicklungen gebuendelt, pro Entwicklung eine Karte mit horizontaler Karussell-Navigation.",
+    href:"standort-panel.html",
+    count:"9 Varianten"
+  },
+  {
+    title:"Zeitraum-Filter",
+    date:"2026-06-13",
+    status:"entschieden",
+    winner:"Segment-Schieberegler (7 / 30 / Alle) · in der Filterzeile",
+    desc:"Zeitfenster fuer Feed und Karte. Als Segment-Schieberegler in der oberen Filterzeile (neben den Themen-Chips) der Hauptansicht platziert.",
+    href:"../hauptansicht.html",
+    count:"in Hauptansicht"
+  },
+  {
+    title:"Top-Entwicklungen-Filter",
+    date:"2026-06-17",
+    status:"entschieden",
+    winner:"Filterbar × Segmented „Alle | Top“ (in hauptansicht.html)",
+    desc:"Binaerer Filter 'Alle <-> nur Top' fuer Karte, Feed und Standort-Panel. 'Top' = Entwicklung mit mindestens zwei verketteten Meldungen (~22% der Entwicklungen). 2x2-Matrix: Platzierung (Header / Filterbar) gegen Optik (Segmented / Toggle-Switch). Gewaehlt: Filterbar x Segmented — semantisch ein Filter neben Zeitraum und Themen, beide Zustaende beschriftet sichtbar; bereits in der Hauptansicht verbaut. Alle vier Schalter im Schaufenster teilen denselben Zustand.",
+    href:"top-entwicklungen-schalter.html",
+    count:"4 Varianten (2×2)"
+  },
+  {
+    title:"Panel-Breite bei aktivem Filter",
+    date:"2026-06-17",
+    status:"abgelehnt",
+    desc:"Verworfen — abgelöst durch das mehrspaltige Panel mit Spalten-Griff. Idee war: Das rechte Side-Panel waechst von 404px auf min(66vw,1000px), sobald der erste Filter aktiv wird (Suche, Thema oder Zeitraum) — und schrumpft beim Reset zurueck. Breite haengt rein am Filter (ignoriert die Standortauswahl), gilt also in Feed und Standort-Detail. Einspaltig; die Karten-Interna ordnen sich in der Breite horizontaler (Reflow). Voll-Fork der Hauptansicht, damit das Verhaeltnis Panel zu Karte fuer die 50/66-Beurteilung stimmt. Fuenf Tweaks live umschaltbar. Bleibt als Referenz auffindbar.",
+    href:"panel-breite-bei-filter.html",
+    count:"Tweaks: Breite · Deckel · Reflow · Übergang · Vorschau"
+  },
+];
+
+const STATUS_LABEL={entschieden:"Entschieden",teils:"Teils offen",offen:"Offen",abgelehnt:"Abgelehnt"};
+/* Sortier-Rang: offene Punkte zuerst, danach teils offen, entschieden, abgelehnt. */
+const STATUS_RANK={offen:0,teils:1,entschieden:2,abgelehnt:3};
+const MONATE=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+function fmtDate(iso){const[y,m,d]=String(iso).split("-").map(Number);return `${d}. ${MONATE[m-1]} ${y}`;}
+
+/* Reihenfolge: (1) Status — offene Punkte zuerst; (2) Datum — neueste zuerst. */
+GROUPS.sort((a,b)=>{
+  const r=(STATUS_RANK[a.status]??9)-(STATUS_RANK[b.status]??9);
+  return r || (b.date||"").localeCompare(a.date||"");
+});
+
+function renderGroups(){
+  document.getElementById("grid").innerHTML=GROUPS.map(g=>{
+    const head=`
+      <div class="ghead">
+        <h3>${g.title}</h3>
+        <div class="gmeta">
+          <span class="status ${g.status}">${STATUS_LABEL[g.status]||g.status}</span>
+          ${g.date?`<span class="gdate"><span class="material-symbols-outlined">schedule</span>${fmtDate(g.date)}</span>`:""}
+        </div>
+      </div>
+      ${g.winner?`<div class="winner"><span class="material-symbols-outlined">check_circle</span>Gewaehlt: ${g.winner}</div>`:""}
+      <p>${g.desc}</p>`;
+    // Sammelkachel mit mehreren Zielen (z. B. verworfene Entwuerfe)
+    if(g.links&&g.links.length){
+      return `<div class="group rejected">
+        ${head}
+        <div class="links">${g.links.map(l=>`<a href="${l.href}">${l.label}<span class="material-symbols-outlined">arrow_forward</span></a>`).join("")}</div>
+        <div class="gfoot"><span class="count">${g.count||""}</span></div>
+      </div>`;
+    }
+    return `<a class="group" href="${g.href}">
+      ${head}
+      <div class="gfoot">
+        <span class="count">${g.count||""}</span>
+        <span class="open">Ansehen<span class="material-symbols-outlined">arrow_forward</span></span>
+      </div>
+    </a>`;
+  }).join("");
+}
+renderGroups();
+
+/* Theme-Schalter (gewaehlte Variante A) */
+function setTheme(t){
+  document.documentElement.className="theme-"+t;
+  document.getElementById("themeIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("themeLabel").textContent=t==="hell"?"Hell":"Dunkel";
+}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  setTheme(document.documentElement.classList.contains("theme-hell")?"dunkel":"hell");
+});
+</script>
+</body>
+</html>

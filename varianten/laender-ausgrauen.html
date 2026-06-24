@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Klinikpuls — Andere Länder ausgrauen · Weiche Maske / Technik 3 (Variante, Stand 2026-06-18)</title>
+
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+<!-- Basiskarten-Stile (MAP_STYLE_DUNKEL / _HELL) aus dem Haupt-Prototyp wiederverwenden -->
+<script src="../styles.js"></script>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  overflow:hidden;transition:background .4s ease,color .4s ease}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+#map{position:fixed;inset:0;z-index:0}
+.maplibregl-ctrl-attrib{font-size:10px;background:transparent!important}
+html.theme-dunkel .maplibregl-ctrl-attrib a{color:var(--text-faint)}
+
+/* ============ Kopf-/Steuerpanel ============ */
+.panel{position:fixed;top:16px;left:16px;z-index:30;width:330px;max-width:calc(100vw - 32px);
+  max-height:calc(100vh - 32px);overflow-y:auto;
+  background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px}
+.panel-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.title{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:3px 0 0}
+.lede{font-size:12.5px;line-height:1.55;color:var(--text-dim)}
+.lede code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.theme-toggle{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--chip);color:var(--text);cursor:pointer;
+  font-family:'Inter';font-weight:600;font-size:12px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:17px;color:var(--accent)}
+
+/* Entscheidungs-/Status-Notiz (Issue #256) */
+.decision{display:flex;align-items:flex-start;gap:9px;
+  background:var(--card);border:1px solid var(--accent);border-left:3px solid var(--accent);border-radius:12px;
+  padding:11px 13px;font-size:11.5px;line-height:1.5;color:var(--text-dim)}
+.decision .material-symbols-outlined{font-size:17px;color:var(--accent);flex:none;margin-top:1px}
+.decision b{color:var(--text)}
+.decision .when{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-strong)}
+
+/* ============ Tweaks ============ */
+.tweaks{display:flex;flex-direction:column;gap:11px;border-top:1px solid var(--line);padding-top:13px}
+.ctrl-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.ctrl-label .tb-num{color:var(--accent-strong)}
+.tw-row{display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:rgba(127,127,127,.10);border:1px solid var(--line);
+  border-radius:11px;padding:3px}
+.seg button{flex:1 1 auto;border:0;background:transparent;color:var(--text-dim);font:inherit;font-size:11.5px;
+  font-weight:600;padding:7px 6px;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.hint{font-size:10.5px;color:var(--text-faint);line-height:1.45}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:18px;margin:1px 0;background:transparent;cursor:pointer}
+.rng::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:rgba(127,127,127,.18);border:1px solid var(--line)}
+.rng::-moz-range-track{height:5px;border-radius:5px;background:rgba(127,127,127,.18);border:1px solid var(--line)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;
+  background:var(--accent);border:1.5px solid var(--accent-strong);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:1.5px solid var(--accent-strong);
+  box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.rng:focus{outline:none}
+.foot{font-size:10.5px;color:var(--text-faint);line-height:1.5;border-top:1px solid var(--line);padding-top:11px}
+.foot .status{display:inline-flex;align-items:center;gap:5px;font-weight:700;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.foot .status .material-symbols-outlined{font-size:13px}
+.err{color:#e0b15a;font-weight:600}
+
+/* ============ Zweites Panel: Weichkanten-Vergleich (Runde 8) ============ */
+.panel2{position:fixed;top:16px;right:16px;z-index:30;width:340px;max-width:calc(100vw - 32px);
+  max-height:calc(100vh - 32px);overflow-y:auto;
+  background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px}
+.panel2 .eyebrow{margin-bottom:2px}
+.panel2 .title{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.panel2 .lede{font-size:12px;line-height:1.55;color:var(--text-dim)}
+.panel2 .lede code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+
+.technik-block{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:13px}
+.technik-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.technik-title{font-family:'Manrope',sans-serif;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.technik-badge{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:2px 8px}
+.technik-desc{font-size:11.5px;color:var(--text-dim);line-height:1.5}
+.technik-desc code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;
+  background:var(--chip);border:1px solid var(--line);border-radius:5px;padding:1px 4px}
+
+.preset-grid{display:flex;gap:5px;flex-wrap:wrap}
+.preset-btn{flex:1 1 auto;min-width:80px;border:1.5px solid var(--line);background:var(--chip);
+  color:var(--text-dim);font-family:'Inter';font-size:11px;font-weight:600;
+  padding:9px 8px 8px;border-radius:11px;cursor:pointer;transition:.15s;text-align:center;line-height:1.3}
+.preset-btn:hover{border-color:var(--line-strong);color:var(--text)}
+.preset-btn.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.preset-btn span{display:block;font-size:10px;font-weight:400;opacity:.8;margin-top:2px}
+.preset-off{border-style:dashed;opacity:.7}
+.preset-off.on{border-style:solid;opacity:1}
+
+.panel2 .foot{font-size:10.5px;color:var(--text-faint);line-height:1.5;
+  border-top:1px solid var(--line);padding-top:11px}
+.decision2{display:flex;align-items:flex-start;gap:9px;
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--text-faint);border-radius:12px;
+  padding:11px 13px;font-size:11.5px;line-height:1.5;color:var(--text-dim)}
+.decision2 .material-symbols-outlined{font-size:17px;color:var(--text-faint);flex:none;margin-top:1px}
+.decision2 .when{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint)}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="panel">
+  <div class="panel-top">
+    <div>
+      <div class="eyebrow">Karten-Frontend · Variante · Issue #256</div>
+      <h1 class="title">Andere Länder ausgrauen</h1>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <p class="lede">Punkt <b>P1</b> aus Issue #256: Alles außerhalb <b>Deutschlands</b> abdunkeln/entsättigen,
+     damit der Fokus klar auf dem deutschen Markt liegt. Die Maske
+     <code>../data/deutschland_maske.geojson</code> ist neu berechnet und schneidet jetzt die
+     <b>deutsche Landmasse inklusive der Küstengebiete</b> (echte Küstenlinie + Inseln, keine
+     groben Seekästen mehr) aus. Sie liegt als Fill-Layer <b>ganz oben — auch über die
+     Beschriftungen</b>, damit die Orts-/Ländernamen der Nachbarländer mit-abgedunkelt werden.
+     Große Fremd-Ländernamen, deren Schrift bis nach DE hineinragt (z. B. <b>Luxemburg</b>),
+     werden zusätzlich ganz ausgeblendet.</p>
+
+  <div class="decision">
+    <span class="material-symbols-outlined">check_circle</span>
+    <div><span class="when">Stand 2026-06-18 · Küstenschnitt</span><br>
+      Schnitt entlang der <b>echten Küstenlinie</b>; die harte Kante wird rechts per
+      <b>Technik 3 (weiche Maske)</b> aufgefedert. Stil <b>„Kräftig" / Deckkraft 0,70</b>; Maske
+      liegt <b>über</b> den Labels → Nachbarland-Namen mitgedimmt, Fremd-Ländernamen per
+      <code>iso_a2==DE</code> ausgeblendet.</div>
+  </div>
+
+  <div class="tweaks">
+    <div class="tw-row">
+      <div class="ctrl-label">Ausgrau-Stil</div>
+      <div class="seg" data-tw="mask">
+        <button data-val="off" type="button">Bestand</button>
+        <button data-val="soft" type="button">Dezent</button>
+        <button data-val="strong" type="button">Kräftig</button>
+        <button data-val="neutral" type="button">Neutralgrau</button>
+      </div>
+      <div class="hint">
+        <b>Bestand</b> = keine Maske (auch Fremd-Labels wieder voll sichtbar). <b>Dezent</b>/<b>Kräftig</b>
+        dunkeln das Ausland farbig ab (fill-opacity steigt). <b>Neutralgrau</b> legt einen entsättigten
+        Grauschleier darüber. Die Maske liegt über den Beschriftungen → Nachbarland-Labels werden
+        mitgedimmt; Fremd-Ländernamen ganz ausgeblendet. Maskenfarbe folgt dem Theme.
+      </div>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Feinjustierung · Deckkraft <span class="tb-num" id="opVal">–</span></div>
+      <input class="rng" id="rngOpacity" type="range" min="0" max="0.95" step="0.01" value="0.70"/>
+      <div class="hint">Überschreibt die Deckkraft des aktiven Stils (außer „Bestand“) zum Feinabgleich.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Schaufenster, kein Produktcode. Maske ist eine fertige Datei
+    (<code>../data/deutschland_maske.geojson</code>); der gewählte Stand ist in
+    <code>hauptansicht.html</code> übernommen.
+    <span class="status" style="margin-left:4px"><span class="material-symbols-outlined">check_circle</span>Status: entschieden</span>
+    &nbsp;Stand: 2026-06-18.
+    <div id="errBox"></div>
+  </div>
+</div>
+
+<!-- =====================================================================
+     ZWEITES PANEL — Technik 3: Weiche Maske (Issue #256, 2026-06-18)
+     Technik 1 (Line-Blur-Glow) wurde verworfen und entfernt. Technik 3 ist
+     jetzt das Hauptwerkzeug, frei justierbar (Slider + Optionen).
+     ===================================================================== -->
+<div class="panel2" id="panel2">
+  <div class="panel-top">
+    <div>
+      <div class="eyebrow">Issue #256 · Technik 3</div>
+      <h2 class="title">Weiche Maske</h2>
+    </div>
+  </div>
+
+  <p class="lede">Federt die harte Küstenkante der Maske auf. Vorberechnete, nach außen
+     wachsende Puffer (<code>deutschland_maske_feather.geojson</code>) werden als gleich-deckende
+     Fill-Layer <b>gestapelt</b> → Verlauf von <b>0 an der Küste</b> auf volle Deckkraft außen.
+     Der Übergang wird <b>verwischt statt betont</b> und ersetzt bei aktiver Feder die harte Maske.
+     Farbe und Ziel-Deckkraft folgen dem Stil links.</p>
+
+  <div class="decision2">
+    <span class="material-symbols-outlined">check_circle</span>
+    <div><span class="when">Entschieden (2026-06-18) · in hauptansicht.html übernommen</span><br>
+      Gewählt: Schrittweite <b>„Dicht"</b> + Federbreite <b>16 Stufen</b> (unten als Default gesetzt).
+      <b>Stufen</b> = Federbreite, <b>Schrittweite</b> spreizt sie weiter nach außen — beides
+      ändert nur das Rendering, die <b>Dateigröße bleibt gleich</b> (die hängt allein an der
+      gebackenen Stufenzahl der Datei).</div>
+  </div>
+
+  <div class="technik-block">
+    <!-- Schnellwahl -->
+    <div class="tw-row">
+      <div class="ctrl-label">Feder · Schnellwahl</div>
+      <div class="preset-grid" id="softPresets">
+        <button class="preset-btn preset-off" data-soft="off" type="button">
+          Aus<span>keine Feder</span>
+        </button>
+        <button class="preset-btn" data-soft="schmal" type="button">
+          Schmal<span>4 Stufen</span>
+        </button>
+        <button class="preset-btn" data-soft="mittel" type="button">
+          Mittel<span>8 Stufen</span>
+        </button>
+        <button class="preset-btn on" data-soft="breit" type="button">
+          Breit<span>16 Stufen</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Stufen-Slider (Federbreite) -->
+    <div class="tw-row">
+      <div class="ctrl-label">Stufen · Federbreite <span class="tb-num" id="softKVal">–</span></div>
+      <input class="rng" id="rngSoftK" type="range" min="0" max="16" step="1" value="16"/>
+      <div class="hint" id="softKHint">
+        0 = keine Feder (harte Küstenkante). Höhere Werte stapeln mehr Puffer → breiterer,
+        weicherer Verlauf. <span id="softReach"></span>
+      </div>
+    </div>
+
+    <!-- Schrittweite (Reichweite je Stufe) -->
+    <div class="tw-row">
+      <div class="ctrl-label">Schrittweite · Reichweite</div>
+      <div class="seg" data-tw="stride">
+        <button data-val="1" type="button" class="on">Dicht</button>
+        <button data-val="2" type="button">Normal</button>
+        <button data-val="3" type="button">Weit</button>
+      </div>
+      <div class="hint">Spreizt dieselbe Stufenzahl weiter nach außen (überspringt gebackene
+        Puffer). „Dicht“ = feinster, glattester Verlauf; „Weit“ = breitere, etwas sichtbarere
+        Bänder. Kein erneuter Datei-Build nötig.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Schaufenster, kein Produktcode. Ergänzt die Ausgrau-Maske (links); Stil + Deckkraft dort
+    steuern Farbe und Ziel der Feder. Gebackene Stufen der Datei:
+    <b id="softBaked">–</b>. Stand: 2026-06-18.
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   P1 — Andere Länder ausgrauen, Fokus Deutschland (Issue #256, 2026-06-18).
+   Live-MapLibre-Karte mit der fertigen Maske ../data/deutschland_maske.geojson
+   (ein Polygon: Welt-Rechteck als äußerer Ring, Deutschland als Löcher → der
+   Fill überdeckt alles AUSSERHALB Deutschlands). Vier Stile + Theme.
+   ===================================================================== */
+const MASK_SRC="de-maske";
+const FEATHER_SRC="de-feather";   /* gepufferte Verlaufs-Stufen (Technik 3) */
+const HOME_CENTER=[10.4,51.2], HOME_ZOOM=5;
+
+/* Maskenfarbe + Basis-Deckkraft je Stil und Theme. opacity wird vom Slider
+   überschrieben; die Farbe bleibt fest. neutral = entsättigtes Grau. */
+const MASK_STYLE={
+  dunkel:{
+    off:     {color:"#000000", op:0},
+    soft:    {color:"#0a0b0e", op:0.45},
+    strong:  {color:"#06070a", op:0.70},
+    neutral: {color:"#3a3c42", op:0.55},
+  },
+  hell:{
+    off:     {color:"#ffffff", op:0},
+    soft:    {color:"#cdd2d8", op:0.40},
+    strong:  {color:"#aeb4bd", op:0.70},
+    neutral: {color:"#c4c7cc", op:0.55},
+  },
+};
+
+let THEME="dunkel";
+let tw={mask:"strong", opacity:0.70};
+let MASK_DATA=null;
+let FEATHER_DATA=null;
+
+const map=new maplibregl.Map({
+  container:"map",
+  style:MAP_STYLE_DUNKEL,
+  center:HOME_CENTER,
+  zoom:HOME_ZOOM,
+  minZoom:3.5,
+  maxZoom:14,
+  attributionControl:{compact:true},
+});
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-right");
+
+/* Länder-Namens-Layer der Basiskarte (OpenMapTiles place/class=country).
+   Beim Maskieren werden alle ausser DE ausgeblendet, damit grosse
+   Fremd-Ländernamen nicht halb über das DE-Loch ragen (z. B. „Luxemburg",
+   dessen Schrift bis nach Deutschland hineinreicht). Städte-/Ortslabels
+   bleiben und werden rein geometrisch von der Maske gedimmt. */
+const COUNTRY_LABEL_LAYERS=["label_country_1","label_country_2","label_country_3"];
+let origCountryFilter={};
+function captureCountryFilters(){
+  origCountryFilter={};
+  COUNTRY_LABEL_LAYERS.forEach(id=>{
+    if(map.getLayer(id)) origCountryFilter[id]=map.getFilter(id);
+  });
+}
+/* Bei aktiver Maske nur das deutsche Länder-Label zeigen; bei „Bestand"
+   den Originalfilter wiederherstellen. */
+function applyLabelMask(){
+  const onlyDE=tw.mask!=="off";
+  COUNTRY_LABEL_LAYERS.forEach(id=>{
+    if(!map.getLayer(id)) return;
+    const base=origCountryFilter[id];
+    if(!onlyDE){ map.setFilter(id, base ?? null); return; }
+    const isoDE=["==",["get","iso_a2"],"DE"];
+    map.setFilter(id, base ? ["all", base, isoDE] : isoDE);
+  });
+}
+
+function addMaskLayer(){
+  if(!MASK_DATA||!map.getStyle()) return;
+  if(!map.getSource(MASK_SRC)) map.addSource(MASK_SRC,{type:"geojson",data:MASK_DATA});
+  if(FEATHER_DATA && !map.getSource(FEATHER_SRC)) map.addSource(FEATHER_SRC,{type:"geojson",data:FEATHER_DATA});
+  if(!map.getLayer("de-maske-fill")){
+    /* Maske als OBERSTE Ebene (kein beforeId) → sie deckt auch die
+       Orts-/Ländernamen der Nachbarländer ab. DE ist ein Loch in der
+       Maske, deshalb bleiben deutsche Labels klar. */
+    map.addLayer({
+      id:"de-maske-fill",
+      type:"fill",
+      source:MASK_SRC,
+      paint:{"fill-color":"#000000","fill-opacity":0,"fill-antialias":true},
+    });
+  }
+  captureCountryFilters();
+  applyMask();   /* baut u. a. die Feder (Technik 3) neu auf */
+}
+
+function currentSpec(){
+  return (MASK_STYLE[THEME]||MASK_STYLE.dunkel)[tw.mask] || MASK_STYLE.dunkel.off;
+}
+
+/* Aktiven Stil auf den Mask-Fill anwenden. Bei "Bestand" Deckkraft 0
+   (Slider wirkt nicht); sonst Slider-Wert. Ist die Feder (Technik 3) aktiv,
+   uebernimmt der gepufferte Verlauf die Abdeckung → harte Maske ausblenden. */
+function applyMask(){
+  if(!map.getLayer("de-maske-fill")) return;
+  const spec=currentSpec();
+  const fa=featherActive();
+  const op = fa ? 0 : (tw.mask==="off"?0:tw.opacity);
+  map.setPaintProperty("de-maske-fill","fill-color",spec.color);
+  map.setPaintProperty("de-maske-fill","fill-opacity",op);
+  applyLabelMask();
+  applyFeather();           /* gepufferten Verlauf (neu) aufbauen bzw. entfernen */
+  const ov=document.getElementById("opVal");
+  if(ov) ov.textContent = tw.mask==="off" ? "—" : op.toFixed(2).replace(".",",");
+}
+
+/* Beim Stil-Wechsel den Slider auf die Basis-Deckkraft des Stils setzen,
+   damit die Voreinstellung sinnvoll ist. */
+function syncSliderToStyle(){
+  const spec=currentSpec();
+  if(tw.mask!=="off"){
+    tw.opacity=spec.op;
+    const rng=document.getElementById("rngOpacity");
+    if(rng) rng.value=spec.op;
+  }
+}
+
+function syncButtons(){
+  document.querySelectorAll('.seg[data-tw="mask"] button').forEach(b=>{
+    b.classList.toggle("on", b.dataset.val===tw.mask);
+  });
+}
+
+/* ============ Steuerung ============ */
+document.querySelector('.seg[data-tw="mask"]').addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  tw.mask=b.dataset.val;
+  syncButtons();
+  syncSliderToStyle();
+  applyMask();
+});
+document.getElementById("rngOpacity").addEventListener("input",e=>{
+  tw.opacity=+e.target.value;
+  if(tw.mask==="off"){
+    /* aus „Bestand“ heraus am Regler ziehen → automatisch auf „Dezent“ wechseln */
+    tw.mask="soft"; syncButtons();
+  }
+  applyMask();
+});
+
+/* ============ Theme ============ */
+function setTheme(t){
+  THEME=t;
+  document.documentElement.className="theme-"+t;
+  document.getElementById("themeIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("themeLabel").textContent=t==="hell"?"Hell":"Dunkel";
+  /* Basiskarten-Stil wechseln; danach Maske neu aufbauen (Style-Reset entfernt Source/Layer). */
+  map.setStyle(t==="hell"?MAP_STYLE_HELL:MAP_STYLE_DUNKEL);
+  map.once("styledata",()=>{ addMaskLayer(); });
+  syncSliderToStyle();
+}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  setTheme(document.documentElement.classList.contains("theme-hell")?"dunkel":"hell");
+});
+
+/* ============ Laden ============ */
+async function loadMask(){
+  try{
+    const [maskRes,featherRes]=await Promise.all([
+      fetch("../data/deutschland_maske.geojson",{cache:"no-store"}),
+      fetch("../data/deutschland_maske_feather.geojson",{cache:"no-store"}),
+    ]);
+    if(!maskRes.ok) throw new Error("HTTP "+maskRes.status);
+    MASK_DATA=await maskRes.json();
+    /* Feather ist optional — fehlt sie, bleibt Technik 3 wirkungslos statt zu crashen. */
+    FEATHER_DATA = featherRes.ok ? await featherRes.json() : null;
+    setupSoftFromData();   /* Slider-Max aus gebackener Stufenzahl der Datei */
+    addMaskLayer();
+  }catch(err){
+    document.getElementById("errBox").innerHTML=
+      `<div class="err" style="margin-top:8px">Maske nicht ladbar: ${String(err.message||err)}. `+
+      `Bitte über einen lokalen Server öffnen.</div>`;
+  }
+}
+
+let started=false;
+function start(){
+  if(started) return; started=true;
+  syncButtons();
+  syncSliderToStyle();
+  loadMask();
+}
+if(map.isStyleLoaded()) start();
+else map.on("load", start);
+
+/* =====================================================================
+   TECHNIK 3 — Weiche Maske (gepufferte Verlaufs-Stufen)
+   Echte gepufferte Geometrie aus tools/build_deutschland_feather.py: pro
+   Stufe ein „Welt minus Puffer_i"-Polygon (Eigenschaft step=i, nach außen
+   wachsend, i=1 dichtest an der Küste). Es werden k Stufen als GLEICH-deckende
+   Fill-Layer GESTAPELT — durch die Überlagerung entsteht ein Verlauf von
+   Deckkraft 0 an der Küste auf das Ziel im Außenfeld. So wird der Übergang
+   verwischt statt durch einen dunklen Ring betont. Bei aktiver Feder ersetzt
+   sie die harte Maske (siehe applyMask).
+
+   Steuerung:
+     softK      = Anzahl gestapelter Stufen (Slider, „Federbreite").
+     softStride = Schrittweite: gerendert werden die gebackenen Stufen
+                  stride, 2·stride, …, k·stride (überspringt Puffer → breiter,
+                  aber gröber). Reichweite ≈ k·stride·STEP_M.
+   Beides ist reines Rendering und ändert die Datei NICHT — nur die gebackene
+   Stufenzahl (FEATHER_STEPS) bestimmt die Dateigröße. */
+const STEP_MERC_M=6000;              /* muss zu build_deutschland_feather.py STEP_M passen */
+let FEATHER_STEPS=16;                /* gebackene Stufen; wird aus der Datei übernommen */
+let softK=16;                        /* Default „Breit" (Galerie-Entscheidung); 0 = Feder aus */
+let softStride=1;                    /* „Dicht" */
+const FEATHER_IDS=[];
+
+/* Maskenton folgt der aktiven Maske, damit die gefederte Kante dieselbe Tönung
+   wie die Maske trägt. Bei „Bestand" den „Kräftig"-Ton des Themes als Referenz. */
+function maskTone(){
+  const styles=MASK_STYLE[THEME]||MASK_STYLE.dunkel;
+  const spec=tw.mask==="off" ? styles.strong : (styles[tw.mask]||styles.strong);
+  return spec.color;
+}
+
+function featherActive(){ return softK > 0; }
+
+/* Ziel-Deckkraft im Außenfeld = das, was die harte Maske sonst zeigt. */
+function featherTarget(){
+  if(tw.mask==="off") return (MASK_STYLE[THEME]||MASK_STYLE.dunkel).strong.op;
+  return tw.opacity;
+}
+/* Die tatsächlich gerenderten gebackenen Stufen-Indizes für (softK, softStride),
+   begrenzt auf das, was die Datei hergibt (FEATHER_STEPS). */
+function featherStepIndices(){
+  const out=[];
+  for(let i=1;i<=softK;i++){
+    const idx=i*softStride;
+    if(idx>FEATHER_STEPS) break;
+    out.push(idx);
+  }
+  return out;
+}
+function removeFeatherLayers(){
+  [...FEATHER_IDS].forEach(id=>{ if(map.getLayer(id)) map.removeLayer(id); });
+  FEATHER_IDS.length=0;
+}
+function applyFeather(){
+  removeFeatherLayers();
+  if(!featherActive() || !FEATHER_DATA || !map.getSource(FEATHER_SRC)) return;
+  const idxs=featherStepIndices();
+  const n=idxs.length;
+  if(!n) return;
+  const target=featherTarget();
+  /* Per-Layer-Deckkraft a so, dass n Stapel im Außenfeld 'target' ergeben:
+     1-(1-a)^n = target  →  a = 1-(1-target)^(1/n). */
+  const a = target>=1 ? 1 : 1-Math.pow(1-target, 1/n);
+  const color=maskTone();
+  idxs.forEach(idx=>{
+    const id=`de-feather-${idx}`;
+    map.addLayer({
+      id, type:"fill", source:FEATHER_SRC,
+      filter:["==",["get","step"],idx],
+      paint:{"fill-color":color,"fill-opacity":a,"fill-antialias":true},
+    }); /* oberste Ebene (kein beforeId) → dimmt wie die harte Maske auch Labels */
+    FEATHER_IDS.push(id);
+  });
+}
+
+/* ── Bedien-Readouts ────────────────────────────────────────────────── */
+const SOFT_PRESETS={ off:0, schmal:4, mittel:8, breit:16 };
+function syncSoftReadouts(){
+  const kv=document.getElementById("softKVal");
+  if(kv) kv.textContent = softK===0 ? "aus" : String(softK);
+  const idxs=featherStepIndices();
+  const reachKm=(idxs.length?idxs[idxs.length-1]:0)*STEP_MERC_M/1000;
+  const sr=document.getElementById("softReach");
+  if(sr) sr.textContent = softK===0 ? ""
+    : `Aktuell ${idxs.length} Lagen, Reichweite ≈ ${Math.round(reachKm)} km (Mercator).`;
+  /* Schnellwahl-Buttons markieren, wenn der Slider genau einem Preset entspricht */
+  document.querySelectorAll('#softPresets .preset-btn').forEach(b=>{
+    b.classList.toggle("on", SOFT_PRESETS[b.dataset.soft]===softK);
+  });
+  document.querySelectorAll('.seg[data-tw="stride"] button').forEach(b=>{
+    b.classList.toggle("on", +b.dataset.val===softStride);
+  });
+}
+function setSoftK(k){
+  softK=Math.max(0, Math.min(FEATHER_STEPS, k|0));
+  const rng=document.getElementById("rngSoftK");
+  if(rng && +rng.value!==softK) rng.value=softK;
+  syncSoftReadouts();
+  applyMask();   /* blendet harte Maske aus/ein und baut die Feder neu auf */
+}
+
+/* Schnellwahl-Buttons (setzen den Slider) */
+document.getElementById("softPresets").addEventListener("click",e=>{
+  const b=e.target.closest("[data-soft]"); if(!b) return;
+  setSoftK(SOFT_PRESETS[b.dataset.soft]||0);
+});
+/* Stufen-Slider (Federbreite) */
+document.getElementById("rngSoftK").addEventListener("input",e=>{
+  setSoftK(+e.target.value);
+});
+/* Schrittweite (Reichweite je Stufe) */
+document.querySelector('.seg[data-tw="stride"]').addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  softStride=+b.dataset.val;
+  syncSoftReadouts();
+  applyFeather();
+});
+
+/* Slider-Grenzen + Readouts an die tatsächlich gebackene Stufenzahl der Datei
+   anpassen (FEATHER_DATA.properties.steps). Wird nach dem Laden aufgerufen. */
+function setupSoftFromData(){
+  const baked=FEATHER_DATA&&FEATHER_DATA.properties&&FEATHER_DATA.properties.steps;
+  if(baked) FEATHER_STEPS=baked|0;
+  const rng=document.getElementById("rngSoftK");
+  if(rng) rng.max=String(FEATHER_STEPS);
+  const sb=document.getElementById("softBaked");
+  if(sb) sb.textContent=`${FEATHER_STEPS} (Slider-Max)`;
+  syncSoftReadouts();
+}
+</script>
+</body>
+</html>

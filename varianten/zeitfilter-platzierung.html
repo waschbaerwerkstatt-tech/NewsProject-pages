@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kalendarische Suche · Platzierung — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;--panel:rgba(22,23,28,0.80);--panel-solid:#16171c;--card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;--chip-2:#23242b;--line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;--text-dim:#a7a8b2;--text-faint:#6f707b;--accent:#8ab0d9;--accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;--glow:rgba(138,176,217,0.22);--shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;
+}
+html.theme-hell{
+  --bg:#eef0f2;--panel:rgba(255,255,255,0.88);--panel-solid:#ffffff;--card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;--chip-2:#e6e8ee;--line:rgba(15,20,28,0.10);--line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;--text-dim:#5b616d;--text-faint:#9aa0ab;--accent:#2f6fb0;--accent-strong:#255c97;
+  --accent-ink:#ffffff;--glow:rgba(47,111,176,0.14);--shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:52px 24px 90px}
+.lede{position:relative}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin-bottom:10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:740px;margin:0}
+.lede code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.themebtn{position:absolute;top:0;right:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel-solid);color:var(--text-dim);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12px;transition:.15s}
+.themebtn:hover{color:var(--text);border-color:var(--line-strong)}
+.themebtn .material-symbols-outlined{font-size:17px;color:var(--accent)}
+
+.status-line{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:12.5px;font-weight:600;
+  color:var(--text-dim);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.status-line .dot{width:8px;height:8px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.status-line b{color:var(--text)}
+
+.effect{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.effect .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.effect b{color:var(--text)}
+
+.sectionhead{margin-top:46px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);padding-bottom:12px}
+.sectionhead h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.sectionhead .num{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.sectionhead p{flex-basis:100%;font-size:13px;color:var(--text-dim);line-height:1.55;margin:0;max-width:760px}
+
+.col{display:flex;flex-direction:column;gap:8px;margin-top:22px}
+.variant{background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;
+  padding:18px 20px 22px;box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease}
+.variant .tag{display:inline-flex;align-items:center;align-self:flex-start;gap:5px;font-size:10px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--accent-strong);background:var(--chip);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.variant h3{font-size:15.5px;font-weight:700;margin:11px 0 5px}
+.variant p{font-size:12.5px;color:var(--text-dim);margin:0 0 16px;line-height:1.5;max-width:740px}
+.variant .hintrow{display:flex;align-items:center;gap:7px;margin-top:13px;font-size:11px;color:var(--text-faint);line-height:1.45}
+.variant .hintrow .material-symbols-outlined{font-size:15px;color:var(--text-dim);flex:none}
+
+/* ============ App-Bühne: Header + Filterzeile + Karte ============ */
+.appframe{border:1px solid var(--line-strong);border-radius:18px;overflow:hidden;background:var(--bg);position:relative;
+  transition:background .4s ease}
+.app-header{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.app-header .logo{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);flex:none}
+.app-header .logo .material-symbols-outlined{font-size:17px}
+.app-header .asearch{flex:1;display:flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);color:var(--text-faint);font-size:12px;font-weight:500}
+.app-header .asearch .material-symbols-outlined{font-size:17px}
+
+.app-filterbar{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);
+  overflow-x:auto;scrollbar-width:none;position:relative}
+.app-filterbar::-webkit-scrollbar{display:none}
+.fdiv{width:1px;height:22px;background:var(--line-strong);flex:none}
+
+.app-canvas{height:200px;position:relative;overflow:hidden;
+  background:radial-gradient(150px 100px at 28% 40%,var(--glow),transparent 70%),
+    radial-gradient(170px 110px at 74% 66%,var(--glow),transparent 70%),var(--bg)}
+.app-canvas .pin{position:absolute;width:11px;height:11px;border-radius:999px;background:var(--accent);
+  border:2px solid var(--bg);box-shadow:0 0 0 3px var(--glow)}
+.app-canvas .pin.a{left:24%;top:36%}.app-canvas .pin.b{left:55%;top:28%}
+.app-canvas .pin.c{left:72%;top:62%}.app-canvas .pin.d{left:40%;top:70%}
+
+/* ===== Bausteine (1:1-Tokens) ===== */
+.f-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;flex:none;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);font-size:12.5px;
+  font-weight:600;box-shadow:var(--shadow);cursor:pointer;white-space:nowrap;transition:border-color .2s}
+.f-pill>.material-symbols-outlined{font-size:17px;color:var(--text-dim)}
+.f-pill .caret{margin-left:-2px;font-size:18px;color:var(--text-dim)}
+.f-pill.active{border-color:var(--accent)}
+.f-pill.active>.material-symbols-outlined:first-child{color:var(--accent)}
+
+/* Schnellfilter-Preset-Segment (Bestand: 7 / 30 / Gesamt) */
+.preset-seg{display:inline-flex;align-items:center;height:34px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);padding:3px;gap:2px;flex:none;transition:opacity .25s}
+.preset-seg button{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:28px;padding:0 11px;
+  border:none;border-radius:999px;background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;
+  cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.preset-seg button:hover{color:var(--text)}
+.preset-seg button.on,.preset-seg button.on:hover{background:var(--accent);color:var(--accent-ink)}
+
+/* Ebenen-Segment (KW/Monat/Quartal) – kompakt für Inline-Form */
+.lvl-seg{display:inline-flex;align-items:center;height:34px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);padding:3px;gap:2px;flex:none}
+.lvl-seg button{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;border:none;
+  border-radius:999px;background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;
+  cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.lvl-seg button:hover{color:var(--text)}
+.lvl-seg button.on,.lvl-seg button.on:hover{background:var(--accent-strong);color:var(--accent-ink)}
+
+/* Perioden-Trigger-Pille (zeigt gewählte Periode) */
+.period-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;flex:none;border-radius:999px;
+  border:1px dashed var(--line-strong);background:var(--chip);color:var(--text-dim);font-size:12.5px;font-weight:600;
+  cursor:pointer;white-space:nowrap;transition:.2s}
+.period-pill.set{border-style:solid;border-color:var(--accent);color:var(--text);background:var(--panel)}
+.period-pill>.material-symbols-outlined{font-size:16px}
+
+/* Chips-Wolke der Periodenauswahl (in Panel/Popover wiederverwendet) */
+.period-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.period-chips button{height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--chip);
+  color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12px;cursor:pointer;transition:.15s;white-space:nowrap}
+.period-chips button:hover{color:var(--text);border-color:var(--line-strong)}
+.period-chips button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.period-mini-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);margin-top:14px}
+
+/* ===== Variante 1: alles inline in der Filterzeile ===== */
+.inline-block{display:inline-flex;align-items:center;gap:8px;flex:none}
+
+/* ===== Variante 2: eigenes Zeit-Panel unter der Filterzeile ===== */
+.timepanel{padding:16px 16px 18px;border-bottom:1px solid var(--line);background:var(--card)}
+.timepanel .ptitle{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:12px}
+.timepanel .ptitle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+.timepanel .prow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.timepanel .pcol-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-right:4px}
+
+/* ===== Variante 3: ausklappbares Popover ===== */
+.popover{position:absolute;top:54px;left:14px;z-index:8;width:320px;background:var(--panel-solid);border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow);padding:15px 16px 17px;display:none}
+.popover.open{display:block}
+.popover::before{content:"";position:absolute;top:-7px;left:30px;width:12px;height:12px;background:var(--panel-solid);
+  border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.popover .ptitle{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:12px}
+.popover .ptitle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+.foot{margin-top:48px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lede">
+    <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+    <button class="themebtn" id="themeBtn"><span class="material-symbols-outlined" id="themeIcon">light_mode</span><span id="themeLabel">Hell</span></button>
+    <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Kalendarische Suche · Achse 2 — Platzierung</div>
+    <h1 style="margin-top:10px">Kalendarische Suche — wo sitzt sie?</h1>
+    <p>Wie viel Raum bekommt der hierarchische Zeitfilter (<b>Ebene KW·Monat·Quartal → genau eine Periode</b>) in der
+       Desktop-Hauptansicht? Drei Platzierungen am echten Header/Filterzeile/Karte-Aufbau: <b>komplett inline</b> in
+       der Filterzeile, ein <b>eigenes Zeit-Panel</b> unter der Zeile, und ein <b>ausklappbares Popover</b> hinter
+       einem schmalen Trigger. Die Schnellfilter-Presets (7&nbsp;/&nbsp;30&nbsp;/&nbsp;Gesamt) bleiben überall sichtbar.
+       Alle drei Bühnen teilen denselben Zustand.</p>
+    <span class="status-line"><span class="dot"></span><b>Status:</b>&nbsp;offen. <b>Stand:</b>&nbsp;2026-06-23</span>
+    <div class="effect"><span class="material-symbols-outlined">event</span><span id="fxText"></span></div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- VARIANTE 1: Inline -->
+  <!-- ============================================================= -->
+  <div class="sectionhead">
+    <span class="num">Variante 1</span>
+    <h2>Inline in der Filterzeile</h2>
+    <p>Presets, Ebenen-Segment und Perioden-Auswahl stehen alle nebeneinander in der oberen Filterzeile. Nichts ist
+       versteckt — kostet aber Breite und scrollt bei der KW-Ebene horizontal.</p>
+  </div>
+  <div class="col">
+    <div class="variant">
+      <span class="tag">Variante 1 · alles sichtbar</span>
+      <h3>Presets · Trennlinie · Ebene · Periode — eine Zeile</h3>
+      <p>Die Periodenauswahl ist hier ein Trigger-Pill, der die gewählte Periode trägt; die volle Periodenliste
+         öffnet sich darunter (hier dauerhaft eingeblendet zur Demo). Direkt, aber breit.</p>
+      <div class="appframe">
+        <div class="app-header">
+          <span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>
+          <span class="asearch"><span class="material-symbols-outlined">search</span>Klinik, Träger, Ort …</span>
+        </div>
+        <div class="app-filterbar">
+          <div class="preset-seg js-preset" role="group" aria-label="Schnellfilter">
+            <button data-days="7" type="button">7 T</button>
+            <button data-days="30" type="button">30 T</button>
+            <button data-days="0" type="button">Gesamt</button>
+          </div>
+          <span class="fdiv"></span>
+          <div class="inline-block">
+            <div class="lvl-seg js-lvl" role="group" aria-label="Zeitebene">
+              <button data-lvl="kw" type="button">KW</button>
+              <button data-lvl="monat" type="button">Monat</button>
+              <button data-lvl="quartal" type="button">Quartal</button>
+            </div>
+            <button class="period-pill js-inline-period" type="button">
+              <span class="material-symbols-outlined">event</span><span class="js-period-val">Periode wählen</span>
+            </button>
+          </div>
+          <span class="fdiv"></span>
+          <button class="f-pill" type="button"><span class="material-symbols-outlined">sell</span>Themen</button>
+        </div>
+        <!-- Periodenauswahl inline darunter (Demo: dauerhaft offen) -->
+        <div class="timepanel" style="border-top:none">
+          <div class="period-mini-label" style="margin-top:0">Periode (<span class="js-plabel">Monat</span> 2026) — genau eine</div>
+          <div class="period-chips js-period-chips"></div>
+        </div>
+        <div class="app-canvas"><span class="pin a"></span><span class="pin b"></span><span class="pin c"></span><span class="pin d"></span></div>
+      </div>
+      <div class="hintrow"><span class="material-symbols-outlined">straighten</span>Maximale Auffindbarkeit, größter Breitenbedarf — KW-Liste wird lang.</div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- VARIANTE 2: eigenes Zeit-Panel -->
+  <!-- ============================================================= -->
+  <div class="sectionhead">
+    <span class="num">Variante 2</span>
+    <h2>Eigenes Zeit-Panel</h2>
+    <p>Die Filterzeile bleibt schlank (nur Presets + ein „Kalender“-Reiter). Darunter klappt ein eigenes,
+       vollbreites Zeit-Panel auf, das Ebene und Periode ruhig und übersichtlich trägt.</p>
+  </div>
+  <div class="col">
+    <div class="variant">
+      <span class="tag">Variante 2 · eigener Bereich</span>
+      <h3>Schlanke Zeile → vollbreites Zeit-Panel</h3>
+      <p>Die Presets bleiben in der Zeile; die kalendarische Suche wohnt in einem eigenen, beschrifteten Panel mit
+         Ebenen-Segment und Perioden-Wolke. Viel Luft, klare Hierarchie — nimmt aber dauerhaft vertikale Höhe.</p>
+      <div class="appframe">
+        <div class="app-header">
+          <span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>
+          <span class="asearch"><span class="material-symbols-outlined">search</span>Klinik, Träger, Ort …</span>
+        </div>
+        <div class="app-filterbar">
+          <div class="preset-seg js-preset" role="group" aria-label="Schnellfilter">
+            <button data-days="7" type="button">7 T</button>
+            <button data-days="30" type="button">30 T</button>
+            <button data-days="0" type="button">Gesamt</button>
+          </div>
+          <span class="fdiv"></span>
+          <button class="f-pill active" type="button"><span class="material-symbols-outlined">calendar_month</span>Kalendarisch</button>
+          <button class="f-pill" type="button"><span class="material-symbols-outlined">sell</span>Themen</button>
+        </div>
+        <div class="timepanel">
+          <div class="ptitle"><span class="material-symbols-outlined">calendar_month</span>Kalendarische Suche · 2026</div>
+          <div class="prow">
+            <span class="pcol-label">Ebene</span>
+            <div class="lvl-seg js-lvl" role="group" aria-label="Zeitebene">
+              <button data-lvl="kw" type="button">KW</button>
+              <button data-lvl="monat" type="button">Monat</button>
+              <button data-lvl="quartal" type="button">Quartal</button>
+            </div>
+          </div>
+          <div class="period-mini-label">Periode (<span class="js-plabel">Monat</span>) — genau eine</div>
+          <div class="period-chips js-period-chips"></div>
+        </div>
+        <div class="app-canvas" style="height:150px"><span class="pin a"></span><span class="pin b"></span><span class="pin c"></span></div>
+      </div>
+      <div class="hintrow"><span class="material-symbols-outlined">space_dashboard</span>Eigene Bühne, klare Struktur; dauerhaft Höhe — gut bei intensiver Nutzung.</div>
+    </div>
+  </div>
+
+  <!-- ============================================================= -->
+  <!-- VARIANTE 3: Popover -->
+  <!-- ============================================================= -->
+  <div class="sectionhead">
+    <span class="num">Variante 3</span>
+    <h2>Ausklappbares Zeitmenü (Popover)</h2>
+    <p>Die Zeile trägt nur einen schmalen „Zeit“-Trigger neben den Presets. Ein Klick öffnet ein schwebendes
+       Popover mit Ebene und Periode. Maximal aufgeräumt — der Filter ist aber eine Ebene tiefer.</p>
+  </div>
+  <div class="col">
+    <div class="variant">
+      <span class="tag">Variante 3 · Popover</span>
+      <h3>Schmaler Trigger → schwebendes Zeitmenü</h3>
+      <p>Der Trigger zeigt den aktiven Zustand (Periode oder Ebene); das Popover enthält Ebenen-Segment und
+         Perioden-Wolke. Die Zeile bleibt minimal. Klicke „Zeit wählen“, um das Menü zu öffnen.</p>
+      <div class="appframe">
+        <div class="app-header">
+          <span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>
+          <span class="asearch"><span class="material-symbols-outlined">search</span>Klinik, Träger, Ort …</span>
+        </div>
+        <div class="app-filterbar">
+          <div class="preset-seg js-preset" role="group" aria-label="Schnellfilter">
+            <button data-days="7" type="button">7 T</button>
+            <button data-days="30" type="button">30 T</button>
+            <button data-days="0" type="button">Gesamt</button>
+          </div>
+          <span class="fdiv"></span>
+          <button class="period-pill js-pop-trigger" id="popTrigger" type="button">
+            <span class="material-symbols-outlined">event</span><span class="js-period-val">Zeit wählen</span>
+            <span class="material-symbols-outlined" style="font-size:18px;margin-left:-2px">expand_more</span>
+          </button>
+          <button class="f-pill" type="button"><span class="material-symbols-outlined">sell</span>Themen</button>
+        </div>
+        <div class="popover js-popover" id="popover">
+          <div class="ptitle"><span class="material-symbols-outlined">calendar_month</span>Kalendarische Suche · 2026</div>
+          <div class="prow" style="display:flex;align-items:center;gap:10px">
+            <div class="lvl-seg js-lvl" role="group" aria-label="Zeitebene">
+              <button data-lvl="kw" type="button">KW</button>
+              <button data-lvl="monat" type="button">Monat</button>
+              <button data-lvl="quartal" type="button">Quartal</button>
+            </div>
+          </div>
+          <div class="period-mini-label">Periode (<span class="js-plabel">Monat</span>) — genau eine</div>
+          <div class="period-chips js-period-chips"></div>
+        </div>
+        <div class="app-canvas"><span class="pin a"></span><span class="pin b"></span><span class="pin c"></span><span class="pin d"></span></div>
+      </div>
+      <div class="hintrow"><span class="material-symbols-outlined">touch_app</span>Schlankste Zeile; ein Tipp zum Öffnen, Filter eine Ebene tiefer.</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Varianten-Schaufenster, kein Produktcode. Geteilter Zustand: <code>preset</code> (7/30/0 oder „keiner“),
+    <code>ebene</code> (kw/monat/quartal) und <code>periode</code>. Presets und kalendarische Suche schließen sich
+    gegenseitig aus (siehe eigene Galerie-Karte „Presets-Kombi“). Status der Gruppe: <b>offen</b>. Stand: 2026-06-23.
+  </div>
+
+</div>
+
+<script>
+const MONATE=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const MONATE_LANG=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const PERIODEN={
+  kw:    Array.from({length:26},(_,i)=>"KW "+String(i+1).padStart(2,"0")),
+  monat: MONATE, quartal:["Q1","Q2","Q3","Q4"]
+};
+const EBENE_DD={kw:"KW",monat:"Monat",quartal:"Quartal"};
+let preset=0;            // 7 / 30 / 0(Gesamt); aktiv solange keine Periode gewählt
+let ebene="monat";
+let periode=-1;
+
+function periodVal(){
+  if(periode<0)return null;
+  if(ebene==="kw")return "KW "+String(periode+1).padStart(2,"0");
+  if(ebene==="monat")return MONATE_LANG[periode];
+  return "Quartal "+(periode+1);
+}
+
+function renderChips(){
+  document.querySelectorAll(".js-period-chips").forEach(box=>{
+    box.innerHTML=PERIODEN[ebene].map((p,i)=>
+      `<button data-i="${i}" class="${i===periode?"on":""}" type="button">${p}</button>`).join("");
+  });
+}
+
+function syncAll(){
+  /* Presets: aktiv nur, wenn keine Periode gewählt ist */
+  const presetActive=periode<0;
+  document.querySelectorAll(".js-preset button").forEach(b=>{
+    b.classList.toggle("on",presetActive && Number(b.dataset.days)===preset);
+  });
+  /* Ebenen-Segmente */
+  document.querySelectorAll(".js-lvl button[data-lvl]").forEach(b=>{
+    b.classList.toggle("on",b.dataset.lvl===ebene);
+  });
+  document.querySelectorAll(".js-plabel").forEach(l=>{ l.textContent=EBENE_DD[ebene]; });
+  renderChips();
+  /* Perioden-Anzeige in Pillen/Triggern */
+  const val=periodVal();
+  document.querySelectorAll(".js-period-val").forEach(el=>{
+    el.textContent=val?val:el.closest(".js-pop-trigger")?"Zeit wählen":"Periode wählen";
+  });
+  document.querySelectorAll(".js-inline-period,.js-pop-trigger").forEach(el=>{
+    el.classList.toggle("set",!!val);
+  });
+  /* Wirkungs-Text */
+  const fx=document.getElementById("fxText");
+  if(val){
+    fx.innerHTML="Kalendarisch aktiv: <b>"+val+"</b> · 2026 — Presets zurückgesetzt.";
+  }else{
+    const L={7:"letzte 7 Tage",30:"letzte 30 Tage",0:"Gesamtzeitraum"};
+    fx.innerHTML="Schnellfilter aktiv: <b>"+L[preset]+"</b> — keine Periode gewählt.";
+  }
+}
+
+function setPreset(d){ preset=d; periode=-1; syncAll(); }   // Preset wählen ⇒ Periode zurück
+function setEbene(e){ if(ebene===e){ } ebene=e; periode=-1; syncAll(); }
+function setPeriode(i){ periode=i; syncAll(); }              // Periode wählen ⇒ Preset inaktiv
+
+document.querySelectorAll(".js-preset button").forEach(b=>{
+  b.addEventListener("click",()=>setPreset(Number(b.dataset.days)));
+});
+document.querySelectorAll(".js-lvl button[data-lvl]").forEach(b=>{
+  b.addEventListener("click",()=>setEbene(b.dataset.lvl));
+});
+document.addEventListener("click",e=>{
+  const chip=e.target.closest(".js-period-chips [data-i]");
+  if(chip){ setPeriode(Number(chip.dataset.i)); }
+});
+
+/* Popover öffnen/schließen */
+const popTrigger=document.getElementById("popTrigger");
+const popover=document.getElementById("popover");
+if(popTrigger&&popover){
+  popTrigger.addEventListener("click",e=>{ e.stopPropagation(); popover.classList.toggle("open"); });
+  document.addEventListener("click",e=>{
+    if(!popover.contains(e.target)&&e.target!==popTrigger)popover.classList.remove("open");
+  });
+}
+
+/* Theme-Umschalter */
+function currentTheme(){return document.documentElement.classList.contains("theme-hell")?"hell":"dunkel";}
+document.getElementById("themeBtn").addEventListener("click",()=>{
+  const next=currentTheme()==="hell"?"dunkel":"hell";
+  document.documentElement.className="theme-"+next;
+  document.getElementById("themeIcon").textContent=next==="hell"?"dark_mode":"light_mode";
+  document.getElementById("themeLabel").textContent=next==="hell"?"Dunkel":"Hell";
+});
+
+syncAll();
+</script>
+</body>
+</html>

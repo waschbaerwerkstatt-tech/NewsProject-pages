@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rechtsprechung — Klinikpuls (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --topbar-grad:linear-gradient(to bottom,rgba(14,15,18,0.92),rgba(14,15,18,0));
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --topbar-grad:linear-gradient(to bottom,rgba(238,240,242,0.92),rgba(238,240,242,0));
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);
+  background:var(--bg);transition:background .4s ease,color .4s ease;
+}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+/* ============ Header (Stil 1:1 aus hauptansicht.html) ============ */
+header{
+  position:sticky;top:0;z-index:40;height:64px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:0 22px;background:var(--bg);border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Manrope';font-weight:800;
+  font-size:18px;letter-spacing:-.02em;white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 1px var(--line-strong)}
+.brand .logo .material-symbols-outlined{font-size:19px}
+.brand small{font-family:'Inter';font-weight:500;font-size:11px;color:var(--text-faint);
+  letter-spacing:.04em;margin-left:2px}
+
+/* Aktive Ansicht als Kennzeichnung in der Kopfmitte */
+.section-tag{justify-self:center;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel-solid);
+  color:var(--text-dim);font-size:12.5px;font-weight:600;white-space:nowrap}
+.section-tag .material-symbols-outlined{font-size:17px;color:var(--accent)}
+
+.actions{justify-self:end;display:flex;align-items:center;gap:8px}
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel-solid);
+  color:var(--text);cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* ============ Inhalt: schlichte „Coming soon“-Seite ============ */
+.wrap{max-width:760px;margin:0 auto;padding:64px 24px 96px}
+
+.backlink{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong);text-decoration:none;margin-bottom:30px}
+.backlink .material-symbols-outlined{font-size:17px}
+.backlink:hover{text-decoration:underline}
+
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px}
+.badge .material-symbols-outlined{font-size:14px;color:var(--accent)}
+
+.hero{margin-top:18px}
+.hero .icon{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;
+  background:var(--chip);border:1px solid var(--line);color:var(--accent);margin-bottom:18px}
+.hero .icon .material-symbols-outlined{font-size:28px}
+.hero h1{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-bottom:14px}
+.hero p{font-size:15px;color:var(--text-dim);line-height:1.65;max-width:620px;margin:0}
+
+/* Liste der geplanten, noch fehlenden Features */
+.planned{margin-top:34px;background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;
+  padding:24px 26px;box-shadow:var(--shadow)}
+.planned .head{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.planned .head h2{font-size:14px;font-weight:700}
+.planned .head .material-symbols-outlined{font-size:18px;color:var(--text-faint)}
+.planned .sub{font-size:12px;color:var(--text-faint);margin:0 0 18px}
+.planned ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.planned li{display:flex;gap:12px;font-size:13.5px;color:var(--text);line-height:1.5}
+.planned li .material-symbols-outlined{font-size:19px;color:var(--accent);flex:none;margin-top:1px}
+.planned li b{font-weight:600}
+.planned li span.desc{display:block;color:var(--text-dim);font-size:12.5px;margin-top:2px}
+
+.note{margin-top:26px;display:flex;align-items:flex-start;gap:10px;font-size:12.5px;color:var(--text-faint);
+  line-height:1.6}
+.note .material-symbols-outlined{font-size:17px;color:var(--text-faint);flex:none;margin-top:1px}
+
+@media (max-width:768px){
+  header{grid-template-columns:auto 1fr auto;height:56px;padding:0 12px;gap:8px}
+  .brand small{display:none}
+  .section-tag{padding:0 10px;font-size:12px}
+  .theme-toggle{width:38px;padding:0;justify-content:center}
+  #themeLabel{display:none}
+  .wrap{padding:40px 18px 72px}
+  .hero h1{font-size:27px}
+  .hero p{font-size:14px}
+  .planned{padding:20px 18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="../hauptansicht.html" style="text-decoration:none;color:inherit">
+    <span class="logo"><span class="material-symbols-outlined">monitor_heart</span></span>
+    Klinikpuls <small>Marktbeobachtung · Prototyp</small>
+  </a>
+  <div class="section-tag"><span class="material-symbols-outlined">gavel</span>Rechtsprechung</div>
+  <div class="actions">
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <a class="backlink" href="../hauptansicht.html">
+    <span class="material-symbols-outlined">arrow_back</span>Zu den Nachrichten
+  </a>
+
+  <span class="badge"><span class="material-symbols-outlined">construction</span>In Arbeit · geplant</span>
+
+  <div class="hero">
+    <div class="icon"><span class="material-symbols-outlined">gavel</span></div>
+    <h1>Rechtsprechung</h1>
+    <p>Diese Ansicht bündelt künftig <b>Urteile und Gerichtsentscheidungen mit Bezug zum
+       Krankenhausmarkt</b> — von Vergütungs- und Abrechnungsstreitigkeiten über Krankenhausplanung
+       bis zu Trägerfusionen und Vergaberecht. Noch ist sie ein Platzhalter; die Inhalte werden
+       schrittweise ergänzt.</p>
+  </div>
+
+  <section class="planned">
+    <div class="head">
+      <span class="material-symbols-outlined">checklist</span>
+      <h2>Noch fehlende Features</h2>
+    </div>
+    <p class="sub">Geplanter Umfang — nichts davon ist bereits umgesetzt.</p>
+    <ul>
+      <li>
+        <span class="material-symbols-outlined">format_list_bulleted</span>
+        <div><b>Urteilsfeed mit Filtern</b>
+          <span class="desc">Entscheidungen nach Gericht, Instanz, Rechtsgebiet und Zeitraum durchsuchbar.</span>
+        </div>
+      </li>
+      <li>
+        <span class="material-symbols-outlined">place</span>
+        <div><b>Verknüpfung mit Klinikstandorten</b>
+          <span class="desc">Betroffene Häuser und Träger direkt auf der Karte verorten.</span>
+        </div>
+      </li>
+      <li>
+        <span class="material-symbols-outlined">summarize</span>
+        <div><b>Kurzzusammenfassungen je Entscheidung</b>
+          <span class="desc">Leitsatz, Streitwert und Marktrelevanz in wenigen Sätzen.</span>
+        </div>
+      </li>
+      <li>
+        <span class="material-symbols-outlined">notifications_active</span>
+        <div><b>Benachrichtigungen zu neuen Urteilen</b>
+          <span class="desc">Alerts für definierte Rechtsgebiete oder beobachtete Träger.</span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <div class="note">
+    <span class="material-symbols-outlined">info</span>
+    <span>Prototyp-Platzhalter. Die produktive Ansicht „Rechtsprechung“ existiert noch nicht —
+      die Skizze zeigt nur die geplante Richtung.</span>
+  </div>
+
+</div>
+
+<script>
+/* Theme-Umschalter — identische Logik wie in den übrigen Prototyp-Seiten. */
+function currentTheme(){return document.documentElement.classList.contains("theme-hell")?"hell":"dunkel";}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  const next=currentTheme()==="hell"?"dunkel":"hell";
+  document.documentElement.className="theme-"+next;
+  document.getElementById("themeIcon").textContent=next==="hell"?"dark_mode":"light_mode";
+  document.getElementById("themeLabel").textContent=next==="hell"?"Dunkel":"Hell";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Klinikpuls — Alle Kliniken, Cluster (Prototyp)</title>
+
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<!-- Basiskarten-Stile (MAP_STYLE_DUNKEL / _HELL) aus dem Haupt-Prototyp wiederverwenden -->
+<script src="../styles.js"></script>
+
+<style>
+:root{
+  --bg:#0e0f12; --panel:rgba(22,23,28,0.86); --panel-solid:#16171c;
+  --line:rgba(255,255,255,0.10); --text:#e9e9ef; --text-dim:#a7a8b2; --text-faint:#6f707b;
+  --accent:#8ab0d9; --accent-strong:#a9c6e8; --accent-ink:#0b1622;
+  --shadow:0 10px 34px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg)}
+#map{position:absolute;inset:0}
+.maplibregl-ctrl-attrib{font-size:10px;background:transparent!important}
+.theme-dunkel .maplibregl-ctrl-attrib a{color:var(--text-faint)}
+
+/* ── Info-/Steuerpanel ── */
+.panel{position:fixed;top:16px;left:16px;z-index:30;width:300px;max-width:calc(100vw - 32px);
+  max-height:calc(100vh - 32px);overflow-y:auto;
+  background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+.title{font-size:17px;font-weight:700;line-height:1.2;margin:2px 0 0}
+.count{font-size:12.5px;color:var(--text-dim)}
+.count b{color:var(--accent-strong);font-weight:700}
+.note{font-size:11.5px;line-height:1.45;color:var(--text-faint)}
+
+/* ── Tweaks: Darstellungs-Steuerung ── */
+.tweaks{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.tweaks-head{display:flex;align-items:center;justify-content:space-between}
+.tweaks-head .ctrl-label{margin-bottom:0}
+.reset{border:0;background:transparent;color:var(--text-faint);font:inherit;font-size:11px;font-weight:600;
+  cursor:pointer;padding:2px 4px;border-radius:6px;transition:.15s}
+.reset:hover{color:var(--text-dim)}
+.tw-row{display:flex;flex-direction:column;gap:5px}
+.ctrl-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--text-dim);font:inherit;font-size:12px;font-weight:600;
+  padding:6px 4px;border-radius:7px;cursor:pointer;transition:.15s;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+
+/* Range-Slider passend zum dunklen Panel */
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:18px;margin:1px 0;background:transparent;cursor:pointer}
+.rng::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:rgba(255,255,255,.10);border:1px solid var(--line)}
+.rng::-moz-range-track{height:5px;border-radius:5px;background:rgba(255,255,255,.10);border:1px solid var(--line)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;
+  background:var(--accent);border:1.5px solid var(--accent-strong);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.rng::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--accent);border:1.5px solid var(--accent-strong);
+  box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.rng:focus{outline:none}
+
+.legend{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--line);padding-top:11px}
+.legend-row{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--text-dim)}
+.swatch{width:15px;height:15px;border-radius:50%;flex:none;border:1.5px solid rgba(255,255,255,.9)}
+.grad{height:10px;border-radius:6px;border:1px solid var(--line);
+  background:linear-gradient(90deg,#6e1f24,#97222b,#c0272c,#e83a30,#ff5e49)}
+.grad-scale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-faint);margin-top:5px}
+
+/* ── Popup an Dark-Theme angepasst ── */
+.maplibregl-popup-content{background:var(--panel-solid);color:var(--text);border:1px solid var(--line);
+  border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;font-family:inherit}
+.maplibregl-popup-tip{display:none}
+.maplibregl-popup-close-button{color:var(--text-faint);font-size:18px;padding:2px 7px}
+.pop-name{font-size:13.5px;font-weight:700;line-height:1.25}
+.pop-sub{font-size:11.5px;color:var(--text-dim);margin-top:3px}
+.pop-meta{font-size:11px;color:var(--text-faint);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+.pop-devs{margin-top:10px;border-top:1px solid var(--line);padding-top:9px;display:flex;flex-direction:column;gap:9px;
+  max-height:230px;overflow-y:auto}
+.pop-dev{display:flex;flex-direction:column;gap:4px}
+.pop-dev-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pop-date{font-size:11px;font-weight:700;color:var(--accent-strong)}
+.pop-chip{font-size:9.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  color:#ffd9d4;background:rgba(214,43,43,.22);border:1px solid rgba(255,75,58,.35);
+  border-radius:999px;padding:1.5px 7px;white-space:nowrap}
+.pop-teaser{font-size:11.5px;line-height:1.4;color:var(--text-dim)}
+.pop-more{font-size:10.5px;color:var(--text-faint);font-weight:600}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="panel">
+  <div>
+    <div class="eyebrow">Klinikpuls · Prototyp</div>
+    <h1 class="title">Alle Kliniken, geclustert</h1>
+  </div>
+  <div class="count"><b id="count">…</b> Standorte (BKA) · <b id="countDev">…</b> mit Entwicklungen</div>
+
+  <!-- Tweaks: vier Encoding-Dimensionen live umschalten -->
+  <div class="tweaks">
+    <div class="tweaks-head">
+      <div class="ctrl-label">Darstellung · Tweaks</div>
+      <button class="reset" id="reset" title="Auf Standard zurücksetzen">↺ Standard</button>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Presets · gespeicherte Einstellungen</div>
+      <div class="seg" id="presets">
+        <button data-preset="1">Preset 1</button>
+      </div>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Farb-Intensität</div>
+      <div class="seg" data-tw="colorBy">
+        <button data-val="sum" class="on">Summe</button>
+        <button data-val="avg">Ø / Klinik</button>
+      </div>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Zahl im Kreis</div>
+      <div class="seg" data-tw="numberBy">
+        <button data-val="ent" class="on">Entw.</button>
+        <button data-val="kliniken">Kliniken</button>
+        <button data-val="both">Beide</button>
+      </div>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Kreisgröße bezieht sich auf</div>
+      <div class="seg" data-tw="sizeBy">
+        <button data-val="standorte">Standorte</button>
+        <button data-val="entwicklungen" class="on">Entwicklungen</button>
+      </div>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Kreisgröße · Skalierung</div>
+      <input class="rng" id="rngSizeScale" type="range" min="0" max="1" step="0.01" value="0.7"/>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Entwicklungs-Rampe</div>
+      <div class="seg" data-tw="ramp">
+        <button data-val="linear" class="on">Linear</button>
+        <button data-val="step">Stufig</button>
+      </div>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Farbe</div>
+      <div class="seg" data-tw="colorFamily">
+        <button data-val="gray">Grau</button>
+        <button data-val="blue" class="on">Blau</button>
+        <button data-val="red">Rot</button>
+      </div>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Sättigung · Grau ↔ Voll</div>
+      <input class="rng" id="rngSaturation" type="range" min="0" max="1" step="0.01" value="0.9"/>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Farb-Spreizung · Voll ↔ 1 Farbe</div>
+      <input class="rng" id="rngColorSpread" type="range" min="0" max="1" step="0.01" value="0.9"/>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Rahmen</div>
+      <div class="seg" data-tw="border">
+        <button data-val="ring">Weißer Ring</button>
+        <button data-val="halo" class="on">Weicher Halo</button>
+      </div>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Halo-Puls · Intensität</div>
+      <input class="rng" id="rngPulseIntensity" type="range" min="0" max="1" step="0.01" value="0.55"/>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Halo-Puls · Intervall</div>
+      <input class="rng" id="rngPulseInterval" type="range" min="600" max="4000" step="100" value="3400"/>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Halo-Puls · Farbkopplung</div>
+      <input class="rng" id="rngPulseColorCoupling" type="range" min="0" max="1" step="0.01" value="0.85"/>
+    </div>
+
+    <div class="tw-row">
+      <div class="ctrl-label">Cluster-Dichte</div>
+      <div class="seg" data-tw="density">
+        <button data-r="35" data-mz="11">Eng</button>
+        <button data-r="50" data-mz="10" class="on">Standard</button>
+        <button data-r="75" data-mz="9">Weit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="ctrl-label" id="legendColorLabel" style="margin-bottom:6px">Färbung · Summe Entwicklungen</div>
+    <div class="grad" id="legendGrad"></div>
+    <div class="grad-scale"><span>1</span><span>viele</span></div>
+    <div class="legend-row" style="margin-top:9px"><span class="swatch" id="legendDevSwatch" style="background:#c0272c;width:9px;height:9px"></span>Mit Entwicklungen · <span id="legendSizeLabel">Kreisgröße = Anzahl Standorte</span></div>
+    <div class="legend-row"><span class="swatch" style="background:#9aa0aa;width:9px;height:9px"></span>Ohne Entwicklung · Basis-Standort</div>
+  </div>
+
+  <div class="note">Built-in: GeoJSON-Source mit <code>cluster:true</code>, keine Plugins.
+  Punkte sind GL-gerendert (kein Marker-Swim beim Zoomen). Klick auf Cluster zoomt auf, Klick auf Punkt zeigt Details.
+  Eine <b>Entwicklung</b> = Artikel einer Klinik, deren Veröffentlichungen sich ≤ 3 Tage berühren (verkettet), aus dem News-Backend.
+  Standorte ohne Entwicklung bleiben als <b style="color:#aab0ba">graue</b> Basis-Punkte sichtbar (beim Reinzoomen).</div>
+</div>
+
+<script>
+const SRC = "kliniken";
+let DATA = null;          // FeatureCollection, einmal geladen
+let density = { r: 50, mz: 10 };   // clusterMaxZoom: Cluster zerfallen ab ~Zoom 11 → graue Basis-Punkte erscheinen früher
+
+// Endpunkt-Paletten der Entwicklungs-Rampe (dunkel → hell, gleiche Helligkeitsstaffelung).
+const PAL_ROT  = ["#6e1f24", "#97222b", "#c0272c", "#e83a30", "#ff5e49"];
+const PAL_BLAU = ["#1c2a63", "#21409a", "#2a55c4", "#3f7be6", "#5aa0ff"];
+// Standorte OHNE Entwicklung (0) sind KEINE Rampenpunkte, sondern neutrale Basis-Standorte → Grau.
+const GRAY0 = "#9aa0aa";
+
+// ── HSL-Helfer für den kontinuierlichen Farbton-Slider (Blau ↔ Rot) ──
+function hexToHsl(hex){
+  const m = hex.replace("#", "");
+  const r = parseInt(m.slice(0, 2), 16) / 255;
+  const g = parseInt(m.slice(2, 4), 16) / 255;
+  const b = parseInt(m.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  let h = 0, s = 0;
+  if (max !== min){
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h *= 60;
+  }
+  return [h, s, l];
+}
+function hslToHex(h, s, l){
+  h = ((h % 360) + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (h < 60){ r = c; g = x; }
+  else if (h < 120){ r = x; g = c; }
+  else if (h < 180){ g = c; b = x; }
+  else if (h < 240){ g = x; b = c; }
+  else if (h < 300){ r = x; b = c; }
+  else { r = c; b = x; }
+  const to = (v) => Math.round((v + m) * 255).toString(16).padStart(2, "0");
+  return "#" + to(r) + to(g) + to(b);
+}
+// Sättigung: zieht jeden Stop in HSL Richtung Grau (S → 0); Helligkeit bleibt.
+// 1 = volle Farbe (Palette unverändert), 0 = neutrales Grau.
+function desaturateHex(hex, sat){ const [h, s, l] = hexToHsl(hex); return hslToHex(h, s * sat, l); }
+function saturatePalette(pal, sat){ return sat >= 1 ? pal : pal.map((c) => desaturateHex(c, sat)); }
+// Drei feste Farb-Familien. Grau = vollständig entsättigte Rot-Rampe (gleiche Helligkeitsstaffel).
+const PAL_GRAU = PAL_ROT.map((c) => desaturateHex(c, 0));
+function familyPalette(fam){ return fam === "blue" ? PAL_BLAU : fam === "gray" ? PAL_GRAU : PAL_ROT; }
+// Farb-Spreizung: kollabiert die 5-Stop-Rampe zur Mitte hin. 1 = volle Rampe,
+// 0 = alle Stops = mittlere Farbe (nur noch EINE Farbe). RGB-Lerp innerhalb der Farbfamilie.
+function lerpHex(a, b, t){
+  const px = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  const to = (v) => Math.round(v).toString(16).padStart(2, "0");
+  return "#" + [0, 1, 2].map((i) => to(px(a, i) + (px(b, i) - px(a, i)) * t)).join("");
+}
+function spreadPalette(pal, spread){
+  if (spread >= 1) return pal;
+  const mid = pal[2];
+  return pal.map((c) => lerpHex(c, mid, 1 - spread));
+}
+// Die Entwicklungs-Rampe beginnt immer beim Basis-Grau (Farbe der 0-Standorte): erster Stop = GRAY0,
+// damit 0-Standorte und der Rampenanfang nahtlos ineinander übergehen (kein Sprung Grau → Vollfarbe).
+function grayStartPalette(pal){ return [GRAY0, ...pal.slice(1)]; }
+// Anzeige-Palette = Farb-Familie → Sättigung → Farb-Spreizung → Grau-Start.
+function displayPalette(){ return grayStartPalette(spreadPalette(saturatePalette(familyPalette(tw.colorFamily), tw.saturation), tw.colorSpread)); }
+// An echte Verteilung kalibriert (608 Entwicklungen, 363 Kliniken; je Klinik max 8, Median 1).
+// Erster Stop = kleinster Wert > 0; die 0 wird separat grau gefärbt, nie über die Rampe.
+const STOPS_SUM = [1, 5, 15, 35, 70];        // summierte Entwicklungen je Cluster
+const STOPS_AVG = [0.1, 0.4, 0.9, 1.6, 3];   // Ø Entwicklungen je Klinik (Hotspot)
+const STOPS_PT  = [1, 2, 4, 6, 8];           // Entwicklungen einer Einzelklinik
+
+// ── Tweak-Zustand (Default = freigegebene Entscheidung 2026-06-14, identisch zu Preset 1) ──
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  colorBy: "sum",          // sum | avg(Hotspot)
+  numberBy: "ent",         // ent | kliniken | both
+  sizeBy: "entwicklungen", // standorte (point_count) | entwicklungen (ent) — Bezug der Cluster-Kreisgröße
+  sizeScale: 0.7,          // 0 = flach (ähnliche Größen) … 1 = stark gespreizt (kleine winzig, große groß)
+  ramp: "linear",          // linear | step
+  border: "halo",          // ring | halo
+  colorFamily: "blue",     // gray | blue | red (feste Farb-Familie)
+  saturation: 0.9,         // 0 = grau (entsättigt) … 1 = volle Farbe
+  colorSpread: 0.9,        // 1 = volle Rampe … 0 = nur eine Farbe (mittlerer Stop)
+  pulseIntensity: 0.55,    // 0..1 Amplitude des Halo-Pulses (0 = aus)
+  pulseInterval: 3400,     // 600..4000 ms je Puls-Zyklus
+  pulseColorCoupling: 0.85,// 0 = überall gleicher Puls … 1 = Puls ∝ Farbintensität (nur Hotspots)
+}/*EDITMODE-END*/;
+const TW_KEY = "cluster-tweaks-clusterview";
+let tw = (() => {
+  try { const s = localStorage.getItem(TW_KEY); return s ? { ...TWEAK_DEFAULTS, ...JSON.parse(s) } : { ...TWEAK_DEFAULTS }; }
+  catch { return { ...TWEAK_DEFAULTS }; }
+})();
+function persistTweaks(){ try { localStorage.setItem(TW_KEY, JSON.stringify(tw)); } catch {} }
+
+// ── Presets: benannte, wiederwählbare Gesamt-Konfigurationen ──
+// Preset 1 = die freigegebene Entscheidung (identisch zum Standard). Weitere Presets als
+// eigene Einträge mit vollständigem tw-Objekt (+ optional density) ergänzen, z. B.
+//   "2": { label: "Preset 2", tw: { ...TWEAK_DEFAULTS, colorFamily: "red", ... }, density: { r: 75, mz: 9 } }
+const PRESETS = {
+  "1": { label: "Preset 1", tw: { ...TWEAK_DEFAULTS }, density: { r: 50, mz: 10 } },
+};
+// Komplette Konfiguration laden: tw + Dichte setzen, Layer ggf. neu bauen, Puls nachziehen.
+function applyPreset(id){
+  const p = PRESETS[id];
+  if (!p) return;
+  tw = { ...TWEAK_DEFAULTS, ...p.tw };
+  persistTweaks();
+  const d = p.density || { r: 50, mz: 10 };
+  const densityChanged = d.r !== density.r || d.mz !== density.mz;
+  density = { ...d };
+  syncButtons();
+  if (densityChanged && map.getLayer("clusters")){
+    if (pulseHandle !== null){ cancelAnimationFrame(pulseHandle); pulseHandle = null; } // Loop hängt an alten Layern
+    removeClinicLayers();
+    addClinicLayers();   // ruft applyTweaks() am Ende auf
+  } else {
+    applyTweaks();
+  }
+  syncPulseLoop();       // Puls je nach Intensität starten/stoppen
+}
+
+// Kleiner HTML-Escaper für Popup-Inhalte (Teaser/Labels stammen aus Artikeltext).
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+// Rampe als MapLibre-Expression: linear (interpolate) oder stufig (step).
+// pal = aktuelle 5-Stop-Palette aus currentPalette(tw.colorHue).
+function rampExpr(value, stops, mode, pal){
+  if (mode === "step"){
+    const e = ["step", value, pal[0]];
+    for (let i = 1; i < stops.length; i++) e.push(stops[i], pal[i]);
+    return e;
+  }
+  const e = ["interpolate", ["linear"], value];
+  for (let i = 0; i < stops.length; i++) e.push(stops[i], pal[i]);
+  return e;
+}
+
+// Farbe mit Null-Sonderfall: keine Entwicklung → neutraler grauer Basis-Standort,
+// sonst Entwicklungs-Rampe in der aktuellen Farbe. zeroTest ist der „hat 0 Entwicklungen"-Ausdruck.
+function colorExpr(zeroTest, value, stops, mode, pal){
+  return ["case", zeroTest, GRAY0, rampExpr(value, stops, mode, pal)];
+}
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: MAP_STYLE_DUNKEL,
+  center: [10.3, 51.15],
+  zoom: 5.45,
+  minZoom: 4.3,
+  maxZoom: 16,
+  attributionControl: { compact: true },
+});
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+
+function addClinicLayers() {
+  map.addSource(SRC, {
+    type: "geojson",
+    data: DATA,
+    cluster: true,
+    clusterRadius: density.r,
+    clusterMaxZoom: density.mz,
+    clusterProperties: { ent: ["+", ["get", "entwicklungen"]] },
+  });
+
+  const pal = displayPalette();
+
+  // Nur Cluster mit mind. einer Entwicklung werden gezeigt; reine 0-Cluster bleiben
+  // komplett unsichtbar (kein Kreis, keine Zahl, kein Halo).
+  const clusterShown = ["all", ["has", "point_count"], [">", ["get", "ent"], 0]];
+
+  // Weicher Halo (weißes, geblurtes Kreis-Backing) — liegt unter den Kreisen.
+  // Sichtbarkeit/Deckkraft steuert applyTweaks() je nach Rahmen-Modus.
+  map.addLayer({
+    id: "cluster-halo", type: "circle", source: SRC, filter: clusterShown,
+    paint: {
+      "circle-color": "#ffffff",
+      "circle-radius": ["step", ["get", "point_count"], 21, 25, 27, 100, 35],
+      "circle-blur": 0.55,
+      "circle-opacity": 0,
+    },
+  });
+
+  // Cluster-Kreise: Größe nach Anzahl Kliniken, Farbe nach Entwicklungen.
+  map.addLayer({
+    id: "clusters", type: "circle", source: SRC, filter: clusterShown,
+    paint: {
+      "circle-color": colorExpr(["==", ["get", "ent"], 0], ["get", "ent"], STOPS_SUM, "linear", pal),
+      "circle-radius": ["step", ["get", "point_count"], 16, 25, 22, 100, 30],
+      "circle-opacity": 0.95,
+      "circle-stroke-width": 1.5,
+      "circle-stroke-color": "#ffffff",
+    },
+  });
+
+  // Zahl im Kreis
+  map.addLayer({
+    id: "cluster-count", type: "symbol", source: SRC, filter: clusterShown,
+    layout: {
+      "text-field": ["to-string", ["get", "ent"]],
+      "text-font": ["Noto Sans Bold"],
+      "text-size": 12,
+      "text-line-height": 1.05,
+      "text-allow-overlap": true,
+    },
+    paint: { "text-color": "#ffffff", "text-halo-color": "rgba(0,0,0,0.35)", "text-halo-width": 1 },
+  });
+
+  // Einzelne Kliniken — Halo (unter dem Punkt)
+  map.addLayer({
+    id: "points-halo", type: "circle", source: SRC, filter: ["!", ["has", "point_count"]],
+    paint: {
+      "circle-color": "#ffffff",
+      "circle-radius": 9,
+      "circle-blur": 0.6,
+      "circle-opacity": 0,
+    },
+  });
+
+  // Einzelne Kliniken
+  map.addLayer({
+    id: "points", type: "circle", source: SRC, filter: ["!", ["has", "point_count"]],
+    paint: {
+      "circle-color": colorExpr(["==", ["get", "entwicklungen"], 0], ["get", "entwicklungen"], STOPS_PT, "linear", pal),
+      "circle-radius": 5,
+      "circle-opacity": 0.95,
+      "circle-stroke-width": 1,
+      "circle-stroke-color": "#ffffff",
+    },
+  });
+
+  applyTweaks();
+}
+
+function removeClinicLayers() {
+  ["cluster-halo", "clusters", "cluster-count", "points-halo", "points"].forEach((id) => { if (map.getLayer(id)) map.removeLayer(id); });
+  if (map.getSource(SRC)) map.removeSource(SRC);
+}
+
+// Basis-Halo-Deckkraft je Rahmen-Modus (Ring = 0, Halo = 0.5). Der Puls addiert darauf.
+function baseHaloOpacity(){ return tw.border === "halo" ? 0.5 : 0; }
+
+// Wert + Stops, die die Cluster-Farbe treiben (Summe vs. Ø je Klinik). Auch der
+// Puls koppelt sich an diese „Farbintensität".
+function clusterRampSpec(){
+  return tw.colorBy === "avg"
+    ? { val: ["/", ["get", "ent"], ["max", 1, ["get", "point_count"]]], stops: STOPS_AVG }
+    : { val: ["get", "ent"], stops: STOPS_SUM };
+}
+
+// Kontinuierliche Cluster-Kreisgröße: R_MIN..R_MAX über den gewählten Wert (Standorte/Entwicklungen).
+// Der sizeScale-Slider steuert den Kontrast: 0 = flach (ähnliche Größen), 1 = stark gespreizt
+// (kleine Werte nahe R_MIN, große ziehen Richtung R_MAX). R_MIN bleibt so groß, dass die Zahl lesbar ist.
+const R_MIN = 10, R_MAX = 40;
+function clusterRadiusExpr(extra){
+  const v = tw.sizeBy === "entwicklungen" ? ["get", "ent"] : ["get", "point_count"];
+  const vMax = tw.sizeBy === "entwicklungen" ? 90 : 400;   // Referenz-Maximum für die Normierung
+  const gamma = 1.5 - 1.05 * tw.sizeScale;                 // 1.5 (flach) … 0.45 (stark gespreizt)
+  const norm = ["max", 0, ["min", 1, ["/", ["-", v, 1], vMax - 1]]];
+  return ["+", R_MIN + extra, ["*", R_MAX - R_MIN, ["^", norm, gamma]]];
+}
+function clusterRadius(){ return clusterRadiusExpr(0); }
+function clusterHaloRadius(){ return clusterRadiusExpr(5); }
+
+// Aktuellen Tweak-Zustand auf die GL-Layer + Legende anwenden (ohne Source-Neuaufbau).
+function applyTweaks() {
+  if (!map.getLayer("clusters")) return;
+
+  const pal = displayPalette();
+
+  // Farbe der Cluster: Summe vs. Ø je Klinik (Hotspot)
+  const { val: cVal, stops: cStops } = clusterRampSpec();
+  const clusterZero = ["==", ["get", "ent"], 0];   // Cluster ganz ohne Entwicklung → grau (auch im Ø-Modus)
+  map.setPaintProperty("clusters", "circle-color", colorExpr(clusterZero, cVal, cStops, tw.ramp, pal));
+  map.setPaintProperty("points", "circle-color", colorExpr(["==", ["get", "entwicklungen"], 0], ["get", "entwicklungen"], STOPS_PT, tw.ramp, pal));
+
+  // Rahmen: feiner weißer Ring vs. weicher Halo
+  const ring = tw.border === "ring";
+  map.setPaintProperty("clusters", "circle-stroke-width", ring ? 1.5 : 0);
+  map.setPaintProperty("points", "circle-stroke-width", ring ? 1 : 0);
+
+  // Kreisgröße der Cluster: Anzahl Standorte vs. summierte Entwicklungen.
+  map.setPaintProperty("clusters", "circle-radius", clusterRadius());
+
+  // Halo statisch zurücksetzen; ein laufender Puls-Loop überschreibt diese Werte pro Frame.
+  if (!pulseRunning()){
+    const base = baseHaloOpacity();
+    map.setPaintProperty("cluster-halo", "circle-opacity", base);
+    map.setPaintProperty("points-halo", "circle-opacity", base);
+    map.setPaintProperty("cluster-halo", "circle-radius", clusterHaloRadius());
+    map.setPaintProperty("points-halo", "circle-radius", 9);
+  }
+
+  // Zahl im Kreis: Entwicklungen / Kliniken / beide
+  let tf;
+  if (tw.numberBy === "kliniken") tf = ["get", "point_count_abbreviated"];
+  else if (tw.numberBy === "both")
+    tf = ["format", ["to-string", ["get", "ent"]], {}, "\n", {}, ["get", "point_count_abbreviated"], { "font-scale": 0.62 }];
+  else tf = ["to-string", ["get", "ent"]];
+  map.setLayoutProperty("cluster-count", "text-field", tf);
+  map.setLayoutProperty("cluster-count", "text-size", tw.numberBy === "both" ? 10.5 : 12);
+
+  updateLegend();
+}
+
+function updateLegend() {
+  document.getElementById("legendColorLabel").textContent =
+    "Färbung · " + (tw.colorBy === "avg" ? "Ø Entwicklungen je Klinik" : "Summe Entwicklungen");
+  const pal = displayPalette();
+  const g = document.getElementById("legendGrad");
+  g.style.background = tw.ramp === "step"
+    ? `linear-gradient(90deg,${pal[0]} 0 20%,${pal[1]} 20% 40%,${pal[2]} 40% 60%,${pal[3]} 60% 80%,${pal[4]} 80% 100%)`
+    : `linear-gradient(90deg,${pal.join(",")})`;
+  // Swatch „Mit Entwicklungen" = mittlerer Stop der aktuellen Palette.
+  const sw = document.getElementById("legendDevSwatch");
+  if (sw) sw.style.background = pal[2];
+  // Bezug der Kreisgröße.
+  const sizeLabel = document.getElementById("legendSizeLabel");
+  if (sizeLabel) sizeLabel.textContent = "Kreisgröße = " + (tw.sizeBy === "entwicklungen" ? "Anzahl Entwicklungen" : "Anzahl Standorte");
+}
+
+// ── Halo-Puls: nur ent>0 atmet (Opacity + Radius gekoppelt), graue Basis bleibt ruhig ──
+let pulseHandle = null;             // einziger rAF-Handle; null = kein Loop aktiv
+function pulseRunning(){ return pulseHandle !== null; }
+
+function pulseFrame(){
+  if (!map.getLayer("clusters")){ pulseHandle = null; return; }
+  const interval = tw.pulseInterval;
+  const phase = (performance.now() % interval) / interval;
+  const s = (Math.sin(phase * 2 * Math.PI) + 1) / 2;   // 0..1
+  const amp = tw.pulseIntensity;
+  const base = baseHaloOpacity();
+  const coupling = tw.pulseColorCoupling;
+
+  // Farb-Kopplung: Amplitudenfaktor je Feature = (1-coupling) + coupling*Farbintensität(0..1).
+  // coupling 0 → überall gleich; coupling 1 → nur Hotspots (oben in der Rampe) atmen, unten ~0.
+  const cSpec = clusterRampSpec();
+  const normCluster = ["interpolate", ["linear"], cSpec.val, cSpec.stops[0], 0, cSpec.stops[cSpec.stops.length - 1], 1];
+  const normPoint   = ["interpolate", ["linear"], ["get", "entwicklungen"], STOPS_PT[0], 0, STOPS_PT[STOPS_PT.length - 1], 1];
+  const factor = (norm) => ["+", 1 - coupling, ["*", coupling, norm]];
+
+  // Opacity: ent>0 = base + amp*0.5*s*factor, sonst base (statisch).
+  const addOp = amp * 0.5 * s;
+  const opCluster = ["case", [">", ["get", "ent"], 0], ["+", base, ["*", addOp, factor(normCluster)]], base];
+  const opPoint   = ["case", [">", ["get", "entwicklungen"], 0], ["+", base, ["*", addOp, factor(normPoint)]], base];
+  map.setPaintProperty("cluster-halo", "circle-opacity", opCluster);
+  map.setPaintProperty("points-halo", "circle-opacity", opPoint);
+
+  // Radius: ent>0 = Basiswert + amp*10*s*factor, sonst Basiswert.
+  const addR = amp * 10 * s;
+  const clusterBaseR = clusterHaloRadius();
+  const rCluster = ["case", [">", ["get", "ent"], 0], ["+", clusterBaseR, ["*", addR, factor(normCluster)]], clusterBaseR];
+  const rPoint   = ["case", [">", ["get", "entwicklungen"], 0], ["+", 9, ["*", addR, factor(normPoint)]], 9];
+  map.setPaintProperty("cluster-halo", "circle-radius", rCluster);
+  map.setPaintProperty("points-halo", "circle-radius", rPoint);
+
+  pulseHandle = requestAnimationFrame(pulseFrame);
+}
+
+// Loop bei Bedarf starten/stoppen (genau ein laufender rAF-Handle).
+function syncPulseLoop(){
+  if (tw.pulseIntensity > 0 && map.getLayer("clusters")){
+    if (pulseHandle === null) pulseHandle = requestAnimationFrame(pulseFrame);
+  } else {
+    if (pulseHandle !== null){ cancelAnimationFrame(pulseHandle); pulseHandle = null; }
+    applyTweaks();   // Halo einmalig auf statisch zurücksetzen
+  }
+}
+
+// Slider-Werte aus dem Tweak-Zustand in die Range-Inputs schreiben.
+function syncRanges(){
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set("rngSaturation", tw.saturation);
+  set("rngColorSpread", tw.colorSpread);
+  set("rngPulseIntensity", tw.pulseIntensity);
+  set("rngPulseInterval", tw.pulseInterval);
+  set("rngPulseColorCoupling", tw.pulseColorCoupling);
+  set("rngSizeScale", tw.sizeScale);
+}
+
+// Aktive Button-Zustände aus dem Tweak-Zustand herstellen (z. B. nach localStorage-Restore).
+function syncButtons() {
+  document.querySelectorAll('.seg[data-tw]').forEach((group) => {
+    const key = group.dataset.tw;
+    if (key === "density"){ // Dichte liegt in `density` (nicht in tw); per data-r/data-mz abgleichen
+      group.querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.r === density.r && +b.dataset.mz === density.mz));
+      return;
+    }
+    group.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.val === tw[key]));
+  });
+  syncRanges();
+}
+
+// ── Steuerung: ein generischer Handler für alle Segment-Gruppen ──
+document.querySelectorAll('.seg[data-tw]').forEach((group) => {
+  group.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    group.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    const key = group.dataset.tw;
+    if (key === "density") {
+      density = { r: +b.dataset.r, mz: +b.dataset.mz };
+      if (pulseHandle !== null){ cancelAnimationFrame(pulseHandle); pulseHandle = null; } // Loop hängt an alten Layern
+      removeClinicLayers();
+      addClinicLayers();   // ruft applyTweaks() am Ende auf
+      syncPulseLoop();     // Puls ggf. auf den neuen Layern wieder anwerfen
+    } else {
+      tw[key] = b.dataset.val;
+      persistTweaks();
+      applyTweaks();
+    }
+  });
+});
+
+// ── Presets: komplette gespeicherte Konfiguration laden (momentaner Klick, kein Toggle) ──
+document.getElementById("presets").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  applyPreset(b.dataset.preset);
+});
+
+// ── Range-Slider: Sättigung + Halo-Puls ──
+document.getElementById("rngSaturation").addEventListener("input", (e) => {
+  tw.saturation = +e.target.value;
+  persistTweaks();
+  applyTweaks();
+});
+document.getElementById("rngPulseIntensity").addEventListener("input", (e) => {
+  tw.pulseIntensity = +e.target.value;
+  persistTweaks();
+  syncPulseLoop();   // startet/stoppt den Loop; im Aus-Fall ruft er applyTweaks()
+});
+document.getElementById("rngPulseInterval").addEventListener("input", (e) => {
+  tw.pulseInterval = +e.target.value;
+  persistTweaks();
+  // Loop liest tw.pulseInterval pro Frame; nichts weiter zu tun.
+});
+document.getElementById("rngColorSpread").addEventListener("input", (e) => {
+  tw.colorSpread = +e.target.value;
+  persistTweaks();
+  applyTweaks();
+});
+document.getElementById("rngPulseColorCoupling").addEventListener("input", (e) => {
+  tw.pulseColorCoupling = +e.target.value;
+  persistTweaks();
+  // Loop liest tw.pulseColorCoupling pro Frame; ohne laufenden Puls nichts sichtbar.
+});
+document.getElementById("rngSizeScale").addEventListener("input", (e) => {
+  tw.sizeScale = +e.target.value;
+  persistTweaks();
+  applyTweaks();
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  tw = { ...TWEAK_DEFAULTS };
+  try { localStorage.removeItem(TW_KEY); } catch {}
+  syncButtons();
+  applyTweaks();
+  syncPulseLoop();   // Puls-Default (0) → Loop stoppen
+});
+
+// Klick auf Cluster → bis zur Auflösung zoomen
+map.on("click", "clusters", (e) => {
+  const f = map.queryRenderedFeatures(e.point, { layers: ["clusters"] })[0];
+  if (!f) return;
+  map.getSource(SRC).getClusterExpansionZoom(f.properties.cluster_id).then((zoom) => {
+    map.easeTo({ center: f.geometry.coordinates, zoom, duration: 500 });
+  });
+});
+
+// developments steckt als JSON-String in den (von MapLibre serialisierten) Properties.
+function devListHTML(p) {
+  let devs = [];
+  if (p.developments) { try { devs = JSON.parse(p.developments); } catch { devs = []; } }
+  if (!devs.length) return "";
+  const total = p.entwicklungen || devs.length;
+  const more = total > devs.length ? `<div class="pop-more">+ ${total - devs.length} weitere Entwicklungen</div>` : "";
+  const rows = devs.map((d) => `
+    <div class="pop-dev">
+      <div class="pop-dev-head"><span class="pop-date">${esc(d.datum)}</span>${(d.topics || []).map((l) => `<span class="pop-chip">${esc(l)}</span>`).join("")}</div>
+      <div class="pop-teaser">${esc(d.items && d.items[0] ? d.items[0].teaser : "")}</div>
+    </div>`).join("");
+  return `<div class="pop-devs">${rows}${more}</div>`;
+}
+
+// Klick auf einzelne Klinik → Popup
+map.on("click", "points", (e) => {
+  const p = e.features[0].properties;
+  const c = e.features[0].geometry.coordinates.slice();
+  const meta = [];
+  if (p.beds) meta.push(`${p.beds} Betten`);
+  if (p.notfall) meta.push(`Notfallstufe ${p.notfall}`);
+  meta.push(`${p.entwicklungen || 0} Entwicklungen`);
+  new maplibregl.Popup({ offset: 12, closeButton: true, maxWidth: "300px" })
+    .setLngLat(c)
+    .setHTML(`<div class="pop-name">${esc(p.name)}</div>
+      <div class="pop-sub">${[p.traeger, p.city].filter(Boolean).map(esc).join(" · ")}</div>
+      <div class="pop-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</div>
+      ${devListHTML(p)}`)
+    .addTo(map);
+});
+
+["clusters", "points"].forEach((l) => {
+  map.on("mouseenter", l, () => (map.getCanvas().style.cursor = "pointer"));
+  map.on("mouseleave", l, () => (map.getCanvas().style.cursor = ""));
+});
+
+// Daten laden, dann Layer aufbauen. Robust gegen "load schon durch": erst
+// prüfen, ob der Style bereits geladen ist, sonst auf das load-Event warten.
+let started = false;
+async function start() {
+  if (started) return;
+  started = true;
+  syncButtons();
+  // no-store: der Prototyp-Export wird neu erzeugt; alte gecachte geojson würde sonst alles grau (0) zeigen.
+  DATA = await fetch("../data/kliniken.geojson", { cache: "no-store" }).then((r) => r.json());
+  let mit = 0;
+  DATA.features.forEach((f) => {
+    if (f.properties.entwicklungen == null) f.properties.entwicklungen = 0;
+    if (f.properties.entwicklungen > 0) mit++;
+  });
+  document.getElementById("count").textContent = DATA.features.length.toLocaleString("de-DE");
+  document.getElementById("countDev").textContent = mit.toLocaleString("de-DE");
+  addClinicLayers();
+  syncPulseLoop();   // Puls wieder anwerfen, falls pulseIntensity>0 aus localStorage restauriert
+}
+if (map.isStyleLoaded()) start();
+else map.on("load", start);
+</script>
+</body>
+</html>

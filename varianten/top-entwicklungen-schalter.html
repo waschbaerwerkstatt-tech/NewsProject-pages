@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Top-Entwicklungen-Filter — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);
+  background:var(--bg);transition:background .4s ease,color .4s ease;
+}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:880px;margin:0 auto;padding:52px 24px 90px}
+.lede{position:relative}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin-bottom:10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:660px;margin:0}
+.lede code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.themebtn{position:absolute;top:0;right:0;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel-solid);color:var(--text-dim);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12px;transition:.15s}
+.themebtn:hover{color:var(--text);border-color:var(--line-strong)}
+.themebtn .material-symbols-outlined{font-size:17px;color:var(--accent)}
+
+/* gemeinsame Wirkungs-Anzeige */
+.effect{display:inline-flex;align-items:center;gap:8px;margin-top:18px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:8px 14px;
+  transition:color .25s}
+.effect .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.effect b{color:var(--text)}
+
+/* ============ Varianten-Raster (2x2) ============ */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.variant{background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;
+  padding:20px 22px;box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease;
+  display:flex;flex-direction:column}
+.variant .tag{display:inline-block;align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:3px 9px}
+.variant h3{font-size:15.5px;font-weight:700;margin:11px 0 5px}
+.variant p{font-size:12.5px;color:var(--text-dim);margin:0 0 16px;line-height:1.5}
+.variant .ctx{margin-top:auto}
+.variant.is-chosen{border-color:var(--ok)}
+.variant .tag.win{background:var(--ok);color:var(--ok-ink);border-color:transparent}
+.variant .tag.win .material-symbols-outlined{font-size:13px;vertical-align:-2px;margin-right:2px}
+@media (max-width:720px){ .grid{grid-template-columns:1fr} }
+
+/* Kontext „Header“ — Schalter sitzt rechts oben (wie der Theme-Toggle) */
+.mockbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:11px 13px;transition:background .4s ease}
+.mockbar .fake{display:flex;align-items:center;gap:8px;color:var(--text-faint);font-size:12px;font-weight:600}
+.mockbar .fake .dot{width:22px;height:22px;border-radius:7px;background:var(--accent);
+  display:grid;place-items:center;color:var(--accent-ink)}
+.mockbar .fake .dot .material-symbols-outlined{font-size:14px}
+
+/* Kontext „Filterbar“ — Schalter steht in der Filterleiste neben Zeitraum/Themen */
+.mockfilter{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line);
+  border-radius:14px;padding:11px 13px;overflow-x:auto;scrollbar-width:none}
+.mockfilter::-webkit-scrollbar{display:none}
+.mockfilter .fpill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;flex:none;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);
+  color:var(--text-dim);font-size:11.5px;font-weight:600;white-space:nowrap}
+.mockfilter .fpill .material-symbols-outlined{font-size:15px}
+.mockfilter .fdiv{width:1px;height:18px;background:var(--line-strong);flex:none}
+
+/* ===== Schalter 1 — Segmented „Alle | Top“ (1:1 wie in hauptansicht.html) ===== */
+.topseg{display:inline-flex;align-items:center;height:34px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);box-shadow:var(--shadow);padding:3px;gap:2px;flex:none}
+.topseg-opt{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 14px;border:none;border-radius:999px;
+  background:none;color:var(--text-dim);font-family:'Inter';font-weight:600;font-size:12.5px;cursor:pointer;
+  white-space:nowrap;transition:color .2s,background .2s}
+.topseg-opt .material-symbols-outlined{font-size:16px}
+.topseg-opt:hover{color:var(--text)}
+.topseg-opt.on,.topseg-opt.on:hover{background:var(--accent);color:var(--accent-ink)}
+
+/* ===== Schalter 2 — Toggle-Switch „Nur Top“ ===== */
+.topswitch{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 6px 0 13px;flex:none;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);
+  box-shadow:var(--shadow);cursor:pointer;user-select:none}
+.topswitch .ts-label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--text-dim);
+  transition:color .2s;white-space:nowrap}
+.topswitch .ts-label .material-symbols-outlined{font-size:16px}
+.topswitch.on .ts-label{color:var(--text)}
+.topswitch .switch{position:relative;width:42px;height:24px;flex:none;border-radius:999px;border:1px solid var(--line-strong);
+  background:var(--chip-2);padding:0;cursor:pointer;transition:background .25s,border-color .2s}
+.topswitch.on .switch{background:var(--accent);border-color:transparent}
+.topswitch .switch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:999px;
+  background:var(--text-faint);box-shadow:0 2px 6px rgba(0,0,0,.30);
+  transition:transform .27s cubic-bezier(.4,.05,.2,1),background .25s}
+.topswitch.on .switch .knob{transform:translateX(18px);background:var(--accent-ink)}
+
+.foot{margin-top:34px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lede">
+    <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+    <button class="themebtn" id="themeBtn"><span class="material-symbols-outlined" id="themeIcon">light_mode</span><span id="themeLabel">Hell</span></button>
+    <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Komponenten-Varianten</div>
+    <h1 style="margin-top:10px">Top-Entwicklungen-Filter</h1>
+    <p>Ein binärer Filter <b>„Alle ↔ nur Top“</b> für die Karten-Hauptansicht — so schlicht wie der Theme-Schalter.
+       „Top“ heißt: eine Entwicklung mit <b>mindestens zwei Meldungen</b> (verkettete Kette). Bei „Top“ zeigen Karte,
+       globaler Feed und Standort-Panel nur diese Entwicklungen. Die 2×2-Matrix unten stellt <b>Platzierung</b>
+       (Header ↔ Filterbar) gegen <b>Optik</b> (Segmented ↔ Toggle-Switch). Alle vier Schalter teilen denselben
+       Zustand — einen umlegen aktualisiert alle.</p>
+    <span class="effect" id="effect"><span class="material-symbols-outlined" id="effectIcon">filter_list</span><span id="effectText"></span></span>
+  </div>
+
+  <div class="grid">
+
+    <!-- Zelle A: Filterbar × Segmented (GEWÄHLT) -->
+    <div class="variant is-chosen">
+      <span class="tag win"><span class="material-symbols-outlined">check_circle</span>Gewählt · in hauptansicht.html</span>
+      <h3>Filterbar × Segmented</h3>
+      <p>Sitzt als Segment-Schalter „Alle | Top“ in der Filterleiste, direkt neben Zeitraum und Themen —
+         semantisch ein Filter unter Filtern. Eindeutig beschriftet, beide Zustände sichtbar.</p>
+      <div class="ctx">
+        <div class="mockfilter">
+          <span class="fpill"><span class="material-symbols-outlined">schedule</span>Alle</span>
+          <span class="fpill"><span class="material-symbols-outlined">sell</span>Themen</span>
+          <span class="fdiv"></span>
+          <div class="topseg js-seg" role="group" aria-label="Top-Filter">
+            <button class="topseg-opt" data-top="all" type="button">Alle</button>
+            <button class="topseg-opt" data-top="top" type="button"><span class="material-symbols-outlined">star</span>Top</button>
+          </div>
+          <span class="fdiv"></span>
+          <span class="fpill" style="opacity:.55">Insolvenz</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zelle B: Filterbar × Toggle-Switch -->
+    <div class="variant">
+      <span class="tag">Filterbar × Toggle-Switch</span>
+      <h3>Filterbar × Toggle-Switch</h3>
+      <p>Gleiche Platzierung in der Filterleiste, aber als Ein/Aus-Kippschalter mit Label „Nur Top“.
+         Platzsparender, doch der Aus-Zustand ist nicht ausformuliert („nur Top aus“ statt „Alle“).</p>
+      <div class="ctx">
+        <div class="mockfilter">
+          <span class="fpill"><span class="material-symbols-outlined">schedule</span>Alle</span>
+          <span class="fpill"><span class="material-symbols-outlined">sell</span>Themen</span>
+          <span class="fdiv"></span>
+          <button class="topswitch js-switch" role="switch" aria-label="Nur Top-Entwicklungen">
+            <span class="ts-label"><span class="material-symbols-outlined">star</span>Nur Top</span>
+            <span class="switch"><span class="knob"></span></span>
+          </button>
+          <span class="fdiv"></span>
+          <span class="fpill" style="opacity:.55">Insolvenz</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zelle C: Header × Segmented -->
+    <div class="variant">
+      <span class="tag">Header × Segmented</span>
+      <h3>Header × Segmented</h3>
+      <p>Segment-Schalter „Alle | Top“ oben rechts in der Kopfleiste, neben dem Theme-Toggle. Sehr präsent
+         und immer sichtbar — aber dort als globaler Modus gelesen, getrennt von den eigentlichen Filtern.</p>
+      <div class="ctx">
+        <div class="mockbar">
+          <div class="fake"><span class="dot"><span class="material-symbols-outlined">monitor_heart</span></span>Klinikpuls</div>
+          <div class="topseg js-seg" role="group" aria-label="Top-Filter">
+            <button class="topseg-opt" data-top="all" type="button">Alle</button>
+            <button class="topseg-opt" data-top="top" type="button"><span class="material-symbols-outlined">star</span>Top</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zelle D: Header × Toggle-Switch -->
+    <div class="variant">
+      <span class="tag">Header × Toggle-Switch</span>
+      <h3>Header × Toggle-Switch</h3>
+      <p>Kippschalter „Nur Top“ oben rechts — am nächsten am bekannten Theme-Umschalter. Maximal kompakt,
+         aber Platzierung und Optik trennen den Filter doppelt von Zeitraum und Themen.</p>
+      <div class="ctx">
+        <div class="mockbar">
+          <div class="fake"><span class="dot"><span class="material-symbols-outlined">monitor_heart</span></span>Klinikpuls</div>
+          <button class="topswitch js-switch" role="switch" aria-label="Nur Top-Entwicklungen">
+            <span class="ts-label"><span class="material-symbols-outlined">star</span>Nur Top</span>
+            <span class="switch"><span class="knob"></span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    Varianten-Schaufenster, kein Produktcode. Gewählt ist <b>Filterbar × Segmented</b> — bereits in
+    <code>hauptansicht.html</code> verbaut (Helfer <code>devTop</code>, <code>TOP_MIN_MELDUNGEN</code>,
+    State <code>topOnly</code>, Hooks in <code>devVisible</code> und <code>globalFeed</code>). Schwelle
+    „Top = Kette ≥ 2 Meldungen“ trifft ≈ 22 % der Entwicklungen (137 von 608 im aktuellen Export). Stand: 2026-06-14.
+  </div>
+
+</div>
+
+<script>
+/* Gemeinsamer Zustand: alle vier Schalter spiegeln dasselbe topOnly. */
+const TOP_MIN_MELDUNGEN=2;          // Schwelle (Doku/Anzeige); identisch zur Konstante in hauptansicht.html
+const DEV_TOTAL=608, DEV_TOP=137;   // gemessen im aktuellen Export (Anzeige der Filterwirkung)
+let topOnly=false;
+
+function syncAll(){
+  document.querySelectorAll(".js-seg .topseg-opt").forEach(o=>{
+    o.classList.toggle("on",(o.dataset.top==="top")===topOnly);
+  });
+  document.querySelectorAll(".js-switch").forEach(sw=>{
+    sw.classList.toggle("on",topOnly);
+    sw.setAttribute("aria-checked",String(topOnly));
+  });
+  const txt=document.getElementById("effectText");
+  const icon=document.getElementById("effectIcon");
+  if(topOnly){
+    txt.innerHTML="Nur Top — <b>"+DEV_TOP+" von "+DEV_TOTAL+"</b> Entwicklungen sichtbar (≈ 22 %)";
+    icon.textContent="star";
+  }else{
+    txt.innerHTML="Alle — <b>"+DEV_TOTAL+"</b> Entwicklungen sichtbar";
+    icon.textContent="filter_list";
+  }
+}
+function setTopOnly(on){ if(topOnly===on)return; topOnly=on; syncAll(); }
+
+/* Segmented: jede Zelle setzt den Zustand explizit (Set-Semantik). */
+document.querySelectorAll(".js-seg .topseg-opt").forEach(o=>{
+  o.addEventListener("click",()=>setTopOnly(o.dataset.top==="top"));
+});
+/* Toggle-Switch: flippt den Zustand (Switch-Semantik). */
+document.querySelectorAll(".js-switch").forEach(sw=>{
+  sw.addEventListener("click",()=>setTopOnly(!topOnly));
+});
+
+/* Theme-Umschalter, damit beide Paletten prüfbar sind. */
+function currentTheme(){return document.documentElement.classList.contains("theme-hell")?"hell":"dunkel";}
+document.getElementById("themeBtn").addEventListener("click",()=>{
+  const next=currentTheme()==="hell"?"dunkel":"hell";
+  document.documentElement.className="theme-"+next;
+  document.getElementById("themeIcon").textContent=next==="hell"?"dark_mode":"light_mode";
+  document.getElementById("themeLabel").textContent=next==="hell"?"Dunkel":"Hell";
+});
+
+syncAll();
+</script>
+</body>
+</html>

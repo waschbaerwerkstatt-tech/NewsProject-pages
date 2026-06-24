@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Karten-Frontend — Anwendungsfälle (Wireflows)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zur Varianten-Galerie) ============ */
+:root{
+  --bg:#0e0f12;--panel:rgba(22,23,28,0.80);--panel-solid:#16171c;--card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;--chip-2:#23242b;--line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;--text-dim:#a7a8b2;--text-faint:#6f707b;--accent:#8ab0d9;--accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;--glow:rgba(138,176,217,0.22);--shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;--warn:#e0b25a;--warn-ink:#241a09;
+}
+html.theme-hell{
+  --bg:#eef0f2;--panel:rgba(255,255,255,0.88);--panel-solid:#ffffff;--card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;--chip-2:#e6e8ee;--line:rgba(15,20,28,0.10);--line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;--text-dim:#5b616d;--text-faint:#9aa0ab;--accent:#2f6fb0;--accent-strong:#255c97;
+  --accent-ink:#ffffff;--glow:rgba(47,111,176,0.14);--shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;--warn:#9a6b16;--warn-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+a{color:inherit;text-decoration:none}
+
+.wrap{max-width:1000px;margin:0 auto;padding:52px 24px 90px}
+
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:10px 0 10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:700px;margin:0}
+.lede .links{display:flex;gap:18px;margin-top:14px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong)}
+.lede a.up .material-symbols-outlined{font-size:17px}
+
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:30px}
+.card{display:flex;flex-direction:column;background:var(--panel-solid);border:1px solid var(--line);
+  border-radius:18px;padding:20px;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.card.planned{opacity:.9}
+.card.planned h3{color:var(--text-dim)}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.card h3{font-size:16px;font-weight:700;line-height:1.3}
+.status{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;
+  padding:3px 9px;white-space:nowrap;border:1px solid transparent}
+.status.tracer{background:var(--ok);color:var(--ok-ink)}
+.status.offen{background:var(--chip);color:var(--text-dim);border-color:var(--line)}
+.status.geplant{background:var(--chip);color:var(--text-faint);border-color:var(--line)}
+.persona{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--accent);
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin-bottom:11px;align-self:flex-start}
+.persona .material-symbols-outlined{font-size:14px;color:var(--text-faint)}
+.card p{font-size:12.5px;color:var(--text-dim);line-height:1.55;margin:0 0 16px;flex:1}
+.card p b{color:var(--text)}
+.cfoot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
+.count{font-size:11px;color:var(--text-faint)}
+.open{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--accent)}
+.open .material-symbols-outlined{font-size:16px;transition:transform .15s}
+a.card:hover .open .material-symbols-outlined{transform:translateX(3px)}
+
+.howto{margin-top:30px;background:var(--card);border:1px dashed var(--line-strong);border-radius:16px;padding:18px 20px}
+.howto h3{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.howto h3 .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.howto ol{margin:0;padding-left:20px;font-size:12.5px;color:var(--text-dim);line-height:1.7}
+.howto code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+.foot{margin-top:30px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="lede">
+      <div class="eyebrow">Karten-Frontend</div>
+      <h1>Anwendungsfälle — Wireflows</h1>
+      <p>Typische Reisen durch das Produkt: nicht „wie sieht <i>ein Element</i> aus“ (das ist die
+         Varianten-Galerie), sondern „was <b>tut die Person</b> nacheinander“. Jede Reise ist ein
+         <b>Wireflow</b> — schematische Frames Beat für Beat, jeder mit Auslöser und Systemantwort
+         annotiert, mit Sprung in den echten Bestand. <b>Lücken</b> (noch nicht gebaute Screens)
+         werden bewusst sichtbar gemacht.</p>
+      <div class="links">
+        <a class="up" href="../hauptansicht.html"><span class="material-symbols-outlined">arrow_back</span>Zur Hauptansicht</a>
+        <a class="up" href="../varianten/index.html"><span class="material-symbols-outlined">grid_view</span>Varianten-Galerie</a>
+      </div>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="howto">
+    <h3><span class="material-symbols-outlined">add_circle</span>Neue Reise aufnehmen</h3>
+    <ol>
+      <li>Wireflow-Datei anlegen: <code>anwendungsfaelle/&lt;reise&gt;.html</code> (Theme-Tokens kopieren, Beats als <code>BEATS</code>-Array, jeweils Gedanke · Systemantwort · Nutzeraktion · Status).</li>
+      <li>Eintrag im Array <code>JOURNEYS</code> unten ergänzen — die Karte erscheint automatisch.</li>
+      <li>Unhappy Paths und <code>Lücken</code> mitnehmen — sie sind der eigentliche Nutzen.</li>
+      <li>Sobald entschieden: Ergebnis im PRD <code>docs/prd/karten-frontend.md</code> vermerken.</li>
+    </ol>
+  </div>
+
+  <div class="foot">
+    Wireflows, kein Produktcode — schematische low-fi-Frames, bewusst kein Pixel-Nachbau der Hauptansicht.
+    Eigene Achse neben der <code>varianten/</code>-Galerie (Komponente) vs. hier (Reise). Stand: 2026-06-19.
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   Registry aller Reisen. Neue Reise = neuer Eintrag.
+   status: "tracer" (gebauter Erst-Wireflow) | "offen" | "geplant"
+   href:null  -> noch nicht gebaut (Karte ohne Link)
+   ===================================================================== */
+const JOURNEYS=[
+  {
+    title:"Erstbesuch → Registrierung → erster Filter",
+    persona:"Anonym → Registriert",
+    status:"tracer",
+    desc:"<b>Onboarding-Reise.</b> Von der ersten Karte über die anonyme Deckelung und die niedrigschwellige E-Mail-Registrierung bis zum ersten gesetzten Themen-/Zeitraum-Filter. Echte Screenshots (Desktop + Mobil), annotiert.",
+    count:"5 Beats · echte Screenshots · Desktop + Mobil",
+    href:"erstbesuch-registrierung-filter.html"
+  },
+  {
+    title:"Filter überarbeiten",
+    persona:"Registriert",
+    status:"geplant",
+    desc:"Die Person verfeinert oder stellt ihren gesetzten Ausschnitt um (Thema, Region, Zeitraum, Top), ohne von vorn anzufangen — inkl. Zurücksetzen und Vergleich vorher/nachher.",
+    count:"geplant",
+    href:null
+  },
+  {
+    title:"Wiederkehr — nur neueste Meldungen",
+    persona:"Registriert",
+    status:"geplant",
+    desc:"Beim erneuten Besuch will die Person sofort nur die Entwicklungen seit dem letzten Besuch sehen, statt den ganzen Feed neu zu sichten — inkl. Leerzustand „seit deinem letzten Besuch nichts Neues“.",
+    count:"geplant",
+    href:null
+  }
+];
+
+const STATUS_LABEL={tracer:"Tracer · gebaut",offen:"Offen",geplant:"Geplant"};
+
+function render(){
+  document.getElementById("grid").innerHTML=JOURNEYS.map(j=>{
+    const inner=`
+      <div class="chead">
+        <h3>${j.title}</h3>
+        <span class="status ${j.status}">${STATUS_LABEL[j.status]||j.status}</span>
+      </div>
+      <span class="persona"><span class="material-symbols-outlined">person</span>${j.persona}</span>
+      <p>${j.desc}</p>`;
+    if(j.href){
+      return `<a class="card" href="${j.href}">
+        ${inner}
+        <div class="cfoot"><span class="count">${j.count}</span>
+          <span class="open">Wireflow ansehen<span class="material-symbols-outlined">arrow_forward</span></span></div>
+      </a>`;
+    }
+    return `<div class="card planned">
+      ${inner}
+      <div class="cfoot"><span class="count">${j.count}</span></div>
+    </div>`;
+  }).join("");
+}
+render();
+
+/* Theme-Schalter */
+function setTheme(t){
+  document.documentElement.className="theme-"+t;
+  document.getElementById("themeIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("themeLabel").textContent=t==="hell"?"Hell":"Dunkel";
+}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  setTheme(document.documentElement.classList.contains("theme-hell")?"dunkel":"hell");
+});
+</script>
+</body>
+</html>

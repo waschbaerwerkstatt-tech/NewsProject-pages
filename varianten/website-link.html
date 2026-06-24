@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Website-Link im Standort-Panel — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:1320px;margin:0 auto;padding:48px 24px 90px}
+
+/* Kopf der Schaufenster-Seite */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:12px 0 10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:780px;margin:0}
+.lede .issue-badge{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:12.5px;font-weight:600;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.lede .issue-badge .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* ============ Varianten-Gitter ============ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:24px;margin-top:36px}
+
+.vcard{background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;padding:18px 18px 20px;
+  box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease}
+.vcard .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.vcard .tag.rec{color:var(--ok-ink);background:var(--ok);border-color:var(--ok)}
+.vcard h3{font-size:16.5px;font-weight:700;margin:11px 0 5px}
+.vcard .desc{font-size:12.5px;color:var(--text-dim);margin:0 0 16px;line-height:1.55;min-height:58px}
+.vcard .desc b{color:var(--text)}
+
+/* Panel-Rahmen: simuliert das ~404px breite Desktop-Side-Panel auf Karten-Hintergrund */
+.panel-frame{
+  display:flex;justify-content:center;
+  background:
+    radial-gradient(circle at 30% 20%, var(--glow), transparent 44%),
+    radial-gradient(circle at 70% 80%, var(--glow), transparent 44%),
+    repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 40px),
+    var(--bg);
+  border-radius:18px;border:1px solid var(--line);padding:18px;
+  transition:background .4s ease}
+.panel-card{
+  width:404px;max-width:100%;
+  background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;
+  overflow:hidden;box-shadow:var(--shadow);
+  transition:background .4s ease,border-color .4s ease}
+.panel-inner{padding:16px 18px 16px}
+
+/* ============ Gemeinsame Kopf-Bausteine (wie standortHead) ============ */
+.back{display:inline-flex;align-items:center;gap:5px;color:var(--text-dim);background:none;border:none;
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12px;padding:0}
+.back:hover{color:var(--text)}
+.back .material-symbols-outlined{font-size:16px}
+
+.id-eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint);margin-bottom:3px}
+.id-name{font-size:22px;font-weight:800;letter-spacing:-.025em;line-height:1.12;margin:5px 0 0}
+
+/* Meta-Zeile: Träger · Ort · Notfallstufe (Bestand) */
+.id-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 11px;margin-top:7px}
+.id-meta-item{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--text-dim);font-weight:500}
+.id-meta-item .material-symbols-outlined{font-size:15px;color:var(--text-faint)}
+.id-meta-item.pill-chip{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+
+/* Stat-Strip */
+.id-stat-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:11px;
+  padding-top:11px;border-top:1px solid var(--line)}
+.id-stat-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;
+  border-radius:999px;border:1px solid var(--line);background:var(--chip);
+  font-size:11.5px;font-weight:600;color:var(--text-dim)}
+.id-stat-chip .material-symbols-outlined{font-size:14px;color:var(--text-faint)}
+.id-stat-chip b{color:var(--text);font-weight:700;font-family:'Manrope'}
+
+/* Sparkline (mini) */
+.mini-spark{display:flex;align-items:flex-end;gap:2px;height:18px}
+.mini-spark i{width:4px;border-radius:2px;background:var(--accent);opacity:.38;display:block;flex:none}
+.mini-spark i.hot{opacity:1}
+.id-activity{display:flex;align-items:center;gap:7px;margin-left:auto}
+.id-act-cap{font-size:11px;font-weight:600;color:var(--text-dim);white-space:nowrap;text-align:right}
+.id-act-cap b{color:var(--text);font-weight:800;font-family:'Manrope'}
+
+/* Artikelketten-Vorschau (simuliert) */
+.article-preview{padding:12px 18px 14px;border-top:1px solid var(--line)}
+.article-preview .ap-label{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--text-faint);margin-bottom:8px}
+.art-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.art-row:last-child{border-bottom:none;padding-bottom:0}
+.art-dot{width:7px;height:7px;border-radius:999px;background:var(--accent);flex:none;margin-top:4px}
+.art-title{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--text)}
+.art-meta{font-size:10.5px;color:var(--text-faint);margin-top:2px}
+
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+
+/* ============ Referenz: Bestand (Globus oben rechts) ============ */
+.ref-website-icon{display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border-radius:9px;border:1px solid var(--line);
+  background:var(--chip);color:var(--accent);text-decoration:none;flex:none;transition:.13s}
+.ref-website-icon:hover{border-color:var(--accent);background:var(--chip-2)}
+.ref-website-icon .material-symbols-outlined{font-size:16px}
+
+/* ============ Variante A: Domain-Pille unter dem Namen ============ */
+.wa-domain{display:inline-flex;align-items:center;gap:6px;margin-top:8px;height:26px;padding:0 11px 0 9px;
+  border-radius:999px;border:1px solid var(--line);background:var(--chip);
+  color:var(--accent);text-decoration:none;font-size:12px;font-weight:600;transition:.13s;max-width:100%}
+.wa-domain:hover{border-color:var(--accent);background:var(--chip-2)}
+.wa-domain .globe{font-size:15px;flex:none}
+.wa-domain .host{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wa-domain .arr{font-size:13px;color:var(--text-faint);flex:none}
+
+/* ============ Variante B: Beschrifteter Aktions-Link ============ */
+.wb-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;
+  color:var(--accent);text-decoration:none;font-size:13px;font-weight:600}
+.wb-link .globe{font-size:16px;flex:none}
+.wb-link .lbl{position:relative}
+.wb-link .lbl::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;
+  background:currentColor;opacity:0;transition:.13s}
+.wb-link:hover .lbl::after{opacity:.55}
+.wb-link .arr{font-size:14px;flex:none}
+.wb-link .host{color:var(--text-faint);font-weight:500;font-size:12px}
+
+/* ============ Variante C: Website in die Meta-Zeile integriert (0 px Mehrhöhe) ============ */
+.wc-meta-link{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--accent);
+  font-weight:600;text-decoration:none}
+.wc-meta-link .material-symbols-outlined{font-size:15px;color:var(--accent)}
+.wc-meta-link:hover .host{text-decoration:underline}
+.wc-sep{color:var(--text-faint);opacity:.6}
+
+/* ============ Variante D: Domain als dezenter Untertitel ============ */
+.wd-sub{display:inline-flex;align-items:center;gap:5px;margin-top:4px;
+  color:var(--accent);text-decoration:none;font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.wd-sub .globe{font-size:14px;color:var(--accent);flex:none}
+.wd-sub .arr{font-size:12px;color:var(--text-faint);flex:none;transition:transform .13s}
+.wd-sub:hover{color:var(--accent-strong)}
+.wd-sub:hover .arr{transform:translate(1px,-1px)}
+
+.foot{margin-top:34px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.foot b{color:var(--text-dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="lede">
+      <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+      <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Komponenten-Varianten</div>
+      <h1>Website-Link im Standort-Panel</h1>
+      <p>Designfrage: Heute hängt die Klinik-Website als nackter <b>Globus-Icon-Button</b> oben rechts
+         in der Kopfzeile (neben „Zurück"). Man sieht dem Symbol nicht an, wohin es führt, und es steht
+         vom Namen abgesetzt. Gewünscht: <b>sprechend beschriftet</b> (man erkennt, dass es die
+         Klinik-Website ist — am besten an der Domain) und <b>platzsparend direkt unter der Bezeichnung
+         der Klinik</b>. Referenz (Bestand) plus vier Kandidaten am echten Standort
+         „Klinikum Ernst von Bergmann, Potsdam". <b>Gewählt: Variante C</b> (Website als Glied der Meta-Zeile, null zusätzliche Höhe), in <code>hauptansicht.html</code> übernommen (2026-06-19). Frühere Empfehlung des Entwurfs war Variante A (Domain-Pille).</p>
+      <span class="issue-badge"><span class="material-symbols-outlined">check_circle</span>Entschieden: Variante C · in hauptansicht.html verbaut</span>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <div class="grid">
+
+    <!-- Referenz: Bestand (Globus oben rechts) -->
+    <div class="vcard" style="border-color:var(--line-strong)">
+      <span class="tag" style="color:var(--text-dim)">Bestand · Referenz</span>
+      <h3>Globus-Icon oben rechts (heute verbaut)</h3>
+      <p class="desc">Website als reiner Globus-Icon-Button in der Kopfzeile neben „Zurück". Keine
+         Beschriftung, kein Bezug zum Namen — Ziel nur per Hover/Title erkennbar. Zeigt, was die vier
+         Kandidaten verbessern.</p>
+      <div class="panel-frame"><div class="panel-card" id="refCard"></div></div>
+    </div>
+
+    <!-- Variante A: Domain-Pille unter dem Namen -->
+    <div class="vcard">
+      <span class="tag">Variante A · Kandidat</span>
+      <h3>Domain-Pille unter dem Namen</h3>
+      <p class="desc">Kleine Pille direkt unter dem Klinik-Namen: Globus + <b>sprechende Domain</b>
+         („klinikumevb.de"). Die Domain selbst ist die Beschriftung — man sieht sofort, wohin der Link
+         führt. Platzsparend (eine Zeile, inline) und klar dem Namen zugeordnet.</p>
+      <div class="panel-frame"><div class="panel-card" id="aCard"></div></div>
+    </div>
+
+    <!-- Variante B: Beschrifteter Aktions-Link -->
+    <div class="vcard">
+      <span class="tag">Variante B · neu</span>
+      <h3>Beschrifteter Aktions-Link</h3>
+      <p class="desc">Textlink „<b>Klinik-Website</b>" mit Globus und Außen-Pfeil, die Domain dezent
+         dahinter. Maximal eindeutige Wortmarke statt Symbol — gut, wenn die Funktion explizit benannt
+         sein soll. Kein Pillen-Rahmen, dadurch leichter.</p>
+      <div class="panel-frame"><div class="panel-card" id="bCard"></div></div>
+    </div>
+
+    <!-- Variante C: In die Meta-Zeile integriert (GEWÄHLT, in hauptansicht.html verbaut) -->
+    <div class="vcard" style="border-color:var(--ok)">
+      <span class="tag rec"><span class="material-symbols-outlined" style="font-size:12px;vertical-align:-2px;margin-right:2px">check_circle</span>Variante C · gewählt</span>
+      <h3>In die Meta-Zeile integriert</h3>
+      <p class="desc">Website wird ein klickbares Glied der bestehenden Meta-Zeile (Träger · Ort ·
+         Notfallstufe → … · 🌐 klinikumevb.de). <b>Null zusätzliche Höhe</b> — die platzsparendste
+         Lösung. Steht direkt unter dem Namen, weil die Meta-Zeile dort sitzt.</p>
+      <div class="panel-frame"><div class="panel-card" id="cCard"></div></div>
+    </div>
+
+    <!-- Variante D: Domain als dezenter Untertitel -->
+    <div class="vcard">
+      <span class="tag">Variante D · neu</span>
+      <h3>Domain als Untertitel</h3>
+      <p class="desc">Die nackte Domain als feiner Untertitel unmittelbar unter dem Namen — wie die
+         Web-Adresse unter einem Firmennamen. Kein Rahmen, nur Akzentfarbe + winziger Pfeil. Sehr ruhig
+         und minimal, trotzdem sprechend durch die Domain.</p>
+      <div class="panel-frame"><div class="panel-card" id="dCard"></div></div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    Schaufenster, kein Produktcode. Beispieldaten: Klinikum Ernst von Bergmann, Potsdam (aus
+    <code>data/kliniken.geojson</code>). Der Website-Link wird heute in
+    <code>hauptansicht-panel.js</code> (<code>standortHead</code>, Klasse <code>.id-website-icon</code>)
+    als Globus-Icon in der <code>.id-headrow</code> gerendert; Styling in
+    <code>hauptansicht.css</code>. Domain-Anzeige: <code>prettyHost</code> reduziert auf die
+    registrierbare Domain (ohne Subdomain wie <code>www.</code>/<code>sb.</code>, ohne Pfad/Query;
+    auch Deep-Links zeigen nur die nackte Domain), der <code>href</code> bleibt die volle URL.
+    <b>Entscheidung offen.</b>
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   Beispieldaten: Klinikum Ernst von Bergmann, Potsdam
+   Echte Daten aus data/kliniken.geojson — nur fuer Layout belastbar.
+   ===================================================================== */
+const KL = {
+  name: "Klinikum Ernst von Bergmann",
+  city: "Potsdam",
+  region: "Brandenburg",
+  traeger: "öffentlich",
+  website: "http://www.klinikumevb.de",
+  beds: 753,
+  notfall: 3,
+  faelle: 38853,
+  abteilungen: 15
+};
+
+/* Sparkline-Daten: Artikel je Monat (Jul 2025 – Jun 2026). */
+const SPARK = [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 8, 2];
+const N90 = 12;
+
+const fmtNum = n => n ? n.toLocaleString("de-DE") : "k. A.";
+
+function notfallLabel(n) {
+  return {0:"Keine Notfallstufe",1:"Basisnotfall (St. 1)",2:"Erweitert (St. 2)",3:"Umfassend (St. 3)",9:"Spezialversorgung"}[n] || "Notfallstufe k. A.";
+}
+
+/* Sprechende Domain: NUR die registrierbare Domain — ohne Subdomain (www., sb., …) und
+   ohne Pfad/Query/Anker. Auch Deep-Links zeigen nur die nackte Domain. href bleibt voll.
+   (Identisch zu prettyHost in hauptansicht-map.js.) */
+function prettyDomain(url) {
+  const host = String(url || "").replace(/^https?:\/\//i, "").replace(/[\/?#].*$/, "").toLowerCase();
+  const parts = host.split(".").filter(Boolean);
+  if (parts.length <= 2) return parts.join(".");
+  const SECOND_LEVEL = new Set(["co", "com", "org", "gov", "ac", "net"]);
+  const last = parts[parts.length - 1], penult = parts[parts.length - 2];
+  const keep = (last.length === 2 && SECOND_LEVEL.has(penult)) ? 3 : 2;
+  return parts.slice(-keep).join(".");
+}
+
+function miniSparkBars() {
+  const max = Math.max(1, ...SPARK);
+  return SPARK.map(c => {
+    const v = c > 0 ? (3 + Math.round(c / max * 15)) : 3;
+    return `<i class="${c > 0 ? 'hot' : ''}" style="height:${v}px"></i>`;
+  }).join("");
+}
+
+/* Gemeinsamer Kennzahlen-Strip + Artikelvorschau (fuer alle Karten identisch). */
+function statStrip() {
+  return `
+    <div class="id-stat-row">
+      <span class="id-stat-chip"><span class="material-symbols-outlined">bed</span><b>${fmtNum(KL.beds)}</b>&thinsp;Betten</span>
+      <span class="id-stat-chip"><span class="material-symbols-outlined">person</span><b>${fmtNum(KL.faelle)}</b>&thinsp;Fälle/J.</span>
+      <span class="id-stat-chip"><span class="material-symbols-outlined">home_health</span><b>${KL.abteilungen}</b>&thinsp;Abt.</span>
+      <div class="id-activity">
+        <div class="id-act-cap"><b>${N90}</b> Artikel · 90 T.</div>
+        <div class="mini-spark" title="Artikel je Monat">${miniSparkBars()}</div>
+      </div>
+    </div>`;
+}
+function articlePreview() {
+  return `<div class="article-preview">
+    <div class="ap-label">Artikelketten</div>
+    <div class="art-row">
+      <div class="art-dot"></div>
+      <div>
+        <div class="art-title">Klinikum Ernst von Bergmann: Neue Notaufnahme geht in Betrieb</div>
+        <div class="art-meta">Märkische Allgemeine · 8. Jun. 2026</div>
+      </div>
+    </div>
+    <div class="art-row">
+      <div class="art-dot"></div>
+      <div>
+        <div class="art-title">Potsdam: Landkreis kündigt Investitionen in kommunale Kliniken an</div>
+        <div class="art-meta">MedInfoWeb News · 1. Jun. 2026</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* Meta-Items (Traeger · Ort · Notfallstufe) — extraWebsite optional als zusaetzliches Glied (Variante C). */
+function metaRow(extraWebsite) {
+  const items = [
+    `<span class="id-meta-item"><span class="material-symbols-outlined">apartment</span>${KL.traeger}</span>`,
+    `<span class="id-meta-item"><span class="material-symbols-outlined">location_on</span>${KL.city}</span>`,
+    `<span class="id-meta-item pill-chip">${notfallLabel(KL.notfall)}</span>`
+  ];
+  if (extraWebsite) {
+    items.push(`<a class="wc-meta-link" href="${KL.website}" target="_blank" rel="noopener" title="Website öffnen"><span class="material-symbols-outlined">language</span><span class="host">${prettyDomain(KL.website)}</span></a>`);
+  }
+  return `<div class="id-meta-row">${items.join("")}</div>`;
+}
+
+/* ================================================================
+   Referenz (Bestand): Globus-Icon oben rechts in der Kopfzeile
+   ================================================================ */
+function buildRef(el) {
+  el.insertAdjacentHTML("beforeend", `
+    <div class="panel-inner">
+      <div class="headrow">
+        <button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Artikel</button>
+        <a class="ref-website-icon" href="${KL.website}" target="_blank" rel="noopener" title="Website öffnen" aria-label="Website öffnen">
+          <span class="material-symbols-outlined">language</span>
+        </a>
+      </div>
+      <div class="id-eyebrow">${KL.region}</div>
+      <h2 class="id-name">${KL.name}</h2>
+      ${metaRow(false)}
+      ${statStrip()}
+    </div>
+    ${articlePreview()}
+  `);
+}
+
+/* ================================================================
+   Variante A: Domain-Pille unter dem Namen (EMPFOHLEN)
+   ================================================================ */
+function buildA(el) {
+  el.insertAdjacentHTML("beforeend", `
+    <div class="panel-inner">
+      <div class="headrow">
+        <button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Artikel</button>
+      </div>
+      <div class="id-eyebrow">${KL.region}</div>
+      <h2 class="id-name">${KL.name}</h2>
+      <a class="wa-domain" href="${KL.website}" target="_blank" rel="noopener" title="Website öffnen">
+        <span class="material-symbols-outlined globe">language</span>
+        <span class="host">${prettyDomain(KL.website)}</span>
+        <span class="material-symbols-outlined arr">north_east</span>
+      </a>
+      ${metaRow(false)}
+      ${statStrip()}
+    </div>
+    ${articlePreview()}
+  `);
+}
+
+/* ================================================================
+   Variante B: Beschrifteter Aktions-Link ("Klinik-Website")
+   ================================================================ */
+function buildB(el) {
+  el.insertAdjacentHTML("beforeend", `
+    <div class="panel-inner">
+      <div class="headrow">
+        <button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Artikel</button>
+      </div>
+      <div class="id-eyebrow">${KL.region}</div>
+      <h2 class="id-name">${KL.name}</h2>
+      <a class="wb-link" href="${KL.website}" target="_blank" rel="noopener" title="${prettyDomain(KL.website)}">
+        <span class="material-symbols-outlined globe">language</span>
+        <span class="lbl">Klinik-Website</span>
+        <span class="material-symbols-outlined arr">north_east</span>
+        <span class="host">${prettyDomain(KL.website)}</span>
+      </a>
+      ${metaRow(false)}
+      ${statStrip()}
+    </div>
+    ${articlePreview()}
+  `);
+}
+
+/* ================================================================
+   Variante C: Website in die Meta-Zeile integriert (0 px Mehrhoehe)
+   ================================================================ */
+function buildC(el) {
+  el.insertAdjacentHTML("beforeend", `
+    <div class="panel-inner">
+      <div class="headrow">
+        <button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Artikel</button>
+      </div>
+      <div class="id-eyebrow">${KL.region}</div>
+      <h2 class="id-name">${KL.name}</h2>
+      ${metaRow(true)}
+      ${statStrip()}
+    </div>
+    ${articlePreview()}
+  `);
+}
+
+/* ================================================================
+   Variante D: Domain als dezenter Untertitel
+   ================================================================ */
+function buildD(el) {
+  el.insertAdjacentHTML("beforeend", `
+    <div class="panel-inner">
+      <div class="headrow">
+        <button class="back"><span class="material-symbols-outlined">arrow_back</span>Alle Artikel</button>
+      </div>
+      <div class="id-eyebrow">${KL.region}</div>
+      <h2 class="id-name">${KL.name}</h2>
+      <a class="wd-sub" href="${KL.website}" target="_blank" rel="noopener" title="Website öffnen">
+        <span class="material-symbols-outlined globe">language</span>
+        ${prettyDomain(KL.website)}
+        <span class="material-symbols-outlined arr">north_east</span>
+      </a>
+      ${metaRow(false)}
+      ${statStrip()}
+    </div>
+    ${articlePreview()}
+  `);
+}
+
+/* ---- Aufbau ---- */
+buildRef(document.getElementById("refCard"));
+buildA(document.getElementById("aCard"));
+buildB(document.getElementById("bCard"));
+buildC(document.getElementById("cCard"));
+buildD(document.getElementById("dCard"));
+
+/* ---- Theme-Toggle ---- */
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const isDark = document.documentElement.classList.contains("theme-dunkel");
+  document.documentElement.className = isDark ? "theme-hell" : "theme-dunkel";
+  document.getElementById("themeIcon").textContent = isDark ? "light_mode" : "dark_mode";
+  document.getElementById("themeLabel").textContent = isDark ? "Hell" : "Dunkel";
+});
+</script>
+</body>
+</html>

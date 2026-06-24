@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cluster-Auswahl — Bereichs-Filter (Prototyp)</title>
+
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+<!-- Basiskarten-Stile (MAP_STYLE_DUNKEL / _HELL) aus dem Haupt-Prototyp wiederverwenden -->
+<script src="../styles.js"></script>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;--panel:rgba(22,23,28,0.80);--panel-solid:#16171c;--card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;--chip-2:#23242b;--line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;--text-dim:#a7a8b2;--text-faint:#6f707b;--accent:#8ab0d9;--accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;--glow:rgba(138,176,217,0.22);--shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;--warn:#e0b25a;--warn-ink:#241a09;
+}
+html.theme-hell{
+  --bg:#eef0f2;--panel:rgba(255,255,255,0.88);--panel-solid:#ffffff;--card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;--chip-2:#e6e8ee;--line:rgba(15,20,28,0.10);--line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;--text-dim:#5b616d;--text-faint:#9aa0ab;--accent:#2f6fb0;--accent-strong:#255c97;
+  --accent-ink:#ffffff;--glow:rgba(47,111,176,0.14);--shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;--warn:#9a6b16;--warn-ink:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+#map{position:absolute;inset:0}
+.maplibregl-ctrl-attrib{font-size:10px;background:transparent!important}
+.theme-dunkel .maplibregl-ctrl-attrib a{color:var(--text-faint)}
+
+/* ============ Steuerkarte links (Variante + Tweaks) ============ */
+.ctrls{position:fixed;top:16px;left:16px;z-index:40;width:300px;max-width:calc(100vw - 32px);
+  max-height:calc(100vh - 32px);overflow-y:auto;
+  background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  padding:16px 16px 14px;display:flex;flex-direction:column;gap:13px}
+.ctrls .title{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin-top:2px}
+.ctrls .lead{font-size:11.5px;color:var(--text-dim);line-height:1.5}
+.tw-row{display:flex;flex-direction:column;gap:5px}
+.ctrl-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.ctrl-label .chosen{color:var(--ok);margin-left:6px;letter-spacing:.04em}
+.seg{display:flex;gap:4px;background:rgba(127,127,127,.10);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--text-dim);font:inherit;font-size:11.5px;font-weight:600;
+  padding:6px 4px;border-radius:7px;cursor:pointer;transition:.15s;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.seg.wrap{flex-wrap:wrap}
+.seg.wrap button{flex:1 1 30%;min-width:82px}
+
+/* In-Panel-Umschalter (Variante "Umschalter": Endnutzer wählt Feed/Kliniken) */
+.subtabs{display:flex;gap:4px;background:rgba(127,127,127,.10);border:1px solid var(--line);border-radius:11px;
+  padding:3px;margin:2px 4px 12px}
+.subtabs button{flex:1;border:0;background:transparent;color:var(--text-dim);font:inherit;font-size:12.5px;
+  font-weight:600;padding:8px 4px;border-radius:8px;cursor:pointer;transition:.15s}
+.subtabs button:hover{color:var(--text)}
+.subtabs button.on{background:var(--accent);color:var(--accent-ink)}
+
+/* Gruppierte Ansicht (Variante "Gruppiert": Meldungen je Klinik gebündelt) */
+.grp{margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.grp:last-child{border-bottom:none}
+.grp-head{margin-bottom:2px}
+.divline{border-top:1px solid var(--line);margin:1px 0 0}
+.note{font-size:11px;line-height:1.5;color:var(--text-faint)}
+.note b{color:var(--text-dim);font-weight:700}
+.gal-link{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--accent-strong);
+  text-decoration:none}
+.gal-link .material-symbols-outlined{font-size:15px}
+
+/* Theme-Schalter oben rechts */
+.theme-toggle{position:fixed;top:16px;right:16px;z-index:40;display:flex;align-items:center;gap:8px;height:38px;
+  padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+  backdrop-filter:blur(16px);color:var(--text);cursor:pointer;font-family:'Inter';font-weight:600;
+  font-size:12.5px;transition:.15s}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* ============ Filterleiste (Zeitraum + Themen, kombinieren im Bereich) ============ */
+.filterbar{position:fixed;top:66px;left:332px;right:440px;z-index:30;
+  display:flex;align-items:center;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.filterbar::-webkit-scrollbar{display:none}
+.chip{height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(16px);color:var(--text-dim);font-size:12.5px;
+  font-weight:600;white-space:nowrap;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+.chip:hover{color:var(--text);border-color:var(--line-strong)}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+#topicChips{display:flex;gap:8px}
+.divider{width:1px;height:20px;background:var(--line-strong);margin:0 2px;flex:none}
+.range{position:relative;display:inline-flex;align-items:center;height:34px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);padding:3px 3px 3px 4px;
+  box-shadow:var(--shadow);flex:none}
+.range .lead{display:grid;place-items:center;padding:0 5px 0 6px;color:var(--text-dim)}
+.range .lead .material-symbols-outlined{font-size:17px}
+.range .track{position:relative;display:inline-flex;align-items:center}
+.range .thumb{position:absolute;z-index:0;top:0;bottom:0;left:0;width:0;border-radius:999px;
+  background:var(--accent);box-shadow:0 2px 7px rgba(0,0,0,.22);
+  transition:left .26s cubic-bezier(.4,.05,.2,1),width .26s cubic-bezier(.4,.05,.2,1)}
+.range .step{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:28px;
+  padding:0 15px;border-radius:999px;color:var(--text-dim);font-size:12.5px;font-weight:600;cursor:pointer;
+  white-space:nowrap;transition:color .22s}
+.range .step:hover{color:var(--text)}
+.range .step.on,.range .step.on:hover{color:var(--accent-ink)}
+
+/* ============ Panel rechts (Feed / Bereich / Standort) ============ */
+.panel{position:fixed;right:20px;top:66px;bottom:20px;width:404px;z-index:30;
+  display:flex;flex-direction:column;border-radius:24px;overflow:hidden;
+  background:var(--panel);backdrop-filter:blur(26px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.panel-head{padding:20px 22px 14px;border-bottom:1px solid var(--line);flex:none}
+.panel-scroll{flex:1;overflow-y:auto;padding:8px 16px 22px}
+.panel-scroll::-webkit-scrollbar{width:8px}
+.panel-scroll::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--text-dim);background:none;border:none;
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12px;padding:0 0 10px}
+.back:hover{color:var(--text)}
+.back .material-symbols-outlined{font-size:17px}
+.feed-title{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
+.feed-sub{font-size:12.5px;color:var(--text-dim)}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:999px;background:var(--accent);
+  margin-right:7px;box-shadow:0 0 0 4px var(--glow)}
+
+/* Bereichs-Chip im Panel-Kopf */
+.area-chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line-strong);
+  border-radius:13px;padding:8px 8px 8px 12px;margin:2px 0 10px}
+.area-chip .ac-ico{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;
+  background:var(--accent);color:var(--accent-ink)}
+.area-chip .ac-ico .material-symbols-outlined{font-size:16px}
+.area-chip .ac-txt{flex:1;min-width:0}
+.area-chip .ac-txt b{font-size:12.5px;font-weight:700;display:block;line-height:1.2}
+.area-chip .ac-txt small{font-size:11px;color:var(--text-faint)}
+.ac-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:transparent;
+  color:var(--text-dim);cursor:pointer;display:grid;place-items:center;flex:none;transition:.15s}
+.ac-btn:hover{color:var(--text);border-color:var(--line-strong);background:var(--card)}
+.ac-btn .material-symbols-outlined{font-size:17px}
+
+/* Klinikliste im Bereich */
+.kl-head{display:flex;align-items:center;justify-content:space-between;margin:6px 4px 6px}
+.kl-head .eyebrow{margin:0}
+.kl-list{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.kl-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;
+  background:none;cursor:pointer;padding:9px 10px;border-radius:11px;transition:.13s;color:inherit;font:inherit}
+.kl-row:hover{background:var(--card);border-color:var(--line)}
+.kl-row .kl-name{flex:1;min-width:0;overflow:hidden}
+.kl-row .kl-name b{font-size:13px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kl-row .kl-name small{font-size:11px;color:var(--text-faint)}
+.kl-row .kl-n{font-size:11px;font-weight:700;color:var(--accent-strong);background:var(--chip);
+  border:1px solid var(--line);border-radius:999px;padding:2px 8px;flex:none}
+.kl-row .material-symbols-outlined{font-size:16px;color:var(--text-faint);flex:none}
+.kl-rest{font-size:11px;color:var(--text-faint);padding:6px 10px 12px}
+.kl-feedhead{margin:14px 4px 6px}
+
+/* News-Karte */
+.news{display:block;width:100%;text-align:left;border:none;cursor:pointer;background:none;
+  padding:13px 12px;border-radius:14px;transition:.13s;border:1px solid transparent}
+.news:hover{background:var(--card);border-color:var(--line)}
+.news+.news{margin-top:2px}
+.news-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.loc-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--accent-strong);
+  max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc-chip .material-symbols-outlined{font-size:15px}
+.topic-tag{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--text-dim);background:var(--chip);border:1px solid var(--line);border-radius:999px;
+  padding:3px 9px;white-space:nowrap;flex:none}
+.news h4{font-size:14.5px;font-weight:600;line-height:1.32;letter-spacing:-.01em;color:var(--text)}
+.news-meta{margin-top:7px;font-size:11.5px;color:var(--text-faint);display:flex;align-items:center;gap:7px}
+.news-meta b{color:var(--text-dim);font-weight:600}
+.news-link{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;
+  letter-spacing:.02em;color:var(--accent-strong);text-decoration:none;border:1px solid var(--line);
+  border-radius:999px;padding:3px 9px;transition:.15s;flex:none}
+.news-link:hover{color:var(--accent-ink);background:var(--accent);border-color:transparent}
+.news-link .material-symbols-outlined{font-size:13px}
+.empty{padding:30px 14px;text-align:center;color:var(--text-faint);font-size:13px}
+
+/* Standort-Identitaet (kompakt) */
+.id-name{font-size:23px;font-weight:800;letter-spacing:-.025em;line-height:1.08;margin:8px 0 6px}
+.id-traeger{font-size:13px;color:var(--text-dim);display:flex;align-items:center;gap:6px}
+.id-traeger .material-symbols-outlined{font-size:16px;color:var(--text-faint)}
+.id-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pill{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-strong);
+  background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.section{margin-top:16px}
+.section>.eyebrow{margin-bottom:9px;display:block}
+
+/* ============ Mobile (vereinfacht: Panel als unteres Blatt) ============ */
+@media (max-width:768px){
+  .ctrls{left:12px;right:64px;top:12px;width:auto;max-width:none;max-height:33vh}
+  .theme-toggle{top:12px;right:12px;height:34px;padding:0 11px}
+  .filterbar{left:12px;right:12px;top:auto;bottom:calc(52vh + 10px)}
+  .panel{left:0;right:0;bottom:0;top:auto;width:auto;height:52vh;border-radius:20px 20px 0 0}
+}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<!-- Steuerkarte: Verhalten (Bestand vs. Bereichs-Filter) + zwei Kosmetik-Tweaks -->
+<div class="ctrls">
+  <div>
+    <div class="eyebrow">Karten-Frontend · Variante</div>
+    <h1 class="title">Cluster-Auswahl: Bereichs-Filter</h1>
+  </div>
+  <div class="lead">Klick auf einen Cluster friert seine Kliniken als <b>räumlichen Filter</b> ein —
+    der Feed rechts zeigt nur noch deren Meldungen. Kein vorgetäuschtes Regions-Dossier.</div>
+
+  <div class="tw-row">
+    <div class="ctrl-label">Verhalten beim Cluster-Klick</div>
+    <div class="seg" data-tw="mode">
+      <button data-val="zoom">Bestand · Zoom</button>
+      <button data-val="filter" class="on">Bereichs-Filter</button>
+    </div>
+    <div class="ctrl-label" style="letter-spacing:.04em;text-transform:none;color:var(--text-faint)">
+      <span class="chosen">✓ Gewählt: Bereichs-Filter</span>
+    </div>
+  </div>
+
+  <div class="divline"></div>
+
+  <div class="tw-row">
+    <div class="ctrl-label">Hervorhebung des Bereichs<span class="chosen">✓ Gewählt: Beide</span></div>
+    <div class="seg" data-tw="hl">
+      <button data-val="ring">Ring</button>
+      <button data-val="dim">Rest dimmen</button>
+      <button data-val="beide" class="on">Beide</button>
+    </div>
+  </div>
+
+  <div class="tw-row">
+    <div class="ctrl-label">Panel-Inhalt<span class="chosen">✓ Gewählt: Umschalter</span></div>
+    <div class="seg wrap" data-tw="panelMode">
+      <button data-val="feed">Nur Feed</button>
+      <button data-val="liste">Feed + Liste</button>
+      <button data-val="switch" class="on">Umschalter</button>
+      <button data-val="kliniken">Nur Kliniken</button>
+      <button data-val="gruppiert">Gruppiert</button>
+    </div>
+  </div>
+
+  <div class="divline"></div>
+  <div class="note">Zeitraum/Themen oben filtern <b>innerhalb</b> des Bereichs. Reinzoomen per
+    Scrollen, Doppelklick oder dem Lupen-Knopf am Chip; das <b>×</b> räumt den Bereich.
+    Eine neue Standort-Suche würde den Bereich aufheben (hier ohne Suchfeld).</div>
+  <a class="gal-link" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Zur Varianten-Galerie</a>
+</div>
+
+<button class="theme-toggle" id="themeToggle">
+  <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+  <span id="themeLabel">Dunkel</span>
+</button>
+
+<div class="filterbar" id="filterbar">
+  <div class="range" id="rangeSlider">
+    <span class="lead"><span class="material-symbols-outlined">schedule</span></span>
+    <span class="track">
+      <span class="thumb" id="rangeThumb"></span>
+      <span class="step" data-days="7">7 Tage</span>
+      <span class="step" data-days="30">30 Tage</span>
+      <span class="step on" data-days="0">Alle</span>
+    </span>
+  </div>
+  <div class="divider"></div>
+  <div id="topicChips"></div>
+</div>
+
+<section class="panel" id="panel">
+  <div class="panel-head" id="panelHead"></div>
+  <div class="panel-scroll" id="panelBody"></div>
+</section>
+
+<script>
+/* =====================================================================
+   Variante "Cluster-Auswahl: Bereichs-Filter".
+   Cluster-Klick friert die Leaves (standort_id-Set) des geklickten
+   Clusters als räumlichen Filter ein; der Feed rechts zeigt nur deren
+   Meldungen. Die Karte bleibt stehen, der Cluster wird hervorgehoben,
+   der Rest gedimmt. Encoding = Preset 1 der Hauptansicht.
+
+   Bewusste Prototyp-Vereinfachungen (Spec 2026-06-14):
+   - Solange ein Bereich eingefroren ist, wird die Cluster-Source NICHT
+     neu gebaut (Zeitraum/Themen filtern nur Feed + Zählung). Das hält die
+     cluster_id stabil, an der die Hervorhebung hängt — und unterstreicht
+     "eingefroren". Die Filter-auf-Cluster-Kopplung selbst ist in der
+     Hauptansicht entschieden, nicht Gegenstand dieser Variante.
+   - Teil-überlappende Fremd-Cluster beim manuellen Reinzoomen werden
+     nicht teil-hervorgehoben; die Mitglieder-Punkte schon (standort_id).
+   ===================================================================== */
+const TODAY=new Date(2026,5,13);
+const TOPICS=["Insolvenz","Investition","Trägerwechsel","Personal","Versorgung","Reform"];
+const SRC="kliniken";
+const FEED_LIMIT=60;
+
+/* ---- Cluster-Encoding: Preset 1, fest eingebacken (wie hauptansicht.html) ---- */
+const STOPS_SUM=[1,5,15,35,70];
+const STOPS_PT =[1,2,4,6,8];
+const CLUSTER_RADIUS=50, CLUSTER_MAXZOOM=10;
+const R_MIN=10,R_MAX=40,SIZE_GAMMA=0.765,SIZE_VMAX=90;
+const CL_PAL={
+  dunkel:{ramp:["#9aa0aa","#284598","#3258bc","#4579db","#5d9af1"],
+          halo:"#ffffff",haloOp:0.5,stroke:"#ffffff",strokeW:0,strokeWPt:0,text:"#ffffff",textHalo:"rgba(0,0,0,0.35)"},
+  hell:{ramp:["#aab2c0","#7ba0db","#4e7fd2","#2d5cbd","#193f8e"],
+        halo:"#1b2330",haloOp:0,stroke:"rgba(20,30,45,0.55)",strokeW:1.4,strokeWPt:1,text:"#ffffff",textHalo:"rgba(0,0,0,0.30)"},
+};
+let THEME="dunkel";
+const pal=()=>CL_PAL[THEME];
+const ACCENT=()=>THEME==="hell"?"#2f6fb0":"#a9c6e8";
+
+/* ============ State ============ */
+const state={
+  selectedId:null,
+  rangeDays:0,
+  topics:new Set(),
+  mode:"filter",      // filter (gewählt) | zoom (Bestand)
+  hl:"beide",         // ring | dim | beide
+  panelMode:"switch", // GEWÄHLT (2026-06-14): Umschalter — Endnutzer wählt im Panel selbst zwischen
+                      // Feed und Kliniken. Alternativen bleiben umschaltbar: feed | liste | kliniken | gruppiert
+  bereichTab:"feed",  // nur für panelMode "switch": feed | kliniken (Endnutzer-Wahl im Panel)
+  frozen:null,        // {clusterId, center:[lng,lat], ids:Set<standort_id>}
+};
+
+/* ============ Daten ============ */
+let DATA=null, FEATS=[];
+const byId=new Map();
+const fmtNum=n=>(n==null?"–":Number(n).toLocaleString("de-DE"));
+const fmtDate=d=>new Date(d).toLocaleDateString("de-DE",{day:"2-digit",month:"short",year:"numeric"});
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ============ Filter-Helfer (identisch zur Hauptansicht) ============ */
+function daysAgo(iso){return Math.floor((TODAY-new Date(iso))/86400000);}
+function inRange(iso){return state.rangeDays===0 || daysAgo(iso)<=state.rangeDays;}
+function topicMatch(topics){return state.topics.size===0 || (topics||[]).some(t=>state.topics.has(t));}
+function devVisible(d){return inRange(d.end)&&topicMatch(d.topics);}
+function countDevs(f){let n=0;const ds=f.properties.developments||[];for(const d of ds)if(devVisible(d))n++;return n;}
+const rangeLabel=()=>({7:"den letzten 7 Tagen",30:"den letzten 30 Tagen",0:"gesamt"}[state.rangeDays]);
+
+/* ============ Karte ============ */
+const map=new maplibregl.Map({
+  container:"map",style:MAP_STYLE_DUNKEL,center:[10.3,51.15],zoom:5.45,minZoom:4.3,maxZoom:16,
+  attributionControl:{compact:true}
+});
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),"bottom-right");
+
+function currentCollection(){
+  FEATS.forEach(f=>{f.properties.entFiltered=countDevs(f);});
+  return {type:"FeatureCollection",features:FEATS};
+}
+function rebuildSource(){const s=map.getSource(SRC);if(s)s.setData(currentCollection());}
+
+function clusterRadiusExpr(extra){
+  const norm=["max",0,["min",1,["/",["-",["get","ent"],1],SIZE_VMAX-1]]];
+  return ["+",R_MIN+extra,["*",R_MAX-R_MIN,["^",norm,SIZE_GAMMA]]];
+}
+function rampExpr(value,stops,palette){
+  const e=["interpolate",["linear"],value];
+  for(let i=0;i<stops.length;i++)e.push(stops[i],palette[i]);
+  return e;
+}
+function colorExpr(zeroTest,value,stops,palette){
+  return ["case",zeroTest,palette[0],rampExpr(value,stops,palette)];
+}
+
+function removeClinicLayers(){
+  ["cluster-halo","clusters","cluster-active","cluster-count","points-halo","points","points-active"]
+    .forEach(id=>{if(map.getLayer(id))map.removeLayer(id);});
+  if(map.getSource(SRC))map.removeSource(SRC);
+}
+function addClinicLayers(){
+  removeClinicLayers();
+  const P=pal();
+  map.addSource(SRC,{type:"geojson",data:currentCollection(),cluster:true,
+    clusterRadius:CLUSTER_RADIUS,clusterMaxZoom:CLUSTER_MAXZOOM,
+    clusterProperties:{ent:["+",["get","entFiltered"]]}});
+
+  const clusterShown=["all",["has","point_count"],[">",["get","ent"],0]];
+  map.addLayer({id:"cluster-halo",type:"circle",source:SRC,filter:clusterShown,paint:{
+    "circle-color":P.halo,"circle-radius":clusterRadiusExpr(5),"circle-blur":0.55,"circle-opacity":P.haloOp}});
+  map.addLayer({id:"clusters",type:"circle",source:SRC,filter:clusterShown,paint:{
+    "circle-color":colorExpr(["==",["get","ent"],0],["get","ent"],STOPS_SUM,P.ramp),
+    "circle-radius":clusterRadiusExpr(0),"circle-opacity":0.95,
+    "circle-stroke-width":P.strokeW,"circle-stroke-color":P.stroke}});
+  // Hervorhebungs-Ring für den aktiven Cluster (Filter wird in applyHighlight gesetzt).
+  map.addLayer({id:"cluster-active",type:"circle",source:SRC,filter:["==",["get","cluster_id"],-1],
+    layout:{visibility:"none"},paint:{
+    "circle-color":"rgba(0,0,0,0)","circle-radius":clusterRadiusExpr(3),
+    "circle-stroke-width":3,"circle-stroke-color":ACCENT()}});
+  map.addLayer({id:"cluster-count",type:"symbol",source:SRC,filter:clusterShown,layout:{
+    "text-field":["to-string",["get","ent"]],"text-font":["Noto Sans Bold"],"text-size":12,"text-allow-overlap":true},
+    paint:{"text-color":P.text,"text-halo-color":P.textHalo,"text-halo-width":1}});
+  const single=["!",["has","point_count"]];
+  map.addLayer({id:"points-halo",type:"circle",source:SRC,filter:single,paint:{
+    "circle-color":P.halo,"circle-radius":9,"circle-blur":0.6,"circle-opacity":P.haloOp}});
+  map.addLayer({id:"points",type:"circle",source:SRC,filter:single,paint:{
+    "circle-color":colorExpr(["==",["get","entFiltered"],0],["get","entFiltered"],STOPS_PT,P.ramp),
+    "circle-radius":5,"circle-opacity":0.95,"circle-stroke-width":P.strokeWPt,"circle-stroke-color":P.stroke}});
+  // Hervorhebungs-Ring für Mitglieder-Punkte (greift beim Reinzoomen, wenn Cluster zerfällt).
+  map.addLayer({id:"points-active",type:"circle",source:SRC,filter:["in",["get","standort_id"],["literal",["__none__"]]],
+    layout:{visibility:"none"},paint:{
+    "circle-color":"rgba(0,0,0,0)","circle-radius":8,"circle-stroke-width":2.4,"circle-stroke-color":ACCENT()}});
+
+  applyHighlight();
+}
+
+/* Hervorhebung des eingefrorenen Bereichs auf der Karte. */
+function setVis(layer,v){if(map.getLayer(layer))map.setLayoutProperty(layer,"visibility",v);}
+function applyHighlight(){
+  if(!map.getLayer("clusters"))return;
+  const fz=state.frozen;
+  if(!fz){
+    map.setPaintProperty("clusters","circle-opacity",0.95);
+    map.setPaintProperty("points","circle-opacity",0.95);
+    map.setPaintProperty("cluster-count","text-opacity",1);
+    setVis("cluster-active","none");setVis("points-active","none");
+    return;
+  }
+  const ring=state.hl==="ring"||state.hl==="beide";
+  const dim =state.hl==="dim" ||state.hl==="beide";
+  const idsArr=[...fz.ids];
+  const memberPt=["in",["get","standort_id"],["literal",idsArr]];
+  const activeCl=["==",["get","cluster_id"],fz.clusterId];
+  const D=0.16;
+  map.setPaintProperty("clusters","circle-opacity",dim?["case",activeCl,0.95,D]:0.95);
+  map.setPaintProperty("points","circle-opacity",dim?["case",memberPt,0.95,D]:0.95);
+  map.setPaintProperty("cluster-count","text-opacity",dim?["case",activeCl,1,0.28]:1);
+  map.setPaintProperty("cluster-active","circle-stroke-color",ACCENT());
+  map.setPaintProperty("points-active","circle-stroke-color",ACCENT());
+  map.setFilter("cluster-active",activeCl);
+  map.setFilter("points-active",memberPt);
+  setVis("cluster-active",ring?"visible":"none");
+  setVis("points-active",ring?"visible":"none");
+}
+
+/* ============ Cluster-/Punkt-Klick ============ */
+let freezeTimer=null;
+map.on("click","clusters",e=>{
+  const f=map.queryRenderedFeatures(e.point,{layers:["clusters"]})[0];if(!f)return;
+  if(state.mode==="zoom"){zoomCluster(f);return;}
+  clearTimeout(freezeTimer);
+  const cid=f.properties.cluster_id, center=f.geometry.coordinates.slice(), pc=f.properties.point_count;
+  // kleiner Debounce: ein Doppelklick (Zoom) soll nicht zugleich einfrieren.
+  freezeTimer=setTimeout(()=>freezeCluster(cid,center,pc),240);
+});
+map.on("dblclick",()=>{clearTimeout(freezeTimer);});
+map.on("click","points",e=>{const id=e.features[0].properties.standort_id;if(id)selectLocation(id);});
+["clusters","points"].forEach(l=>{
+  map.on("mouseenter",l,()=>{map.getCanvas().style.cursor="pointer";});
+  map.on("mouseleave",l,()=>{map.getCanvas().style.cursor="";});
+});
+
+function zoomCluster(f){
+  map.getSource(SRC).getClusterExpansionZoom(f.properties.cluster_id).then(z=>{
+    map.easeTo({center:f.geometry.coordinates,zoom:z,duration:500});
+  });
+}
+function freezeCluster(cid,center,pc){
+  map.getSource(SRC).getClusterLeaves(cid,pc,0).then(leaves=>{
+    const ids=new Set(leaves.map(l=>l.properties.standort_id).filter(Boolean));
+    state.frozen={clusterId:cid,center,ids};
+    state.selectedId=null;
+    state.bereichTab="feed";   // Umschalter-Variante startet beim Feed
+    applyHighlight();
+    renderPanel();
+  }).catch(()=>{});
+}
+function clearBereich(){state.frozen=null;state.selectedId=null;applyHighlight();renderPanel();}
+function zoomToBereich(){
+  if(!state.frozen)return;
+  map.getSource(SRC).getClusterExpansionZoom(state.frozen.clusterId).then(z=>{
+    map.easeTo({center:state.frozen.center,zoom:z,duration:500});
+  }).catch(()=>{});
+}
+
+/* ============ Feed-Bausteine ============ */
+function frozenFeats(){return state.frozen?[...state.frozen.ids].map(id=>byId.get(id)).filter(Boolean):[];}
+function buildFeed(feats){
+  const out=[];
+  feats.forEach(f=>{
+    (f.properties.developments||[]).forEach(d=>{
+      if(!topicMatch(d.topics))return;
+      d.items.forEach(m=>{if(inRange(m.datum))out.push({...m,topics:d.topics,loc:f});});
+    });
+  });
+  out.sort((a,b)=>b.datum.localeCompare(a.datum));
+  return out;
+}
+function newsCard(m,withLoc){
+  const loc=m.loc;const topic=(m.topics&&m.topics[0])||"Unkategorisiert";
+  return `<div class="news" data-loc="${withLoc&&loc?esc(loc.properties.standort_id):""}" role="button" tabindex="0">
+    <div class="news-top">
+      ${withLoc&&loc?`<span class="loc-chip"><span class="material-symbols-outlined">location_on</span>${esc(loc.properties.name)}</span>`:`<span></span>`}
+      <span class="topic-tag">${esc(topic)}</span>
+    </div>
+    <h4>${esc(m.titel)}</h4>
+    <div class="news-meta"><b>${esc(m.quelle)}</b> · ${fmtDate(m.datum)}
+      ${m.url?`<a class="news-link" href="${esc(m.url)}" target="_blank" rel="noopener" aria-label="Artikel öffnen">Artikel<span class="material-symbols-outlined">north_east</span></a>`:""}
+    </div>
+  </div>`;
+}
+function wireNewsCards(){
+  body.querySelectorAll(".news").forEach(b=>{
+    b.addEventListener("click",e=>{if(e.target.closest("a"))return;if(b.dataset.loc)selectLocation(b.dataset.loc);});
+    b.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&b.dataset.loc){e.preventDefault();selectLocation(b.dataset.loc);}});
+  });
+}
+
+const head=document.getElementById("panelHead");
+const body=document.getElementById("panelBody");
+
+/* Globaler Feed (alle Standorte) */
+function renderGlobal(){
+  const items=buildFeed(FEATS);const feed=items.slice(0,FEED_LIMIT);
+  const locCount=new Set(items.map(m=>m.loc.properties.standort_id)).size;
+  head.innerHTML=`
+    <div class="eyebrow">Marktbeobachtung</div>
+    <h1 class="feed-title">Aktuelle Meldungen</h1>
+    <div class="feed-sub"><span class="live-dot"></span>${fmtNum(items.length)} Meldungen aus ${rangeLabel()} · ${fmtNum(locCount)} Standorte</div>`;
+  body.innerHTML=feed.length
+    ? feed.map(m=>newsCard(m,true)).join("")+
+      (items.length>feed.length?`<div class="empty">+ ${fmtNum(items.length-feed.length)} weitere Meldungen — Zeitraum oder Thema eingrenzen, oder einen Cluster wählen.</div>`:"")
+    : `<div class="empty">Keine Meldungen im gewählten Zeitraum oder Filter.</div>`;
+  wireNewsCards();
+}
+
+/* Bereichs-Daten: Meldungen je Klinik gruppiert, nach Aktivität sortiert. */
+function bereichData(){
+  const feats=frozenFeats();
+  const items=buildFeed(feats);
+  const perClinic=new Map();   // standort_id -> {f, items:[]}
+  items.forEach(m=>{const id=m.loc.properties.standort_id;
+    if(!perClinic.has(id))perClinic.set(id,{f:m.loc,items:[]});
+    perClinic.get(id).items.push(m);});
+  const order=[...perClinic.values()].sort((a,b)=>b.items.length-a.items.length);
+  return {feats,items,order,X:order.length,Y:items.length,total:feats.length};
+}
+function noNewsRow(){return `<div class="kl-rest">Keine Klinik im Bereich hat Meldungen im gewählten Zeitraum/Thema.</div>`;}
+function restNote(d){return d.total-d.X>0?`<div class="kl-rest">+ ${fmtNum(d.total-d.X)} weitere Standorte im Bereich ohne Meldungen im Zeitraum.</div>`:"";}
+function klinikListHTML(order){
+  return order.map(g=>{const p=g.f.properties;
+    return `<button class="kl-row" data-loc="${esc(p.standort_id)}">
+      <span class="kl-name"><b>${esc(p.name)}</b><small>${esc([p.traeger,p.city].filter(Boolean).join(" · "))}</small></span>
+      <span class="kl-n">${g.items.length}</span>
+      <span class="material-symbols-outlined">chevron_right</span>
+    </button>`;}).join("");
+}
+function feedHTML(items){
+  const feed=items.slice(0,FEED_LIMIT);
+  if(!feed.length)return `<div class="empty">Keine Meldungen in diesem Bereich im gewählten Zeitraum/Thema.</div>`;
+  return feed.map(m=>newsCard(m,true)).join("")+
+    (items.length>feed.length?`<div class="empty">+ ${fmtNum(items.length-feed.length)} weitere Meldungen im Bereich.</div>`:"");
+}
+/* Gruppiert: je Klinik ein Kopf + ihre Meldungen darunter (DOM-leicht via FEED_LIMIT-Deckel). */
+function gruppiertHTML(order){
+  if(!order.length)return noNewsRow();
+  let count=0, html="";
+  for(const g of order){
+    if(count>=FEED_LIMIT)break;
+    const p=g.f.properties;
+    const its=g.items.slice(0,Math.max(1,FEED_LIMIT-count));count+=its.length;
+    html+=`<div class="grp">
+      <button class="kl-row grp-head" data-loc="${esc(p.standort_id)}">
+        <span class="kl-name"><b>${esc(p.name)}</b><small>${esc([p.traeger,p.city].filter(Boolean).join(" · "))}</small></span>
+        <span class="kl-n">${g.items.length}</span>
+        <span class="material-symbols-outlined">chevron_right</span>
+      </button>
+      ${its.map(m=>newsCard(m,false)).join("")}
+      ${g.items.length>its.length?`<div class="kl-rest">+ ${fmtNum(g.items.length-its.length)} weitere Meldungen dieser Klinik</div>`:""}
+    </div>`;
+  }
+  return html;
+}
+
+/* Bereichs-Feed (eingefrorener Cluster) — 5 Panel-Inhalt-Varianten. */
+function renderBereich(){
+  const d=bereichData();
+  head.innerHTML=`
+    <div class="area-chip">
+      <span class="ac-ico"><span class="material-symbols-outlined">lasso_select</span></span>
+      <span class="ac-txt"><b>Ausgewählter Bereich</b><small>${fmtNum(d.X)} Standorte · ${fmtNum(d.Y)} Meldungen · ${rangeLabel()}</small></span>
+      <button class="ac-btn" id="acZoom" title="In den Bereich zoomen" aria-label="In den Bereich zoomen"><span class="material-symbols-outlined">zoom_in</span></button>
+      <button class="ac-btn" id="acClose" title="Bereich aufheben" aria-label="Bereich aufheben"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <div class="feed-sub" style="padding-left:2px">${fmtNum(d.total)} Kliniken im Cluster · ${fmtNum(d.total-d.X)} ohne Meldungen im Zeitraum</div>`;
+
+  const klinikenBlock=()=>`<div class="kl-list">${d.order.length?klinikListHTML(d.order):noNewsRow()}</div>`+restNote(d);
+  let html="";
+  switch(state.panelMode){
+    case "feed":      // 1 · nur der gebündelte Feed
+      html=feedHTML(d.items);
+      break;
+    case "liste":     // 2 · Klinikliste oben, dann Feed
+      html=`<div class="kl-head"><span class="eyebrow">Kliniken mit Meldungen</span></div>`+klinikenBlock();
+      if(d.items.length)html+=`<div class="kl-feedhead"><span class="eyebrow">Gebündelter Feed</span></div>`+feedHTML(d.items);
+      break;
+    case "switch":{   // 3 · GEWÄHLT (2026-06-14): Endnutzer wählt oben selbst zwischen Feed und Kliniken
+      const tab=state.bereichTab||"feed";
+      html=`<div class="subtabs" id="bereichTabs">
+          <button data-tab="feed" class="${tab==="feed"?"on":""}">Gebündelter Feed</button>
+          <button data-tab="kliniken" class="${tab==="kliniken"?"on":""}">Kliniken (${fmtNum(d.X)})</button>
+        </div>`;
+      html+= tab==="feed" ? feedHTML(d.items) : klinikenBlock();
+      break;
+    }
+    case "kliniken":  // 4 · nur die Klinikliste (Drill-in für Meldungen)
+      html=`<div class="kl-head"><span class="eyebrow">Kliniken im Bereich</span></div>`+klinikenBlock();
+      break;
+    case "gruppiert": // 5 · Meldungen je Klinik gebündelt
+      html=gruppiertHTML(d.order)+restNote(d);
+      break;
+  }
+  body.innerHTML=html;
+
+  document.getElementById("acClose").addEventListener("click",clearBereich);
+  document.getElementById("acZoom").addEventListener("click",zoomToBereich);
+  body.querySelectorAll(".kl-row").forEach(b=>b.addEventListener("click",()=>selectLocation(b.dataset.loc)));
+  const tabs=document.getElementById("bereichTabs");
+  if(tabs)tabs.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{state.bereichTab=b.dataset.tab;renderBereich();}));
+  wireNewsCards();
+}
+
+/* Standort-Panel (kompakt) */
+function notfallLabel(n){return {0:"Keine Notfallstufe",1:"Basisnotfall",2:"Erweitert (St. 2)",3:"Umfassend (St. 3)",9:"Spezialversorgung"}[n]||"Notfallstufe k. A.";}
+function renderStandort(f){
+  const p=f.properties;
+  const items=buildFeed([f]);
+  const backLabel=state.frozen?"Zurück zum Bereich":"Zurück zum Feed";
+  const pills=[];
+  if(p.beds)pills.push(`${fmtNum(p.beds)} Betten`);
+  pills.push(notfallLabel(p.notfall));
+  if(p.faelle)pills.push(`${fmtNum(p.faelle)} Fälle`);
+  head.innerHTML=`
+    <button class="back" id="backBtn"><span class="material-symbols-outlined">arrow_back</span>${backLabel}</button>
+    <div class="eyebrow">${esc(p.region||"Standort")}</div>
+    <h1 class="id-name">${esc(p.name)}</h1>
+    <div class="id-traeger"><span class="material-symbols-outlined">apartment</span>${esc([p.traeger,p.city].filter(Boolean).join(" · "))}</div>
+    <div class="id-chips">${pills.map(t=>`<span class="pill">${esc(t)}</span>`).join("")}</div>`;
+  body.innerHTML=`<div class="section"><span class="eyebrow">Meldungen · ${rangeLabel()}</span></div>`+
+    (items.length?items.map(m=>newsCard(m,false)).join(""):`<div class="empty">Keine Meldungen im gewählten Zeitraum/Thema.</div>`);
+  document.getElementById("backBtn").addEventListener("click",()=>{state.selectedId=null;renderPanel();});
+  wireNewsCards();
+}
+
+function renderPanel(){
+  if(state.selectedId&&byId.has(state.selectedId))renderStandort(byId.get(state.selectedId));
+  else if(state.frozen)renderBereich();
+  else renderGlobal();
+}
+
+/* ============ Aktionen ============ */
+function selectLocation(id){
+  if(!id||!byId.has(id))return;
+  state.selectedId=id;renderPanel();
+  const f=byId.get(id);
+  map.flyTo({center:f.geometry.coordinates,zoom:Math.max(map.getZoom(),11),speed:0.9,curve:1.5,
+    padding:{right:430,top:40,bottom:40,left:0}});
+}
+function afterFilterChange(){
+  if(state.frozen){renderPanel();}   // Source eingefroren: nur Feed/Zählung neu
+  else{rebuildSource();renderPanel();}
+}
+function setRange(days){
+  state.rangeDays=days;
+  document.querySelectorAll("#rangeSlider .step").forEach(s=>s.classList.toggle("on",+s.dataset.days===days));
+  placeThumb();afterFilterChange();
+}
+function toggleTopic(t){
+  state.topics.has(t)?state.topics.delete(t):state.topics.add(t);
+  document.querySelectorAll("#topicChips .chip").forEach(c=>c.classList.toggle("on",state.topics.has(c.dataset.topic)));
+  afterFilterChange();
+}
+
+/* ============ Varianten-Steuerung (Verhalten + Tweaks) ============ */
+document.querySelectorAll('.seg[data-tw]').forEach(group=>{
+  group.addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
+    group.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    const key=group.dataset.tw, val=b.dataset.val;
+    if(key==="mode"){
+      state.mode=val;
+      if(val==="zoom"){state.frozen=null;state.selectedId=null;applyHighlight();}
+      renderPanel();
+    }else if(key==="hl"){state.hl=val;applyHighlight();}
+    else if(key==="panelMode"){state.panelMode=val;renderPanel();}
+  });
+});
+
+/* ============ Zeitraum-Slider ============ */
+function placeThumb(){
+  const track=document.querySelector("#rangeSlider .track");
+  const on=document.querySelector("#rangeSlider .step.on");const thumb=document.getElementById("rangeThumb");
+  if(!track||!on||!thumb)return;
+  thumb.style.left=(on.offsetLeft)+"px";thumb.style.width=(on.offsetWidth)+"px";
+}
+document.querySelectorAll("#rangeSlider .step").forEach(s=>s.addEventListener("click",()=>setRange(+s.dataset.days)));
+
+/* ============ Themen-Chips ============ */
+(function initTopics(){
+  const tc=document.getElementById("topicChips");
+  tc.innerHTML=TOPICS.map(t=>`<button class="chip" data-topic="${esc(t)}">${esc(t)}</button>`).join("");
+  tc.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>toggleTopic(c.dataset.topic)));
+})();
+
+/* ============ Theme ============ */
+function setTheme(t){
+  THEME=t;
+  document.documentElement.className="theme-"+t;
+  document.getElementById("themeIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("themeLabel").textContent=t==="hell"?"Hell":"Dunkel";
+  map.setStyle(t==="hell"?MAP_STYLE_HELL:MAP_STYLE_DUNKEL);
+  const reattach=()=>{if(map.isStyleLoaded()){if(DATA)addClinicLayers();}else{map.once("styledata",reattach);}};
+  map.once("styledata",reattach);
+}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  setTheme(document.documentElement.classList.contains("theme-hell")?"dunkel":"hell");
+});
+
+/* ============ Start ============ */
+let started=false;
+async function start(){
+  if(started)return;started=true;
+  DATA=await fetch("../data/kliniken.geojson",{cache:"no-store"}).then(r=>r.json());
+  FEATS=DATA.features;
+  FEATS.forEach(f=>{
+    if(f.properties.entwicklungen==null)f.properties.entwicklungen=0;
+    if(!f.properties.developments)f.properties.developments=[];
+    byId.set(f.properties.standort_id,f);
+  });
+  addClinicLayers();
+  placeThumb();
+  renderPanel();
+}
+window.addEventListener("resize",placeThumb);
+if(map.isStyleLoaded())start();
+else map.on("load",start);
+</script>
+</body>
+</html>

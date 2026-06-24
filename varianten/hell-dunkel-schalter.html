@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hell/Dunkel-Schalter — Varianten (Prototyp)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);
+  background:var(--bg);transition:background .4s ease,color .4s ease;
+}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:880px;margin:0 auto;padding:52px 24px 90px}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin-bottom:10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:640px;margin:0}
+.lede .hint{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-size:12.5px;
+  font-weight:600;color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:7px 13px}
+.lede .hint .material-symbols-outlined{font-size:17px;color:var(--accent)}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+
+/* ============ Varianten-Karte ============ */
+.variant{background:var(--panel-solid);border:1px solid var(--line);border-radius:20px;
+  padding:22px 24px;margin-top:18px;box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease}
+.variant .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.variant h3{font-size:16.5px;font-weight:700;margin:11px 0 5px}
+.variant p{font-size:13px;color:var(--text-dim);margin:0 0 18px;line-height:1.55;max-width:560px}
+.variant.is-chosen{border-color:var(--ok)}
+.variant .tag.win{background:var(--ok);color:var(--ok-ink);border-color:transparent}
+.variant .tag.win .material-symbols-outlined{font-size:13px;vertical-align:-2px;margin-right:2px}
+
+/* Mock-Header, damit der Schalter wie im echten Kontext rechts oben sitzt */
+.mockbar{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 16px;transition:background .4s ease}
+.mockbar .fake{display:flex;align-items:center;gap:9px;color:var(--text-faint);font-size:12.5px;font-weight:600}
+.mockbar .fake .dot{width:24px;height:24px;border-radius:7px;background:var(--accent);
+  display:grid;place-items:center;color:var(--accent-ink)}
+.mockbar .fake .dot .material-symbols-outlined{font-size:15px}
+
+/* ===== Variante A — Icon-Button (Bestand, identisch zu hauptansicht.html) ===== */
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);
+  color:var(--text);cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* ===== Variante B — Schieberegler, kompakt (Sonne/Mond) ===== */
+.switch{position:relative;width:66px;height:34px;flex:none;border-radius:999px;border:1px solid var(--line);
+  background:var(--chip-2);cursor:pointer;padding:0;transition:background .25s,border-color .15s}
+.switch:hover{border-color:var(--line-strong)}
+.switch .end{position:absolute;top:50%;transform:translateY(-50%);font-size:15px;color:var(--text-faint);
+  pointer-events:none;transition:color .25s,opacity .25s}
+.switch .end.sun{left:9px}
+.switch .end.moon{right:9px}
+.switch .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:999px;
+  background:var(--accent);box-shadow:0 2px 7px rgba(0,0,0,.35);
+  transition:transform .27s cubic-bezier(.4,.05,.2,1),background .25s}
+html.theme-dunkel .switch .knob{transform:translateX(32px)}
+html.theme-hell   .switch .knob{transform:translateX(0)}
+/* aktive Seite kraeftiger hervorheben */
+html.theme-hell   .switch .end.sun {color:var(--accent);opacity:.0}
+html.theme-dunkel .switch .end.moon{color:var(--accent);opacity:.0}
+
+/* ===== Variante C — Schieberegler mit Beschriftung (Segmented) ===== */
+.seg{position:relative;display:inline-flex;height:36px;border-radius:999px;border:1px solid var(--line);
+  background:var(--chip-2);cursor:pointer;padding:3px;font-family:'Inter';font-weight:600;font-size:12.5px;
+  user-select:none;transition:background .25s,border-color .15s}
+.seg:hover{border-color:var(--line-strong)}
+.seg .opt{position:relative;z-index:1;display:flex;align-items:center;gap:6px;padding:0 16px;border-radius:999px;
+  color:var(--text-dim);transition:color .22s;white-space:nowrap}
+.seg .opt .material-symbols-outlined{font-size:16px}
+.seg .opt.on{color:var(--accent-ink)}
+.seg .thumb{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:0;border-radius:999px;
+  background:var(--accent);box-shadow:0 2px 7px rgba(0,0,0,.30);
+  transition:left .27s cubic-bezier(.4,.05,.2,1),width .27s cubic-bezier(.4,.05,.2,1),background .25s}
+
+.foot{margin-top:34px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="lede">
+    <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+    <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Komponenten-Varianten</div>
+    <h1 style="margin-top:10px">Hell/Dunkel-Schalter</h1>
+    <p><b>Gewählt ist Variante A</b> (Icon-Button, Bestand) — der Theme-Umschalter aus
+       <code style="font-family:ui-monospace,monospace;font-size:13px">hauptansicht.html</code>.
+       Die Schieberegler-Entwuerfe bleiben als Alternative erhalten. Jeder Schalter steuert das Theme der
+       ganzen Seite, damit die Wirkung direkt sichtbar ist.</p>
+    <span class="hint"><span class="material-symbols-outlined">touch_app</span>Beliebigen Schalter umlegen — alle bleiben synchron.</span>
+  </div>
+
+  <!-- Variante A -->
+  <div class="variant is-chosen">
+    <span class="tag win"><span class="material-symbols-outlined">check_circle</span>Variante A · Bestand · Gewählt</span>
+    <h3>Icon-Button mit Beschriftung</h3>
+    <p>Die aktuell in der Hauptansicht verbaute Version: ein Pillen-Button, der Icon und Klartext
+       („Hell“ / „Dunkel“) zeigt und bei Klick umschaltet. Eindeutig beschriftet, aber breit.</p>
+    <div class="mockbar">
+      <div class="fake"><span class="dot"><span class="material-symbols-outlined">monitor_heart</span></span>Klinikpuls</div>
+      <button class="theme-toggle" id="vaBtn">
+        <span class="material-symbols-outlined" id="vaIcon">dark_mode</span>
+        <span id="vaLabel">Dunkel</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Variante B -->
+  <div class="variant">
+    <span class="tag">Variante B · neu</span>
+    <h3>Schieberegler, kompakt</h3>
+    <p>Klassischer Kippschalter: der Knopf gleitet zwischen Sonne (links, hell) und Mond (rechts, dunkel).
+       Sehr platzsparend und sofort als Schalter erkennbar — ohne Textbeschriftung.</p>
+    <div class="mockbar">
+      <div class="fake"><span class="dot"><span class="material-symbols-outlined">monitor_heart</span></span>Klinikpuls</div>
+      <button class="switch" id="vbSwitch" role="switch" aria-label="Hell/Dunkel umschalten">
+        <span class="end sun material-symbols-outlined">light_mode</span>
+        <span class="end moon material-symbols-outlined">dark_mode</span>
+        <span class="knob"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Variante C -->
+  <div class="variant">
+    <span class="tag">Variante C · neu</span>
+    <h3>Schieberegler mit Beschriftung</h3>
+    <p>Segment-Schalter: der gleitende Regler hebt die aktive Seite hervor, beide Optionen bleiben
+       als „Hell“ und „Dunkel“ beschriftet sichtbar. Verbindet die Klarheit von Variante A mit der
+       Schieber-Mechanik von Variante B.</p>
+    <div class="mockbar">
+      <div class="fake"><span class="dot"><span class="material-symbols-outlined">monitor_heart</span></span>Klinikpuls</div>
+      <div class="seg" id="vcSeg" role="group" aria-label="Theme waehlen">
+        <span class="thumb" id="vcThumb"></span>
+        <span class="opt" data-theme="hell"><span class="material-symbols-outlined">light_mode</span>Hell</span>
+        <span class="opt" data-theme="dunkel"><span class="material-symbols-outlined">dark_mode</span>Dunkel</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    Diese Seite ist ein Varianten-Schaufenster, kein Produktcode. Wird eine Variante gewaehlt,
+    wandert sie als gezielter Tweak in <code>hauptansicht.html</code> (Markup im Header + ggf.
+    <code>setTheme()</code>). Stand: 2026-06-14.
+  </div>
+
+</div>
+
+<script>
+/* Alle Schalter steuern dasselbe globale Theme und bleiben synchron. */
+function currentTheme(){return document.documentElement.classList.contains("theme-hell")?"hell":"dunkel";}
+
+function syncAll(){
+  const t=currentTheme();
+  // Variante A
+  document.getElementById("vaIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("vaLabel").textContent=t==="hell"?"Hell":"Dunkel";
+  document.getElementById("vbSwitch").setAttribute("aria-checked",t==="dunkel");
+  // Variante C: Thumb auf das aktive Segment legen
+  const seg=document.getElementById("vcSeg");
+  const thumb=document.getElementById("vcThumb");
+  let active=null;
+  seg.querySelectorAll(".opt").forEach(o=>{
+    const on=o.dataset.theme===t;
+    o.classList.toggle("on",on);
+    if(on)active=o;
+  });
+  if(active){thumb.style.left=active.offsetLeft+"px";thumb.style.width=active.offsetWidth+"px";}
+}
+
+function setTheme(t){
+  document.documentElement.className="theme-"+t;
+  syncAll();
+}
+function toggleTheme(){ setTheme(currentTheme()==="hell"?"dunkel":"hell"); }
+
+document.getElementById("vaBtn").addEventListener("click",toggleTheme);
+document.getElementById("vbSwitch").addEventListener("click",toggleTheme);
+document.getElementById("vcSeg").querySelectorAll(".opt").forEach(o=>{
+  o.addEventListener("click",()=>setTheme(o.dataset.theme));
+});
+
+/* Initial: Thumb erst nach Font-Load korrekt vermessen */
+syncAll();
+window.addEventListener("load",syncAll);
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(syncAll);}
+window.addEventListener("resize",syncAll);
+</script>
+</body>
+</html>

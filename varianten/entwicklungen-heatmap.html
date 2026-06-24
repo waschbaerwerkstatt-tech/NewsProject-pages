@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Klinikpuls — Entwicklungen als Dichtefläche (Prototyp)</title>
+
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<!-- Basiskarten-Stile (MAP_STYLE_DUNKEL / _HELL) aus dem Haupt-Prototyp wiederverwenden -->
+<script src="../styles.js"></script>
+
+<style>
+:root{
+  --bg:#0e0f12; --panel:rgba(22,23,28,0.86); --panel-solid:#16171c;
+  --line:rgba(255,255,255,0.10); --text:#e9e9ef; --text-dim:#a7a8b2; --text-faint:#6f707b;
+  --accent:#8ab0d9; --accent-strong:#a9c6e8; --accent-ink:#0b1622;
+  --shadow:0 10px 34px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg)}
+#map{position:absolute;inset:0}
+.maplibregl-ctrl-attrib{font-size:10px;background:transparent!important}
+.theme-dunkel .maplibregl-ctrl-attrib a{color:var(--text-faint)}
+
+/* ── Info-/Steuerpanel ── */
+.panel{position:fixed;top:16px;left:16px;z-index:30;width:300px;max-width:calc(100vw - 32px);
+  background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:16px 16px 14px;display:flex;flex-direction:column;gap:12px}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+.title{font-size:17px;font-weight:700;line-height:1.2;margin:2px 0 0}
+.count{font-size:12.5px;color:var(--text-dim)}
+.count b{color:var(--accent-strong);font-weight:700}
+.note{font-size:11.5px;line-height:1.45;color:var(--text-faint)}
+.note code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px}
+
+.ctrl-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);margin-bottom:-4px}
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;color:var(--text-dim);font:inherit;font-size:12px;font-weight:600;
+  padding:6px 4px;border-radius:7px;cursor:pointer;transition:.15s}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+
+.legend{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--line);padding-top:11px}
+.grad{height:10px;border-radius:6px;border:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(40,70,110,0),#28466e,#5a8cc8,#b4d2f5,#ffeecb)}
+.grad-scale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-faint);margin-top:5px}
+.legend-row{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--text-dim)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--accent-strong);box-shadow:0 0 6px 2px rgba(169,198,232,.5)}
+
+/* ── Popup an Dark-Theme angepasst ── */
+.maplibregl-popup-content{background:var(--panel-solid);color:var(--text);border:1px solid var(--line);
+  border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;font-family:inherit}
+.maplibregl-popup-tip{display:none}
+.maplibregl-popup-close-button{color:var(--text-faint);font-size:18px;padding:2px 7px}
+.pop-name{font-size:13.5px;font-weight:700;line-height:1.25}
+.pop-sub{font-size:11.5px;color:var(--text-dim);margin-top:3px}
+.pop-meta{font-size:11px;color:var(--text-faint);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="panel">
+  <div>
+    <div class="eyebrow">Klinikpuls · Dichtefläche</div>
+    <h1 class="title">Wo etwas passiert</h1>
+  </div>
+  <div class="count"><b id="count">…</b> Standorte (BKA) · keine Zahlenkreise — eine glühende Intensitätsfläche</div>
+
+  <div class="ctrl-label">Gewichtung</div>
+  <div class="seg" id="seg">
+    <button data-mode="ent" class="on">Entwicklungen</button>
+    <button data-mode="dichte">Standortdichte</button>
+  </div>
+
+  <div class="ctrl-label">Hotspots beschriften</div>
+  <div class="seg" id="seg-labels">
+    <button data-on="1" class="on">An</button>
+    <button data-on="0">Aus</button>
+  </div>
+
+  <div class="legend">
+    <div class="ctrl-label" style="margin-bottom:6px">Intensität</div>
+    <div class="grad"></div>
+    <div class="grad-scale"><span>ruhig</span><span>Hotspot</span></div>
+    <div class="legend-row" style="margin-top:9px"><span class="dot"></span>Beim Hineinzoomen lösen sich Flächen in einzelne Kliniken auf</div>
+  </div>
+
+  <div class="note"><b>Idee:</b> Statt jedem Cluster einen beschrifteten Kreis zu geben, zeigt eine
+  native <code>heatmap</code>-Ebene die Intensität als weiche Fläche, die mit der dunklen Karte glüht.
+  Die Frage „<i>wo passiert gerade etwas</i>" ist in einer halben Sekunde beantwortet; Details kommen
+  beim Zoomen. Hotspots heben sich warm ab, ohne dass niedrige Werte verschwinden.</div>
+</div>
+
+<script>
+const SRC = "kliniken";
+let DATA = null;          // FeatureCollection, einmal geladen
+let mode = "ent";         // "ent" = nach Entwicklungen, "dichte" = nur Standortdichte
+let showLabels = true;    // sparsame Hotspot-Beschriftung (1 + 3)
+let hotspots = [];        // Top-N Entwicklungs-Hotspots, einmal aus DATA berechnet
+const TOP_N = 6;
+
+// Deterministische Demo-Anzahl "Entwicklungen" je Klinik (Platzhalter:
+// echte News-pro-Klinik-Daten existieren noch nicht). Stabil über Reloads.
+function hash01(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return((h>>>0)%100000)/100000;}
+function synthEntwicklungen(f){const r=hash01(f.properties.name+":"+f.geometry.coordinates.join(","));return Math.min(50,Math.floor(-Math.log(1-0.999*r)*4));}
+
+// Top-N Entwicklungs-Hotspots greedy bestimmen: stärkste Klinik zuerst, dann
+// die Entwicklungen im Umkreis aufsummieren und bereits abgedeckte Bereiche
+// überspringen — so liegen die Labels gut verteilt und nennen die Region.
+function topHotspots(features, n) {
+  const R = 0.55; // Umkreis & Mindestabstand in Grad (~40 km), nur Prototyp
+  const pts = features
+    .filter((f) => f.properties.entwicklungen > 0)
+    .map((f) => ({ lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1],
+                   ent: f.properties.entwicklungen, name: f.properties.city || f.properties.name }))
+    .sort((a, b) => b.ent - a.ent);
+  const chosen = [];
+  for (const p of pts) {
+    if (chosen.some((c) => Math.hypot(c.seedLng - p.lng, c.seedLat - p.lat) < R)) continue;
+    let sum = 0, wlng = 0, wlat = 0;
+    for (const q of pts) {
+      if (Math.hypot(q.lng - p.lng, q.lat - p.lat) < R) { sum += q.ent; wlng += q.lng * q.ent; wlat += q.lat * q.ent; }
+    }
+    chosen.push({ seedLng: p.lng, seedLat: p.lat, lng: wlng / sum, lat: wlat / sum, ent: sum, name: p.name });
+    if (chosen.length >= n) break;
+  }
+  return chosen;
+}
+
+function hotspotFC() {
+  return { type: "FeatureCollection", features: hotspots.map((h) => ({
+    type: "Feature", geometry: { type: "Point", coordinates: [h.lng, h.lat] },
+    properties: { name: h.name, ent: h.ent },
+  })) };
+}
+
+// Heatmap-Gewicht je Punkt: nach Entwicklungen oder einheitlich (reine Dichte).
+function heatWeight() {
+  return mode === "ent"
+    ? ["interpolate", ["linear"], ["get", "entwicklungen"], 0, 0.05, 5, 0.5, 15, 1]
+    : 0.5;
+}
+
+// Farbrampe: bleibt im Blau-Spektrum der Marke, läuft erst an der Spitze warm
+// (sanftes Weißgold) aus. Erster Stop transparent → Karte bleibt frei.
+const HEAT_COLOR = ["interpolate", ["linear"], ["heatmap-density"],
+  0,    "rgba(40,70,110,0)",
+  0.15, "rgba(40,70,110,0.45)",
+  0.4,  "rgba(74,124,184,0.72)",
+  0.65, "rgba(140,176,217,0.85)",
+  0.85, "rgba(196,220,248,0.92)",
+  1,    "rgba(255,238,203,1)"];
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: MAP_STYLE_DUNKEL,
+  center: [10.3, 51.15],
+  zoom: 5.45,
+  minZoom: 4.3,
+  maxZoom: 16,
+  attributionControl: { compact: true },
+});
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+
+function addLayers() {
+  map.addSource(SRC, { type: "geojson", data: DATA });  // bewusst NICHT geclustert
+
+  // Dichtefläche (Heatmap). Radius/Intensität skalieren mit dem Zoom; ab
+  // mittlerem Zoom blendet die Fläche aus und die Punkte übernehmen.
+  map.addLayer({
+    id: "heat", type: "heatmap", source: SRC,
+    maxzoom: 11,
+    paint: {
+      "heatmap-weight": heatWeight(),
+      "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 4, 0.7, 9, 2.2],
+      "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 4, 14, 7, 26, 10, 44],
+      "heatmap-color": HEAT_COLOR,
+      "heatmap-opacity": ["interpolate", ["linear"], ["zoom"], 7.5, 0.95, 10.5, 0],
+    },
+  });
+
+  // Einzelne Kliniken — blenden beim Hineinzoomen ein, dezent glühend.
+  map.addLayer({
+    id: "points", type: "circle", source: SRC,
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 2.2, 11, 4, 14, 6],
+      "circle-color": mode === "ent"
+        ? ["interpolate", ["linear"], ["get", "entwicklungen"], 0, "#5a7fa8", 8, "#a9c6e8", 20, "#ffeecb"]
+        : "#a9c6e8",
+      "circle-opacity": ["interpolate", ["linear"], ["zoom"], 7.5, 0, 9.5, 0.9],
+      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0, 11, 1],
+      "circle-stroke-color": "rgba(14,15,18,0.7)",
+      "circle-blur": 0.25,
+    },
+  });
+
+  // Sparsame Hotspot-Beschriftung (1 + 3): nur die Top-N Konzentrationen,
+  // mit Region + Zahl. Blendet beim Hineinzoomen mit der Fläche aus.
+  map.addSource("hotspots", { type: "geojson", data: hotspotFC() });
+  map.addLayer({
+    id: "hotspot-dot", type: "circle", source: "hotspots",
+    paint: {
+      "circle-radius": 3.4,
+      "circle-color": "#ffeecb",
+      "circle-opacity": ["interpolate", ["linear"], ["zoom"], 7.5, 1, 9.5, 0],
+      "circle-stroke-width": 1.4,
+      "circle-stroke-color": "rgba(8,10,14,0.6)",
+    },
+  });
+  map.addLayer({
+    id: "hotspot-label", type: "symbol", source: "hotspots",
+    layout: {
+      "symbol-sort-key": ["-", ["get", "ent"]],
+      "text-field": ["format",
+        ["get", "name"], {},
+        "\n", {},
+        ["concat", ["to-string", ["get", "ent"]], " Entwicklungen"], { "font-scale": 0.82, "text-color": "#ffeecb" }],
+      "text-font": ["Noto Sans Bold"],
+      "text-size": 12.5,
+      "text-line-height": 1.3,
+      "text-anchor": "bottom",
+      "text-offset": [0, -0.7],
+      "text-allow-overlap": true,
+      "text-ignore-placement": true,
+    },
+    paint: {
+      "text-color": "#f3f4f8",
+      "text-halo-color": "rgba(8,10,14,0.85)",
+      "text-halo-width": 1.5,
+      "text-opacity": ["interpolate", ["linear"], ["zoom"], 7.5, 1, 9.5, 0],
+    },
+  });
+  updateLabelVisibility();
+}
+
+// Labels nur sichtbar, wenn eingeschaltet UND die Fläche Entwicklungen zeigt.
+function updateLabelVisibility() {
+  const vis = showLabels && mode === "ent" ? "visible" : "none";
+  ["hotspot-dot", "hotspot-label"].forEach((id) => {
+    if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", vis);
+  });
+}
+
+function removeLayers() {
+  ["heat", "points", "hotspot-dot", "hotspot-label"].forEach((id) => { if (map.getLayer(id)) map.removeLayer(id); });
+  ["hotspots", SRC].forEach((s) => { if (map.getSource(s)) map.removeSource(s); });
+}
+
+// Gewichtung umschalten — Paint-Properties live aktualisieren
+document.getElementById("seg").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x === b));
+  mode = b.dataset.mode;
+  map.setPaintProperty("heat", "heatmap-weight", heatWeight());
+  map.setPaintProperty("points", "circle-color", mode === "ent"
+    ? ["interpolate", ["linear"], ["get", "entwicklungen"], 0, "#5a7fa8", 8, "#a9c6e8", 20, "#ffeecb"]
+    : "#a9c6e8");
+  updateLabelVisibility();
+});
+
+// Hotspot-Beschriftung an/aus
+document.getElementById("seg-labels").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  document.querySelectorAll("#seg-labels button").forEach((x) => x.classList.toggle("on", x === b));
+  showLabels = b.dataset.on === "1";
+  updateLabelVisibility();
+});
+
+// Klick auf einzelne Klinik → Popup (greift erst bei eingeblendeten Punkten)
+map.on("click", "points", (e) => {
+  const p = e.features[0].properties;
+  const c = e.features[0].geometry.coordinates.slice();
+  const meta = [];
+  if (p.beds) meta.push(`${p.beds} Betten`);
+  if (p.notfall) meta.push(`Notfallstufe ${p.notfall}`);
+  new maplibregl.Popup({ offset: 12, closeButton: true })
+    .setLngLat(c)
+    .setHTML(`<div class="pop-name">${p.name}</div>
+      <div class="pop-sub">${[p.traeger, p.city].filter(Boolean).join(" · ")}</div>
+      ${meta.length ? `<div class="pop-meta">${meta.map((m) => `<span>${m}</span>`).join("")}</div>` : ""}`)
+    .addTo(map);
+});
+map.on("mouseenter", "points", () => (map.getCanvas().style.cursor = "pointer"));
+map.on("mouseleave", "points", () => (map.getCanvas().style.cursor = ""));
+
+// Daten laden, dann Layer aufbauen.
+let started = false;
+async function start() {
+  if (started) return;
+  started = true;
+  DATA = await fetch("../data/kliniken.geojson").then((r) => r.json());
+  DATA.features.forEach(f=>{f.properties.entwicklungen=synthEntwicklungen(f);});
+  hotspots = topHotspots(DATA.features, TOP_N);
+  document.getElementById("count").textContent = DATA.features.length.toLocaleString("de-DE");
+  addLayers();
+}
+if (map.isStyleLoaded()) start();
+else map.on("load", start);
+</script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Anwendungsfall — Erstbesuch → Registrierung → erster Filter</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;--panel:rgba(22,23,28,0.80);--panel-solid:#16171c;--card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;--chip-2:#23242b;--line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;--text-dim:#a7a8b2;--text-faint:#6f707b;--accent:#8ab0d9;--accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;--glow:rgba(138,176,217,0.22);--shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --ok:#6fcf97;--ok-ink:#0c1f15;--warn:#e0b25a;--warn-ink:#241a09;
+  --gap:#d08a6a;--gap-ink:#221008;
+}
+html.theme-hell{
+  --bg:#eef0f2;--panel:rgba(255,255,255,0.88);--panel-solid:#ffffff;--card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;--chip-2:#e6e8ee;--line:rgba(15,20,28,0.10);--line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;--text-dim:#5b616d;--text-faint:#9aa0ab;--accent:#2f6fb0;--accent-strong:#255c97;
+  --accent-ink:#ffffff;--glow:rgba(47,111,176,0.14);--shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --ok:#2e9e63;--ok-ink:#ffffff;--warn:#9a6b16;--warn-ink:#ffffff;
+  --gap:#b65a35;--gap-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+a{color:inherit;text-decoration:none}
+
+.wrap{max-width:1340px;margin:0 auto;padding:48px 24px 96px}
+
+/* ---------- Kopf ---------- */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.lede h1{font-size:28px;font-weight:800;letter-spacing:-.025em;margin:10px 0 12px;max-width:760px}
+.story{font-size:14px;color:var(--text-dim);line-height:1.65;max-width:760px;margin:0;
+  border-left:2px solid var(--accent);padding-left:14px}
+.story b{color:var(--text)}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:12.5px;font-weight:600;color:var(--accent-strong)}
+.lede a.up .material-symbols-outlined{font-size:17px}
+
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* ---------- Steckbrief + Legende ---------- */
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:26px}
+.meta .cell{background:var(--panel-solid);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.meta .cell .k{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);
+  display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.meta .cell .k .material-symbols-outlined{font-size:15px;color:var(--accent)}
+.meta .cell .v{font-size:12.5px;color:var(--text-dim);line-height:1.5}
+.meta .cell .v b{color:var(--text)}
+
+.legend{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 16px;background:var(--card);
+  border:1px dashed var(--line-strong);border-radius:12px;padding:11px 15px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text-dim)}
+.legend .pin{width:18px;height:18px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.legend .pin.gap{background:var(--gap);color:var(--gap-ink)}
+.legend .st{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;
+  padding:2px 8px;border:1px solid transparent}
+.st.bestand{background:var(--ok);color:var(--ok-ink)}
+.st.entwurf{background:var(--warn);color:var(--warn-ink)}
+.st.luecke{background:var(--gap);color:var(--gap-ink)}
+.st.bruecke{background:var(--chip);color:var(--text-dim);border-color:var(--line)}
+
+/* ---------- Flow ---------- */
+.flow{margin-top:32px;display:flex;flex-direction:column}
+
+.beat{background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.beat-head{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.beat-no{width:30px;height:30px;flex:none;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  font-family:'Manrope';font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.beat-phase{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.beat-title{font-size:16px;font-weight:700;flex:1}
+.beat-st{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;
+  padding:3px 9px;white-space:nowrap;border:1px solid transparent}
+.beat-st.bestand{background:var(--ok);color:var(--ok-ink)}
+.beat-st.entwurf{background:var(--warn);color:var(--warn-ink)}
+.beat-st.luecke{background:var(--gap);color:var(--gap-ink)}
+.beat-st.bruecke{background:var(--chip);color:var(--text-dim);border-color:var(--line)}
+
+.beat-body{display:flex;flex-direction:column;gap:18px;padding:18px}
+
+/* Screenshots: Desktop gross + Mobil als Geraeterahmen daneben (volle Beat-Breite) */
+.shots{display:flex;gap:20px;align-items:flex-start}
+.shot{position:relative;flex:none}
+.shot img{display:block;border:1px solid var(--line-strong);border-radius:10px;background:var(--chip)}
+.shot.desktop{flex:1;min-width:0}
+.shot.desktop img{width:100%;height:auto;border-radius:10px}
+.shot.desktop .cap,.shot.mobile .cap{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-faint);margin:7px 0 0;display:flex;align-items:center;gap:5px}
+.shot.desktop .cap .material-symbols-outlined,.shot.mobile .cap .material-symbols-outlined{font-size:13px}
+/* Telefon-Rahmen */
+.phone{width:206px;flex:none}
+.phone .frame{position:relative;border:5px solid #2a2b31;border-radius:22px;background:#2a2b31;
+  box-shadow:0 10px 26px -10px rgba(0,0,0,.6)}
+html.theme-hell .phone .frame{border-color:#cfd3da;background:#cfd3da}
+.phone .frame img{width:100%;height:auto;border-radius:16px;border:none}
+.phone .notch{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:42px;height:4px;border-radius:3px;
+  background:rgba(0,0,0,.5);z-index:3}
+
+/* Pins auf den Screenshots */
+.pin{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);
+  font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);
+  border:2px solid var(--panel-solid);box-shadow:0 0 0 3px var(--glow),0 2px 6px rgba(0,0,0,.4);z-index:2;cursor:default}
+.pin.gap{background:var(--gap);color:var(--gap-ink)}
+.phone .pin{width:17px;height:17px;font-size:9px;border-width:1.5px}
+
+/* Notizen */
+.notes{display:flex;flex-direction:column;gap:12px;min-width:0}
+.note-think{display:grid;grid-template-columns:18px 1fr;gap:9px;font-size:13px;line-height:1.55;
+  color:var(--text-dim);font-style:italic}
+.note-think .material-symbols-outlined{font-size:17px;color:var(--accent);margin-top:1px;font-style:normal}
+.marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 26px;margin:2px 0}
+.mark{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:12.5px;line-height:1.5;color:var(--text-dim)}
+.mark .badge{width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:11px;
+  font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.mark.gap .badge{background:var(--gap);color:var(--gap-ink)}
+.mark b{color:var(--text)}
+
+.callout{display:grid;grid-template-columns:18px 1fr;gap:9px;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5}
+.callout .material-symbols-outlined{font-size:16px;margin-top:1px}
+.callout.gap{background:color-mix(in srgb,var(--gap) 14%,transparent);border:1px solid color-mix(in srgb,var(--gap) 40%,transparent)}
+.callout.gap .material-symbols-outlined{color:var(--gap)}
+.callout.branch{background:var(--card);border:1px solid var(--line-strong)}
+.callout.branch .material-symbols-outlined{color:var(--warn)}
+.callout.info{background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent) 32%,transparent)}
+.callout.info .material-symbols-outlined{color:var(--accent)}
+.callout b{color:var(--text)}
+
+.refs{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.refs a{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--accent);
+  background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;transition:.15s}
+.refs a:hover{border-color:var(--line-strong);color:var(--accent-strong)}
+.refs a .material-symbols-outlined{font-size:14px;color:var(--text-faint)}
+
+/* Connector */
+.edge{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 0}
+.edge .trig{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+.edge .trig .material-symbols-outlined{font-size:16px;color:var(--accent)}
+.edge .arr{width:2px;height:16px;background:linear-gradient(var(--line-strong),transparent)}
+
+.foot{margin-top:36px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+@media(max-width:1040px){
+  .top{flex-direction:column}
+}
+@media(max-width:620px){
+  .shots{flex-direction:column}
+  .phone{width:170px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="lede">
+      <div class="eyebrow">Karten-Frontend · Anwendungsfall · Wireflow (echte Screenshots)</div>
+      <h1>Erstbesuch → Registrierung → erster Filter</h1>
+      <p class="story"><b>Als</b> jemand, der zum ersten Mal auf Klinikpuls landet, <b>möchte ich</b>
+         schnell verstehen, was die Plattform bietet, mich niedrigschwellig (nur E-Mail) registrieren
+         und meinen Marktausschnitt filtern, <b>damit</b> ich nur die für mich relevanten
+         Klinik-Entwicklungen sehe.</p>
+      <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Zur Anwendungsfall-Galerie</a>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <div class="meta">
+    <div class="cell">
+      <div class="k"><span class="material-symbols-outlined">person</span>Person</div>
+      <div class="v"><b>Anonym → Registriert.</b> Kennt den Krankenhausmarkt, kommt über einen Link, hat kein Konto.</div>
+    </div>
+    <div class="cell">
+      <div class="k"><span class="material-symbols-outlined">flag</span>Auslöser &amp; Ziel</div>
+      <div class="v">Will wissen, ob es relevante Klinik-Entwicklungen gibt, und seinen Ausschnitt eingrenzen.</div>
+    </div>
+    <div class="cell">
+      <div class="k"><span class="material-symbols-outlined">check_circle</span>Erfolg</div>
+      <div class="v">Registriert, voller Feed sichtbar, ein erster Themen-/Zeitraum-Filter sitzt.</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><span class="pin">1</span>Verortete Anmerkung am echten Screenshot</span>
+    <span><span class="pin gap">!</span>Lücke — Stelle, wo etwas fehlt</span>
+    <span class="st bestand">Bestand</span><span class="st entwurf">Entwurf</span><span class="st luecke">Lücke</span>
+    <span style="color:var(--text-faint)">· Screenshots aus der echten Hauptansicht, Desktop + Mobil (Stand 2026-06-19)</span>
+  </div>
+
+  <div class="flow" id="flow"></div>
+
+  <div class="foot">
+    Echte Screenshots der Hauptansicht (Playwright-Capture, Desktop 1280×800 / Mobil 390×844), annotiert.
+    Lücken zeigen die <em>Stelle</em>, an der ein noch nicht gebauter Schritt ansetzen würde. Beats und Pins
+    stecken im <code>BEATS</code>-Array — Texte und Pin-Positionen dort editierbar. Neu erzeugen:
+    <code>/tmp/karten_capture.py</code> gegen den Dev-Server <code>:8771</code>. Entscheidungen wandern ins
+    PRD <code>docs/prd/karten-frontend.md</code>. Stand: 2026-06-19.
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   Beats des Wireflows. Reihenfolge = Erzählfluss.
+   shots: {desktop, mobile} -> Dateien unter shots/
+   marks: [{n, gap?, t, d:{x,y}, m:{x,y}}]  Pin-Position in % auf Desktop-/Mobil-Bild
+   status: "bestand"|"entwurf"|"luecke"|"bruecke"   trigger: Nutzeraktion zum nächsten Beat (null=Ende)
+   ===================================================================== */
+const BEATS=[
+  {
+    no:1, phase:"Anonym", status:"entwurf",
+    title:"Ankunft auf der Karte",
+    think:"„Was ist das hier — und betrifft es Kliniken, die mich interessieren?“",
+    shots:{desktop:"shots/feed-desktop.png", mobile:"shots/feed-mobile.png"},
+    marks:[
+      {n:1, t:"<b>Globaler Feed</b> — die neuesten Artikelketten, Top-Artikel zuerst.", d:{x:84,y:22}, m:{x:55,y:80}},
+      {n:2, t:"<b>Cluster</b> bündeln die Artikelketten je Region; Größe = Standorte, Farbe/Zahl = Artikelketten.", d:{x:34,y:50}, m:{x:46,y:34}},
+      {n:3, gap:true, t:"Hier würde die <b>anonyme Deckelung</b> samt „Kostenlos registrieren“ ansetzen — noch nicht gebaut.", d:{x:84,y:93}, m:{x:55,y:95}}
+    ],
+    refs:[{label:"Bestand: Hauptansicht",href:"../hauptansicht.html"},{label:"Zugangsmodell (Entwurf)",href:"../varianten/einstellungen-monetarisierung.html"}],
+    trigger:"klickt eine Klinik / einen Cluster an"
+  },
+  {
+    no:2, phase:"Anonym", status:"entwurf",
+    title:"Erste Erkundung — und die Grenze",
+    think:"„Spannend — aber ich sehe wohl nur einen Teil.“",
+    shots:{desktop:"shots/standort-desktop.png", mobile:"shots/standort-mobile.png"},
+    marks:[
+      {n:1, t:"<b>Standort-Steckbrief:</b> Träger, Betten, Fälle, Abteilungen, 90-Tage-Sparkline.", d:{x:80,y:21}, m:{x:50,y:30}},
+      {n:2, t:"<b>Artikel-Verlauf</b> — Einzelartikel zu Artikelketten gebündelt (hier 8 Ketten / 24 Artikel).", d:{x:80,y:62}, m:{x:50,y:72}},
+      {n:3, gap:true, t:"Nach wenigen Artikeln würde die <b>anonyme Grenze</b> greifen („weitere mit Konto“).", d:{x:80,y:92}, m:{x:50,y:95}}
+    ],
+    refs:[{label:"Bestand: Standort-Panel",href:"../hauptansicht.html"},{label:"Variante: Standort-Panel",href:"../varianten/standort-panel.html"}],
+    trigger:"tippt auf „Kostenlos registrieren“"
+  },
+  {
+    no:3, phase:"Registrierung", status:"luecke",
+    title:"Konto anlegen",
+    think:"„Kostenlos und schnell? Dann okay.“",
+    shots:{desktop:"shots/einstellungen-desktop.png", mobile:"shots/einstellungen-mobile.png"},
+    marks:[
+      {n:1, gap:true, t:"Der eigentliche <b>Registrierungs-Dialog</b> (E-Mail eingeben → bestätigen) <b>fehlt</b>; die Seite sagt das im Banner selbst.", d:{x:50,y:22}, m:{x:50,y:24}},
+      {n:2, t:"Das Konto ist als <b>Skizze</b> da: angemeldet, kostenlos, nur E-Mail.", d:{x:32,y:80}, m:{x:50,y:90}},
+      {n:3, t:"„Mehr freischalten“ deutet das <b>Monetarisierungsmodell</b> an (zahlende Unterstützer).", d:{x:78,y:86}}
+    ],
+    branch:"Abzweig: E-Mail bereits vergeben → Hinweis + Wechsel zu „Anmelden“.",
+    refs:[{label:"Bestand: Konto-Seite",href:"../seiten/einstellungen.html"},{label:"Account-Skizze (Entwurf)",href:"../varianten/einstellungen-monetarisierung.html"}],
+    trigger:"bestätigt die E-Mail"
+  },
+  {
+    no:4, phase:"Registriert", status:"bestand",
+    title:"Ersten Filter setzen",
+    think:"„Mich interessieren nur Reform-Vorgänge der letzten Wochen.“",
+    shots:{desktop:"shots/filter-desktop.png", mobile:"shots/filter-mobile.png"},
+    marks:[
+      {n:1, t:"<b>Filter aktiv:</b> „30 Tage“ + „Themen 1“ — direkt in der Filterleiste sichtbar.", d:{x:9,y:6}, m:{x:30,y:11}},
+      {n:2, t:"Feed <b>zählt neu</b>: „8 Top-Artikel · 31 Artikel aus den letzten 30 Tagen“.", d:{x:80,y:14}, m:{x:50,y:60}},
+      {n:3, t:"Karte <b>reagiert</b>: nur noch Cluster mit Treffern (Maske unverändert).", d:{x:38,y:48}, m:{x:46,y:30}}
+    ],
+    info:"Realitätsabgleich: Das Panel bleibt <b>schmal</b> — die Verbreiterung bei aktivem Filter ist eine <em>offene</em> Variante, kein Bestand.",
+    branch:"Abzweig: Filter ohne Treffer → Leerzustand „Keine Entwicklungen im Zeitraum — Zeitraum erweitern?“.",
+    refs:[{label:"Bestand: Filterzeile",href:"../hauptansicht.html"},{label:"Variante: Panel-Breite bei Filter",href:"../varianten/panel-breite-bei-filter.html"},{label:"Variante: Label-Zähler",href:"../varianten/label-zaehler.html"}],
+    trigger:"der Ausschnitt sitzt"
+  },
+  {
+    no:5, phase:"Registriert", status:"bruecke",
+    title:"Angekommen — und der nächste Wunsch",
+    think:"„Das will ich beim nächsten Besuch sofort wiederhaben.“",
+    shots:{desktop:"shots/filter-desktop.png", mobile:"shots/filter-mobile.png"},
+    marks:[
+      {n:1, gap:true, t:"Hier würde „<b>Ausschnitt sichern / Favorit</b>“ ansetzen — Favoriten ist noch eine offene Variante.", d:{x:80,y:13}, m:{x:55,y:8}}
+    ],
+    info:"Übergang: Der gefilterte Ausschnitt steht. Daraus entsteht der Wunsch, ihn zu sichern und beim Wiederkommen nur Neues zu sehen — Anschluss an „Filter überarbeiten“ und „Wiederkehr — nur neueste Meldungen“.",
+    refs:[{label:"Weiter zur Galerie",href:"index.html"},{label:"Variante: Favoriten",href:"../varianten/favoriten.html"}],
+    trigger:null
+  }
+];
+
+const ST_LABEL={bestand:"Bestand",entwurf:"Entwurf",luecke:"Lücke",bruecke:"Übergang"};
+
+function pins(marks,key){
+  return marks.filter(m=>m[key]).map(m=>{
+    const p=m[key];
+    return `<span class="pin ${m.gap?'gap':''}" style="left:${p.x}%;top:${p.y}%">${m.gap?'!':m.n}</span>`;
+  }).join("");
+}
+function render(){
+  const html=BEATS.map(b=>{
+    const beat=`
+      <div class="beat">
+        <div class="beat-head">
+          <span class="beat-no">${b.no}</span>
+          <span class="beat-phase">${b.phase}</span>
+          <span class="beat-title">${b.title}</span>
+          <span class="beat-st ${b.status}">${ST_LABEL[b.status]}</span>
+        </div>
+        <div class="beat-body">
+          <div class="shots">
+            <div class="shot desktop">
+              <img src="${b.shots.desktop}" alt="Desktop: ${b.title}" loading="lazy"/>
+              ${pins(b.marks,'d')}
+              <div class="cap"><span class="material-symbols-outlined">desktop_windows</span>Desktop</div>
+            </div>
+            <div class="shot mobile phone">
+              <div class="frame"><span class="notch"></span>
+                <img src="${b.shots.mobile}" alt="Mobil: ${b.title}" loading="lazy"/>
+                ${pins(b.marks,'m')}
+              </div>
+              <div class="cap"><span class="material-symbols-outlined">smartphone</span>Mobil</div>
+            </div>
+          </div>
+          <div class="notes">
+            <div class="note-think"><span class="material-symbols-outlined">psychology</span><span>${b.think}</span></div>
+            <div class="marks">${b.marks.map(m=>`<div class="mark ${m.gap?'gap':''}"><span class="badge">${m.gap?'!':m.n}</span><span>${m.t}</span></div>`).join("")}</div>
+            ${b.info?`<div class="callout ${b.status==='bruecke'?'info':'info'}"><span class="material-symbols-outlined">${b.status==='bruecke'?'arrow_forward':'info'}</span><span>${b.info}</span></div>`:""}
+            ${b.branch?`<div class="callout branch"><span class="material-symbols-outlined">alt_route</span><span>${b.branch}</span></div>`:""}
+            <div class="refs">${(b.refs||[]).map(r=>`<a href="${r.href}"><span class="material-symbols-outlined">open_in_new</span>${r.label}</a>`).join("")}</div>
+          </div>
+        </div>
+      </div>`;
+    const edge=b.trigger?`<div class="edge"><span class="trig"><span class="material-symbols-outlined">touch_app</span>${b.trigger}</span><span class="arr"></span></div>`:"";
+    return beat+edge;
+  }).join("");
+  document.getElementById("flow").innerHTML=html;
+}
+render();
+
+/* Theme-Schalter */
+function setTheme(t){
+  document.documentElement.className="theme-"+t;
+  document.getElementById("themeIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("themeLabel").textContent=t==="hell"?"Hell":"Dunkel";
+}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  setTheme(document.documentElement.classList.contains("theme-hell")?"dunkel":"hell");
+});
+</script>
+</body>
+</html>

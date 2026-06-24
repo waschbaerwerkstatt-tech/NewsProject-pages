@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="de" class="theme-dunkel" data-gold="eckakzent">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Klinikpuls — Favoriten: Standorte, Landkreise, Bundesländer (Variante, Stand 2026-06-18)</title>
+
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet"/>
+<!-- Basiskarten-Stile (MAP_STYLE_DUNKEL / _HELL) aus dem Haupt-Prototyp wiederverwenden -->
+<script src="../styles.js"></script>
+
+<style>
+/* ============ Theme-Tokens (identisch zu hauptansicht.html) ============ */
+:root{
+  --bg:#0e0f12;
+  --panel:rgba(22,23,28,0.80);
+  --panel-solid:#16171c;
+  --card:rgba(255,255,255,0.025);
+  --chip:#1d1e24;
+  --chip-2:#23242b;
+  --line:rgba(255,255,255,0.08);
+  --line-strong:rgba(255,255,255,0.14);
+  --text:#e9e9ef;
+  --text-dim:#a7a8b2;
+  --text-faint:#6f707b;
+  --accent:#8ab0d9;
+  --accent-strong:#a9c6e8;
+  --accent-ink:#0b1622;
+  --glow:rgba(138,176,217,0.22);
+  --shadow:0 24px 48px -14px rgba(0,0,0,0.55);
+  --gold:#e7b94a;
+  --gold-ink:#221a06;
+  --ok:#6fcf97;--ok-ink:#0c1f15;
+  --warn:#e0b15a;--warn-ink:#241a07;
+}
+html.theme-hell{
+  --bg:#eef0f2;
+  --panel:rgba(255,255,255,0.88);
+  --panel-solid:#ffffff;
+  --card:rgba(15,20,28,0.02);
+  --chip:#f1f2f5;
+  --chip-2:#e6e8ee;
+  --line:rgba(15,20,28,0.10);
+  --line-strong:rgba(15,20,28,0.16);
+  --text:#1b1f27;
+  --text-dim:#5b616d;
+  --text-faint:#9aa0ab;
+  --accent:#2f6fb0;
+  --accent-strong:#255c97;
+  --accent-ink:#ffffff;
+  --glow:rgba(47,111,176,0.14);
+  --shadow:0 18px 40px -18px rgba(20,30,45,0.30);
+  --gold:#c69214;
+  --gold-ink:#ffffff;
+  --ok:#2e9e63;--ok-ink:#ffffff;
+  --warn:#9a6f12;--warn-ink:#ffffff;
+}
+
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);
+  transition:background .4s ease,color .4s ease}
+h1,h2,h3,h4{font-family:'Manrope',sans-serif;margin:0}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'opsz' 22}
+.material-symbols-outlined.fill{font-variation-settings:'FILL' 1,'wght' 500,'opsz' 22}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--text-faint)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:48px 24px 90px}
+
+/* ============ Kopf ============ */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.lede a.up{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--accent-strong);text-decoration:none}
+.lede a.up .material-symbols-outlined{font-size:17px}
+.lede h1{font-size:30px;font-weight:800;letter-spacing:-.025em;margin:12px 0 10px}
+.lede p{font-size:14px;color:var(--text-dim);line-height:1.6;max-width:820px;margin:0}
+.lede code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.decision{display:flex;align-items:flex-start;gap:11px;margin-top:16px;max-width:820px;
+  background:var(--card);border:1px solid var(--warn);border-left:3px solid var(--warn);border-radius:14px;
+  padding:14px 16px;font-size:13px;line-height:1.55;color:var(--text-dim)}
+.decision .material-symbols-outlined{font-size:20px;color:var(--warn);flex:none;margin-top:1px}
+.decision b{color:var(--text)}
+.decision .when{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--warn)}
+.theme-toggle{display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);color:var(--text);
+  cursor:pointer;font-family:'Inter';font-weight:600;font-size:12.5px;transition:.15s;flex:none}
+.theme-toggle:hover{border-color:var(--line-strong)}
+.theme-toggle .material-symbols-outlined{font-size:18px;color:var(--accent)}
+
+/* ============ Steuerleiste (Tweaks, klebend) ============ */
+.controls{position:sticky;top:12px;z-index:20;margin-top:26px;background:var(--panel-solid);
+  border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  padding:16px 18px 13px}
+.controls-grid{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:18px}
+@media(max-width:880px){.controls{position:static}.controls-grid{grid-template-columns:1fr}}
+.ctrl-col{display:flex;flex-direction:column;gap:7px;min-width:0}
+.ctrl-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:rgba(127,127,127,.10);border:1px solid var(--line);
+  border-radius:11px;padding:3px}
+.seg button{flex:1 1 auto;border:0;background:transparent;color:var(--text-dim);font:inherit;font-size:11.5px;
+  font-weight:600;padding:7px 6px;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+/* Symbol-Achse: Icon über Label */
+.seg.symseg button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;padding:6px 4px}
+.seg.symseg .material-symbols-outlined{font-size:19px}
+.seg.symseg button.on{background:color-mix(in srgb,var(--gold) 26%,var(--chip-2));color:var(--gold);
+  box-shadow:inset 0 0 0 1px var(--gold)}
+.seg.symseg button.on .material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 500,'opsz' 22}
+.ctrl-hint{font-size:10.5px;color:var(--text-faint);line-height:1.5}
+.ctrl-hint b{color:var(--text-dim)}
+.choice-notes{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:7px}
+.choice-note{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-dim);flex-wrap:wrap}
+.choice-note .material-symbols-outlined{font-size:16px;color:var(--gold)}
+.choice-note b{color:var(--text)}
+.choice-note .pre{font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);
+  background:color-mix(in srgb,var(--gold) 14%,var(--chip));border:1px solid color-mix(in srgb,var(--gold) 38%,var(--line));
+  border-radius:999px;padding:3px 9px}
+
+/* ============ Favoriten-Marker (gemeinsam) ============ */
+.favbtn{display:inline-grid;place-items:center;border:1px solid var(--line);background:var(--chip);
+  color:var(--text-faint);cursor:pointer;border-radius:999px;width:34px;height:34px;flex:none;
+  transition:.15s;padding:0}
+.favbtn:hover{border-color:var(--line-strong);color:var(--text-dim)}
+.favbtn .material-symbols-outlined{font-size:20px}
+.favbtn.sm{width:30px;height:30px}
+.favbtn.sm .material-symbols-outlined{font-size:18px}
+.favbtn.on{background:color-mix(in srgb,var(--gold) 22%,var(--chip));border-color:var(--gold);color:var(--gold)}
+.favbtn.on .material-symbols-outlined{font-variation-settings:'FILL' 1,'wght' 500,'opsz' 22}
+
+/* ============ Goldener Rahmen für Favoriten (Stil per data-gold) ============ */
+.is-fav{transition:border-color .18s,box-shadow .18s,background .18s}
+html[data-gold="dezent"] .is-fav{
+  border-color:color-mix(in srgb,var(--gold) 50%,var(--line));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 28%,transparent)}
+html[data-gold="deutlich"] .is-fav{
+  border-color:var(--gold);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 65%,transparent),
+             0 0 0 1px color-mix(in srgb,var(--gold) 16%,transparent);
+  background:color-mix(in srgb,var(--gold) 6%,var(--card))}
+html[data-gold="eckakzent"] .is-fav{
+  border-color:var(--line);border-left:3px solid var(--gold)}
+
+/* ============ Band ============ */
+.band{margin-top:34px}
+.band-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.band-head h2{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.band-head .kicker{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-strong)}
+.band-lede{font-size:13px;color:var(--text-dim);line-height:1.6;max-width:860px;margin:6px 0 0}
+.grid.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px;align-items:start}
+@media(max-width:760px){.grid.pair{grid-template-columns:1fr}}
+.vcard{background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;
+  box-shadow:var(--shadow);transition:background .4s ease,border-color .4s ease;display:flex;flex-direction:column}
+.vcard .tag{display:inline-block;align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent-strong);background:var(--chip);border:1px solid var(--line);
+  border-radius:999px;padding:3px 9px}
+.vcard .tag.muted{color:var(--text-faint)}
+.vcard h3{font-size:15.5px;font-weight:700;margin:11px 0 5px}
+.vcard .desc{font-size:12px;color:var(--text-dim);margin:0 0 15px;line-height:1.5;min-height:48px}
+.vcard .demo{margin-top:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;
+  padding:14px 13px;transition:background .4s ease}
+.vcard .demo-cap{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-faint);margin-bottom:10px}
+
+/* (a) Standort-Panel-Kopf */
+.spanel{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:13px 13px 11px}
+.spanel-head{display:flex;align-items:flex-start;gap:12px}
+.spanel-head .sp-main{min-width:0;flex:1}
+.spanel-head .sp-name{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.18}
+.spanel-head .sp-sub{font-size:12px;color:var(--text-dim);margin-top:5px;display:flex;align-items:center;gap:6px}
+.spanel-head .sp-sub .material-symbols-outlined{font-size:15px;color:var(--text-faint)}
+.sp-meta{margin-top:11px;border-top:1px solid var(--line);padding-top:9px;font-size:11.5px;color:var(--text-faint);
+  display:flex;align-items:center;gap:6px}
+.sp-meta .material-symbols-outlined{font-size:15px}
+
+/* (b) Mini-Karte (nur Anzeige) */
+.minimap{position:relative;height:240px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.minimap .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-faint);font-size:12px}
+.map-hint{display:flex;align-items:flex-start;gap:6px;font-size:10.5px;color:var(--text-faint);margin-top:10px;line-height:1.45}
+.map-hint .material-symbols-outlined{font-size:14px;flex:none;margin-top:1px}
+
+/* ============ Einstellungspanel: Suche + Favoriten-Liste ============ */
+.settings{margin-top:34px;background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:18px 20px 16px}
+.userbar{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);
+  border-radius:14px;padding:11px 13px;margin-bottom:16px}
+.avatar{width:40px;height:40px;border-radius:999px;flex:none;display:grid;place-items:center;
+  font-family:'Manrope';font-weight:800;font-size:14px;color:var(--accent-ink);
+  background:linear-gradient(135deg,var(--accent-strong),var(--accent))}
+.userbar .u-main{flex:1;min-width:0}
+.userbar .u-main b{font-size:13.5px;font-weight:700;display:block}
+.userbar .u-main small{font-size:11.5px;color:var(--text-faint)}
+.userbar .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;
+  color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--chip));border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line));
+  border-radius:999px;padding:4px 10px;flex:none}
+.userbar .badge .material-symbols-outlined{font-size:14px}
+
+/* Hinzufügen: Namens-/Trägersuche */
+.addbox{border:1px dashed var(--line-strong);border-radius:14px;padding:13px 14px;margin-bottom:18px;background:var(--card)}
+.addbox-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);
+  margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.addbox-label .material-symbols-outlined{font-size:15px;color:var(--accent)}
+.search-input{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--panel-solid);
+  border-radius:11px;padding:9px 11px}
+.search-input>.material-symbols-outlined{font-size:19px;color:var(--text-faint)}
+.search-input input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:13.5px;outline:none}
+.search-input input::placeholder{color:var(--text-faint)}
+.search-clear{border:0;background:transparent;color:var(--text-faint);cursor:pointer;display:grid;place-items:center;
+  width:24px;height:24px;border-radius:999px;flex:none;transition:.15s}
+.search-clear:hover{color:var(--text);background:var(--chip)}
+.search-clear .material-symbols-outlined{font-size:17px}
+.search-bar2{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:11px 2px 9px}
+.search-count{font-size:11.5px;color:var(--text-faint)}
+.search-all{border:1px solid color-mix(in srgb,var(--gold) 40%,var(--line));background:color-mix(in srgb,var(--gold) 12%,var(--chip));
+  color:var(--gold);font:inherit;font-size:11.5px;font-weight:700;border-radius:999px;padding:6px 12px;cursor:pointer;transition:.15s}
+.search-all:hover{background:color-mix(in srgb,var(--gold) 20%,var(--chip))}
+.sresults{display:flex;flex-direction:column;gap:6px}
+.sr-name mark{background:color-mix(in srgb,var(--accent) 32%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.settings-head h2{font-size:17px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.settings-head h2 .material-symbols-outlined{font-size:20px;color:var(--gold);font-variation-settings:'FILL' 1,'wght' 500,'opsz' 22}
+.settings-head .cnt{font-size:12px;color:var(--text-faint)}
+.set-clear{border:1px solid var(--line);background:var(--chip);color:var(--text-dim);font:inherit;
+  font-size:11.5px;font-weight:600;border-radius:999px;padding:5px 11px;cursor:pointer;transition:.15s}
+.set-clear:hover{color:var(--text);border-color:var(--line-strong)}
+.set-filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.fchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--chip);
+  color:var(--text-dim);font:inherit;font-size:11.5px;font-weight:600;border-radius:999px;padding:5px 11px;cursor:pointer;transition:.15s}
+.fchip:hover{border-color:var(--line-strong);color:var(--text)}
+.fchip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.fchip .fc-n{font-size:10.5px;opacity:.8}
+.set-group{margin-bottom:14px}
+.set-group:last-child{margin-bottom:0}
+.set-subhead{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);
+  margin:0 2px 8px;display:flex;align-items:center;gap:7px}
+.set-subhead .material-symbols-outlined{font-size:15px}
+.set-list-inner{display:flex;flex-direction:column;gap:6px}
+.set-row{display:flex;align-items:center;gap:11px;border:1px solid var(--line);background:var(--card);
+  border-radius:12px;padding:9px 12px}
+.set-row .set-ic{font-size:19px;color:var(--text-faint);flex:none}
+.set-row .sr-name{flex:1;min-width:0}
+.set-row .sr-name b{font-size:13px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-row .sr-name small{font-size:11px;color:var(--text-faint)}
+.set-empty{padding:22px 6px;text-align:center;color:var(--text-faint);font-size:12.5px;line-height:1.6}
+
+.foot{margin-top:34px;font-size:12px;color:var(--text-faint);line-height:1.7;border-top:1px solid var(--line);padding-top:18px}
+.foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-dim);
+  background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.foot .status{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--warn);
+  background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:3px 11px;margin-left:4px}
+.foot .status .material-symbols-outlined{font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="lede">
+      <a class="up" href="index.html"><span class="material-symbols-outlined">arrow_back</span>Varianten-Galerie</a>
+      <div class="eyebrow" style="margin-top:14px">Karten-Frontend · Variante · Issue #256</div>
+      <h1>Favoriten: Standorte, Landkreise &amp; Bundesländer</h1>
+      <p>Punkt <b>P3</b> aus Issue #256 (Folgekommentar 2026-06-18): markierbar sind drei Ebenen —
+         <b>Bundesländer</b>, <b>Landkreise</b> und <b>Einzelstandorte</b>. <b>Festlegen kann man
+         Favoriten nur an zwei Stellen</b>: im <b>Standort-Panel</b> (der geöffnete Standort) und in den
+         <b>Einstellungen</b> (Namens-/Trägersuche wie <code>AGAPLESION</code> + Liste; dort auch
+         <b>Regionen</b>). Die <b>Karte zeigt Favoriten nur an</b> (goldener Ring/Umriss). Je
+         eingeloggtem Benutzer sammeln sie sich im Einstellungspanel. Der <b>Stern bleibt für
+         Top-Entwicklungen reserviert</b>. Persistenz über einen <b>localStorage-Stub</b>; bewusst
+         <b>ohne</b> Benachrichtigungs-Flow und <b>ohne</b> echte Auth.</p>
+      <div class="decision">
+        <span class="material-symbols-outlined">draw</span>
+        <div><span class="when">Entwurf · vorläufige Wahl steht (2026-06-18)</span><br>
+          Reine UI-Skizze mit <b>erfundenen</b> Kliniken/Regionen (Träger-Namen wie „AGAPLESION" nur als
+          realistisches Beispiel); Regionsumrisse auf der Karte sind grobe Mock-Skizzen. Persistenz nur
+          lokal via <code>localStorage</code> (Schlüssel <code>klinikpuls-favoriten</code>).</div>
+      </div>
+    </div>
+    <button class="theme-toggle" id="themeToggle">
+      <span class="material-symbols-outlined" id="themeIcon">dark_mode</span>
+      <span id="themeLabel">Dunkel</span>
+    </button>
+  </div>
+
+  <!-- ============ Steuerleiste ============ -->
+  <div class="controls">
+    <div class="controls-grid">
+      <div class="ctrl-col">
+        <div class="ctrl-label">Favoriten-Symbol (kein Stern — der ist für Top reserviert)</div>
+        <div class="seg symseg" data-tw="symbol">
+          <button data-val="bookmark" type="button"><span class="material-symbols-outlined">bookmark</span>Lesezeichen</button>
+          <button data-val="pin" type="button"><span class="material-symbols-outlined">push_pin</span>Anheften</button>
+          <button data-val="eye" type="button"><span class="material-symbols-outlined">visibility</span>Beobachten</button>
+          <button data-val="flag" type="button"><span class="material-symbols-outlined">flag</span>Fähnchen</button>
+          <button data-val="heart" type="button"><span class="material-symbols-outlined">favorite</span>Herz</button>
+        </div>
+        <div class="ctrl-hint">Das gewählte Symbol gilt überall gleich.</div>
+      </div>
+      <div class="ctrl-col">
+        <div class="ctrl-label">Goldener Rahmen</div>
+        <div class="seg" data-tw="gold">
+          <button data-val="dezent" type="button">Dezent</button>
+          <button data-val="deutlich" type="button">Deutlich</button>
+          <button data-val="eckakzent" type="button">Eckakzent</button>
+        </div>
+        <div class="ctrl-hint"><b>Eckakzent</b> = nur ein goldener Balken links, sehr dezent. Gilt für
+          Zeilen/Karten und (als Ring/Umriss) auf der Karte.</div>
+      </div>
+      <div class="ctrl-col">
+        <div class="ctrl-label">Bezeichnung der Liste</div>
+        <div class="seg" data-tw="label">
+          <button data-val="favoriten" type="button">Favoriten</button>
+          <button data-val="beobachtet" type="button">Beobachtet</button>
+          <button data-val="gemerkt" type="button">Gemerkt</button>
+          <button data-val="vorgemerkt" type="button">Vorgemerkt</button>
+        </div>
+        <div class="ctrl-hint">Wortwahl im Einstellungspanel und in der Zählung.</div>
+      </div>
+    </div>
+    <div class="choice-notes">
+      <div class="choice-note">
+        <span class="material-symbols-outlined">bookmark</span>
+        <span class="pre">Vorläufig gewählt</span>
+        <span><b>Lesezeichen</b> · <b>Eckakzent</b> · <b>Favoriten</b> — jederzeit oben umstellbar.</span>
+      </div>
+      <div class="choice-note">
+        <span class="material-symbols-outlined">where_to_vote</span>
+        <span class="pre">Nur hier festlegen</span>
+        <span>Im <b>Standort-Panel</b> &amp; in den <b>Einstellungen</b> — die Karte zeigt Favoriten nur an.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Standort-Panel (festlegen) + Karte (Anzeige) ============ -->
+  <section class="band">
+    <div class="band-head">
+      <span class="kicker">Am Standort</span>
+      <h2>Im Panel festlegen, auf der Karte sehen</h2>
+    </div>
+    <p class="band-lede">Einzelne Standorte markiert man im <b>Standort-Panel</b>, das beim Auswählen
+       erscheint. Die <b>Karte</b> legt nichts fest — sie zeigt vorhandene Favoriten als goldenen Ring
+       (Standort) bzw. goldenen Umriss (Region) an.</p>
+    <div class="grid pair">
+
+      <!-- (a) Standort-Panel-Kopf -->
+      <div class="vcard">
+        <span class="tag">Festlegen · Standort-Panel-Kopf</span>
+        <h3>Beim Öffnen eines Standorts</h3>
+        <p class="desc">Wählt man auf der Karte einen einzelnen Standort, erscheint sein Panel. Der
+           Favoriten-Marker sitzt im Kopf neben dem Namen — hier merkt man genau dieses Haus.</p>
+        <div class="demo">
+          <div class="demo-cap">Mock · Standort-Panel-Kopf</div>
+          <div class="spanel" data-favcard="st-markus">
+            <div class="spanel-head">
+              <div class="sp-main">
+                <div class="sp-name">AGAPLESION Markus Krankenhaus</div>
+                <div class="sp-sub"><span class="material-symbols-outlined">apartment</span>AGAPLESION gAG · Frankfurt a. M.</div>
+              </div>
+              <button class="favbtn" data-fav="st-markus" aria-label="Standort merken">
+                <span class="material-symbols-outlined">bookmark</span>
+              </button>
+            </div>
+            <div class="sp-meta"><span class="material-symbols-outlined">timeline</span>4 Entwicklungen · zuletzt vor 3 Tagen</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- (b) Karte (nur Anzeige) -->
+      <div class="vcard">
+        <span class="tag muted">Nur Anzeige · Karte</span>
+        <h3>So erscheinen Favoriten auf der Karte</h3>
+        <p class="desc">Die Karte legt keine Favoriten fest, sondern zeigt sie nur: favorisierte
+           Standort-Pins tragen einen goldenen Ring, favorisierte Bundesländer/Landkreise einen goldenen
+           Umriss. Markiere etwas im Panel oder in den Einstellungen — die Karte zieht sofort nach.</p>
+        <div class="demo">
+          <div class="demo-cap">Live-Karte · Favoriten = goldener Ring / Umriss</div>
+          <div class="minimap" id="miniMap"><div class="ph">Karte lädt …</div></div>
+          <div class="map-hint"><span class="material-symbols-outlined">info</span>
+            Reine Anzeige. Im echten Produkt öffnet ein Klick auf einen Pin sein Standort-Panel — dort
+            wird markiert. Umrisse sind grobe Mock-Skizzen.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ Einstellungspanel: Suche + Favoriten-Liste (festlegen) ============ -->
+  <div class="settings">
+    <div class="userbar">
+      <div class="avatar">MV</div>
+      <div class="u-main">
+        <b>Dr. M. Vogt</b>
+        <small>m.vogt@example.de · Einstellungen</small>
+      </div>
+      <span class="badge"><span class="material-symbols-outlined">verified_user</span>Eingeloggt</span>
+    </div>
+
+    <!-- Hinzufügen über Namens-/Trägersuche -->
+    <div class="addbox">
+      <div class="addbox-label"><span class="material-symbols-outlined">add_circle</span>Favorit hinzufügen · nach Name oder Träger</div>
+      <div class="search-input">
+        <span class="material-symbols-outlined">search</span>
+        <input id="searchInput" type="text" placeholder="z. B. AGAPLESION, Bayern, Harburg …" autocomplete="off"/>
+        <button class="search-clear" id="searchClear" type="button" aria-label="Suche leeren">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="search-bar2" id="searchBar2">
+        <span class="search-count" id="searchCount"></span>
+        <button class="search-all" id="searchAll" type="button"></button>
+      </div>
+      <div class="sresults" id="searchResults"></div>
+    </div>
+
+    <div class="settings-head">
+      <h2><span class="material-symbols-outlined" id="listIcon">bookmark</span><span id="listTitle">Favoriten</span></h2>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="cnt" id="setCount">0 Einträge</span>
+        <button class="set-clear" id="setClear" type="button">Alle entfernen</button>
+      </div>
+    </div>
+    <div class="set-filter" id="setFilter"></div>
+    <div class="set-list" id="setList"></div>
+  </div>
+
+  <div class="foot">
+    Schaufenster, kein Produktcode. Favoriten leben nur im Browser
+    (<code>localStorage["klinikpuls-favoriten"]</code>); Mock-Standorte/-Regionen, keine echte
+    <code>kliniken.geojson</code>. Wird Symbol + Stil gewählt, wandern Marker, goldener Rahmen und die
+    Namens-/Trägersuche in <code>hauptansicht.html</code> und ins PRD
+    <code>docs/prd/karten-frontend.md</code>; die Liste-pro-Benutzer setzt den Login-/Account-Flow voraus.
+    <span class="status"><span class="material-symbols-outlined">radio_button_unchecked</span>Status: offen</span>
+    &nbsp;Stand: 2026-06-18.
+  </div>
+
+</div>
+
+<script>
+/* =====================================================================
+   P3 — Favoriten auf drei Ebenen (Issue #256, 2026-06-18).
+   Markierbar: Bundesland (land), Landkreis (kreis), Einzelstandort
+   (standort). FESTLEGEN nur an zwei Stellen: Standort-Panel-Kopf
+   (einzelner Standort) und Einstellungen (Namens-/Trägersuche + Liste,
+   auch Regionen). Die Karte ist reine ANZEIGE (goldener Ring/Umriss),
+   kein Markieren per Klick. Alles teilt EIN Favoriten-Set in
+   localStorage. Stern bleibt Top-Entwicklungen vorbehalten -> hier
+   wählbares Symbol. Mock-Daten, kein Server, keine Auth.
+   ===================================================================== */
+const FAV_KEY="klinikpuls-favoriten";
+const GOLD="#e7b94a";
+
+/* ---- Tweaks (vorläufige Wahl als Default) ---- */
+let tw={symbol:"bookmark", gold:"eckakzent", label:"favoriten"};
+
+/* Symbol-Katalog: ein Glyph je Marker; Füllung (FILL 1) übernimmt CSS via .on. */
+const SYMBOLS={bookmark:"bookmark", pin:"push_pin", eye:"visibility", flag:"flag", heart:"favorite"};
+const LABELS={favoriten:"Favoriten", beobachtet:"Beobachtet", gemerkt:"Gemerkt", vorgemerkt:"Vorgemerkt"};
+
+/* Typ-Metadaten (Reihenfolge der Gruppen = land, kreis, standort). */
+const TYPE={
+  land:    {icon:"public",        sing:"Bundesland", plural:"Bundesländer"},
+  kreis:   {icon:"map",           sing:"Landkreis",  plural:"Landkreise"},
+  standort:{icon:"local_hospital",sing:"Standort",   plural:"Standorte"},
+};
+const TYPE_ORDER=["land","kreis","standort"];
+
+/* ---- Erfundene Entitäten. id-Präfix kodiert den Typ. ---- */
+const ENTITIES=[
+  /* Bundesländer (region -> Mock-Umriss auf der Karte) */
+  {id:"bl-by", type:"land", name:"Bayern",            sub:"Bundesland · Süden",      region:"bayern"},
+  {id:"bl-he", type:"land", name:"Hessen",            sub:"Bundesland · Mitte",      region:"hessen"},
+  {id:"bl-hb", type:"land", name:"Bremen",            sub:"Bundesland · Stadtstaat", region:"bremen"},
+  /* Landkreise (kein eigenes Panel; markierbar über die Suche) */
+  {id:"lk-harburg",   type:"kreis", name:"Landkreis Harburg", sub:"Niedersachsen", region:"harburg"},
+  {id:"lk-steinfurt", type:"kreis", name:"Kreis Steinfurt",   sub:"Nordrhein-Westf."},
+  /* Einzelstandorte — Träger im Namen/sub, damit die Suche greift. coords = Mini-Karte. */
+  {id:"st-markus",    type:"standort", name:"AGAPLESION Markus Krankenhaus",   sub:"AGAPLESION gAG · Frankfurt a. M.",   coords:[8.680,50.110]},
+  {id:"st-bethesda",  type:"standort", name:"AGAPLESION Bethesda Krankenhaus", sub:"AGAPLESION gAG · Wuppertal",         coords:[7.150,51.260]},
+  {id:"st-rotenburg", type:"standort", name:"AGAPLESION Diakonieklinikum",     sub:"AGAPLESION gAG · Rotenburg (Wümme)", coords:[9.390,53.110]},
+  {id:"st-elisabeth", type:"standort", name:"AGAPLESION Elisabethenstift",     sub:"AGAPLESION gAG · Darmstadt",         coords:[8.650,49.870]},
+  {id:"st-nord",      type:"standort", name:"Klinikum Nordstern",              sub:"öffentlich · Bremen",                coords:[8.807,53.075]},
+  {id:"st-alpen",     type:"standort", name:"Alpenklinik Sonnhalde",           sub:"privat · Bayern",                    coords:[11.062,47.711]},
+  {id:"st-veit",      type:"standort", name:"St.-Veit-Klinik Falkensee",       sub:"freigemeinnützig · Brandenburg",     coords:[13.092,52.560]},
+];
+const byId=new Map(ENTITIES.map(e=>[e.id,e]));
+
+/* Grobe Mock-Umrisse je Region-Schlüssel (bewusst nur skizziert). */
+const REGION_POLY={
+  bremen: [[[8.48,53.01],[8.99,53.01],[8.99,53.23],[8.48,53.23],[8.48,53.01]]],
+  bayern: [[[10.00,50.55],[12.30,50.30],[13.85,48.90],[13.00,47.45],[10.10,47.30],[8.97,49.00],[10.00,50.55]]],
+  hessen: [[[8.00,50.20],[8.50,51.50],[9.90,51.40],[10.20,50.20],[9.50,49.40],[8.30,49.40],[8.00,50.20]]],
+  harburg:[[[9.55,53.05],[10.35,53.05],[10.35,53.45],[9.55,53.45],[9.55,53.05]]],
+};
+
+/* ---- Favoriten-Set: laden / speichern ---- */
+function loadFavs(){
+  try{const s=localStorage.getItem(FAV_KEY);return new Set(s?JSON.parse(s):[]);}
+  catch{return new Set();}
+}
+function saveFavs(set){
+  try{localStorage.setItem(FAV_KEY,JSON.stringify([...set]));}catch{}
+}
+let favs=loadFavs();
+function isFav(id){return favs.has(id);}
+function toggleFav(id){
+  if(favs.has(id))favs.delete(id);else favs.add(id);
+  saveFavs(favs);
+  renderAll();
+}
+
+/* ---- HTML-Helfer ---- */
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function highlight(text,q){
+  if(!q)return escapeHtml(text);
+  const i=text.toLowerCase().indexOf(q.toLowerCase());
+  if(i<0)return escapeHtml(text);
+  return escapeHtml(text.slice(0,i))+"<mark>"+escapeHtml(text.slice(i,i+q.length))+"</mark>"+escapeHtml(text.slice(i+q.length));
+}
+
+/* ---- zentrales Rendern: hält Panel, Karte, Suche und Liste synchron ---- */
+function renderAll(){
+  const glyph=SYMBOLS[tw.symbol];
+  /* Marker-Buttons (Standort-Panel, Suchergebnisse, Liste) */
+  document.querySelectorAll(".favbtn[data-fav]").forEach(b=>{
+    const on=isFav(b.dataset.fav);
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-pressed",String(on));
+    const ic=b.querySelector(".material-symbols-outlined");
+    if(ic)ic.textContent=glyph;
+  });
+  /* Goldener Rahmen für markierbare Flächen */
+  document.querySelectorAll("[data-favcard]").forEach(el=>{
+    el.classList.toggle("is-fav",isFav(el.dataset.favcard));
+  });
+  /* Listen-Symbol/-Titel */
+  const li=document.getElementById("listIcon");
+  if(li)li.textContent=glyph;
+  document.getElementById("listTitle").textContent=LABELS[tw.label];
+  /* Live-Karte (nur Anzeige) */
+  updateMap();
+  /* Suche (Zusammenfassung) + Einstellungs-Liste */
+  updateSearchSummary();
+  buildFilter();
+  renderSettings();
+}
+
+/* ============ Namens-/Trägersuche (Einstellungspanel) ============ */
+function searchMatches(){
+  const q=(document.getElementById("searchInput").value||"").trim().toLowerCase();
+  if(!q)return null;
+  return ENTITIES.filter(e=>(e.name+" "+e.sub).toLowerCase().includes(q));
+}
+function buildSearch(){
+  const q=(document.getElementById("searchInput").value||"").trim();
+  const box=document.getElementById("searchResults");
+  const bar=document.getElementById("searchBar2");
+  if(!q){
+    box.innerHTML=`<div class="set-empty">Tippe einen Namen, Träger oder eine Region — z. B.
+      <b>AGAPLESION</b>, <b>Bayern</b> oder <b>Harburg</b>.</div>`;
+    bar.style.display="none"; return;
+  }
+  const m=ENTITIES.filter(e=>(e.name+" "+e.sub).toLowerCase().includes(q.toLowerCase()));
+  if(!m.length){
+    box.innerHTML=`<div class="set-empty">Keine Treffer für „${escapeHtml(q)}".</div>`;
+    bar.style.display="none"; return;
+  }
+  bar.style.display="flex";
+  const glyph=SYMBOLS[tw.symbol];
+  box.innerHTML=m.map(e=>
+    `<div class="set-row${isFav(e.id)?" is-fav":""}" data-favcard="${e.id}">
+       <span class="set-ic material-symbols-outlined">${TYPE[e.type].icon}</span>
+       <div class="sr-name"><b>${highlight(e.name,q)}</b><small>${TYPE[e.type].sing} · ${escapeHtml(e.sub)}</small></div>
+       <button class="favbtn sm${isFav(e.id)?" on":""}" data-fav="${e.id}" aria-label="${escapeHtml(e.name)} merken">
+         <span class="material-symbols-outlined">${glyph}</span>
+       </button>
+     </div>`).join("");
+  updateSearchSummary();
+}
+function updateSearchSummary(){
+  const m=searchMatches();
+  const bar=document.getElementById("searchBar2");
+  if(!m){ if(bar)bar.style.display="none"; return; }
+  const favN=m.filter(e=>isFav(e.id)).length;
+  document.getElementById("searchCount").textContent=`${m.length} Treffer${favN?` · ${favN} gemerkt`:""}`;
+  const btn=document.getElementById("searchAll");
+  const allFav=m.length&&favN===m.length;
+  btn.dataset.mode=allFav?"remove":"add";
+  btn.textContent=allFav?`Alle ${m.length} entfernen`:`Alle ${m.length} Treffer merken`;
+}
+
+/* ---- Einstellungspanel: Filter + gruppierte Liste ---- */
+let listFilter="all";
+function favEntities(){return ENTITIES.filter(e=>isFav(e.id));}
+function buildFilter(){
+  const fav=favEntities();
+  const counts={all:fav.length,land:0,kreis:0,standort:0};
+  fav.forEach(e=>counts[e.type]++);
+  const defs=[["all","Alle"],["land","Bundesländer"],["kreis","Landkreise"],["standort","Standorte"]];
+  document.getElementById("setFilter").innerHTML=defs.map(([k,lab])=>
+    `<button class="fchip ${listFilter===k?"on":""}" data-filter="${k}" type="button">${lab}<span class="fc-n">${counts[k]||0}</span></button>`
+  ).join("");
+}
+function renderSettings(){
+  const fav=favEntities();
+  const n=fav.length;
+  document.getElementById("setCount").textContent=`${n} ${n===1?"Eintrag":"Einträge"}`;
+  const list=document.getElementById("setList");
+  if(!n){
+    list.innerHTML=`<div class="set-empty">Noch nichts ${LABELS[tw.label].toLowerCase()} — über die Suche
+      oben hinzufügen oder im Standort-Panel markieren.<br>Die Liste gehört zum eingeloggten Konto.</div>`;
+    return;
+  }
+  const shown=fav.filter(e=>listFilter==="all"||e.type===listFilter);
+  if(!shown.length){ list.innerHTML=`<div class="set-empty">In diesem Filter nichts ${LABELS[tw.label].toLowerCase()}.</div>`; return; }
+  const glyph=SYMBOLS[tw.symbol];
+  let html="";
+  TYPE_ORDER.forEach(t=>{
+    const rows=shown.filter(e=>e.type===t);
+    if(!rows.length)return;
+    html+=`<div class="set-group">
+      <div class="set-subhead"><span class="material-symbols-outlined">${TYPE[t].icon}</span>${TYPE[t].plural} · ${rows.length}</div>
+      <div class="set-list-inner">`+
+      rows.map(e=>
+        `<div class="set-row is-fav" data-favcard="${e.id}">
+           <span class="set-ic material-symbols-outlined">${TYPE[t].icon}</span>
+           <div class="sr-name"><b>${escapeHtml(e.name)}</b><small>${escapeHtml(e.sub)}</small></div>
+           <button class="favbtn sm on" data-fav="${e.id}" aria-label="${escapeHtml(e.name)} entfernen">
+             <span class="material-symbols-outlined">${glyph}</span>
+           </button>
+         </div>`).join("")+
+      `</div></div>`;
+  });
+  list.innerHTML=html;
+}
+
+/* ---- globale Klick-Delegation (Marker im Panel/Suche/Liste, Filter) ---- */
+document.addEventListener("click",e=>{
+  const star=e.target.closest(".favbtn[data-fav]");
+  if(star){toggleFav(star.dataset.fav);return;}
+  const fchip=e.target.closest(".fchip[data-filter]");
+  if(fchip){listFilter=fchip.dataset.filter;buildFilter();renderSettings();return;}
+});
+
+/* ---- Suche: Eingaben ---- */
+document.getElementById("searchInput").addEventListener("input",buildSearch);
+document.getElementById("searchClear").addEventListener("click",()=>{
+  document.getElementById("searchInput").value="";buildSearch();
+});
+document.getElementById("searchAll").addEventListener("click",()=>{
+  const m=searchMatches(); if(!m||!m.length)return;
+  const allFav=m.every(e=>isFav(e.id));
+  m.forEach(e=>{ if(allFav)favs.delete(e.id); else favs.add(e.id); });
+  saveFavs(favs); renderAll(); buildSearch();
+});
+document.getElementById("setClear").addEventListener("click",()=>{
+  favs.clear();saveFavs(favs);renderAll();buildSearch();
+});
+
+/* ---- Tweak-Segmente ---- */
+function syncSeg(name){
+  document.querySelectorAll(`.seg[data-tw="${name}"] button`).forEach(b=>{
+    b.classList.toggle("on",b.dataset.val===tw[name]);
+  });
+}
+document.querySelector('.seg[data-tw="symbol"]').addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  tw.symbol=b.dataset.val;syncSeg("symbol");renderAll();buildSearch();
+});
+document.querySelector('.seg[data-tw="gold"]').addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  tw.gold=b.dataset.val;syncSeg("gold");
+  document.documentElement.setAttribute("data-gold",tw.gold);
+  updateMap();
+});
+document.querySelector('.seg[data-tw="label"]').addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  tw.label=b.dataset.val;syncSeg("label");
+  document.getElementById("listTitle").textContent=LABELS[tw.label];
+  renderSettings();
+});
+
+/* ============ Mini-Karte: Pins + Regionsumrisse (NUR ANZEIGE) ============ */
+let THEME="dunkel";
+let map=null, mapReady=false;
+const PIN_SRC="mock-pins", REG_SRC="mock-regions";
+
+function pinCollection(){
+  return {type:"FeatureCollection",features:ENTITIES.filter(e=>e.coords).map(e=>({
+    type:"Feature",geometry:{type:"Point",coordinates:e.coords},
+    properties:{id:e.id,fav:isFav(e.id)?1:0},
+  }))};
+}
+function regionCollection(){
+  return {type:"FeatureCollection",features:ENTITIES.filter(e=>e.region&&REGION_POLY[e.region]).map(e=>({
+    type:"Feature",geometry:{type:"Polygon",coordinates:REGION_POLY[e.region]},
+    properties:{id:e.id,fav:isFav(e.id)?1:0},
+  }))};
+}
+/* Gold-Parameter für die Karte je Rahmen-Stil (eckakzent = dezente Werte). */
+function goldMap(){
+  return tw.gold==="deutlich"
+    ? {line:2.4, lineOp:1.0, fill:0.13, ring:3.4}
+    : {line:1.6, lineOp:0.85, fill:0.06, ring:2.6};
+}
+function addLayers(){
+  if(!map||!map.getStyle())return;
+  if(!map.getSource(REG_SRC))map.addSource(REG_SRC,{type:"geojson",data:regionCollection()});
+  if(!map.getSource(PIN_SRC))map.addSource(PIN_SRC,{type:"geojson",data:pinCollection()});
+  const g=goldMap();
+  if(!map.getLayer("reg-fill")){
+    map.addLayer({id:"reg-fill",type:"fill",source:REG_SRC,filter:["==",["get","fav"],1],
+      paint:{"fill-color":GOLD,"fill-opacity":g.fill}});
+  }
+  if(!map.getLayer("reg-line")){
+    map.addLayer({id:"reg-line",type:"line",source:REG_SRC,filter:["==",["get","fav"],1],
+      paint:{"line-color":GOLD,"line-width":g.line,"line-opacity":g.lineOp}});
+  }
+  if(!map.getLayer("pin-ring")){
+    map.addLayer({id:"pin-ring",type:"circle",source:PIN_SRC,filter:["==",["get","fav"],1],
+      paint:{"circle-color":"rgba(0,0,0,0)","circle-radius":11,
+        "circle-stroke-width":g.ring,"circle-stroke-color":GOLD}});
+  }
+  if(!map.getLayer("pin-dot")){
+    map.addLayer({id:"pin-dot",type:"circle",source:PIN_SRC,
+      paint:{"circle-color":["case",["==",["get","fav"],1],GOLD,THEME==="hell"?"#2d5cbd":"#5d9af1"],
+        "circle-radius":6,"circle-opacity":0.97,"circle-stroke-width":1.5,"circle-stroke-color":"#ffffff"}});
+  }
+  /* Karte ist reine Anzeige: kein Klick-Toggle. Im echten Produkt öffnet ein
+     Pin-Klick das Standort-Panel — hier bewusst nicht nachgebaut. */
+}
+function updateMap(){
+  if(!map||!mapReady)return;
+  const rs=map.getSource(REG_SRC), ps=map.getSource(PIN_SRC);
+  if(rs)rs.setData(regionCollection());
+  if(ps)ps.setData(pinCollection());
+  const g=goldMap();
+  if(map.getLayer("pin-dot"))
+    map.setPaintProperty("pin-dot","circle-color",
+      ["case",["==",["get","fav"],1],GOLD,THEME==="hell"?"#2d5cbd":"#5d9af1"]);
+  if(map.getLayer("pin-ring"))map.setPaintProperty("pin-ring","circle-stroke-width",g.ring);
+  if(map.getLayer("reg-line")){
+    map.setPaintProperty("reg-line","line-width",g.line);
+    map.setPaintProperty("reg-line","line-opacity",g.lineOp);
+  }
+  if(map.getLayer("reg-fill"))map.setPaintProperty("reg-fill","fill-opacity",g.fill);
+}
+function initMap(){
+  const el=document.getElementById("miniMap");
+  el.innerHTML="";
+  map=new maplibregl.Map({
+    container:"miniMap",
+    style:MAP_STYLE_DUNKEL,
+    center:[10.2,51.0],
+    zoom:4.5,
+    minZoom:3.5,
+    maxZoom:10,
+    attributionControl:{compact:true},
+    interactive:true,
+  });
+  map.on("load",()=>{ mapReady=true; addLayers(); updateMap(); });
+}
+
+/* ============ Theme ============ */
+function setTheme(t){
+  THEME=t;
+  document.documentElement.className="theme-"+t;
+  document.documentElement.setAttribute("data-gold",tw.gold);
+  document.getElementById("themeIcon").textContent=t==="hell"?"light_mode":"dark_mode";
+  document.getElementById("themeLabel").textContent=t==="hell"?"Hell":"Dunkel";
+  if(map){
+    mapReady=false;
+    map.setStyle(t==="hell"?MAP_STYLE_HELL:MAP_STYLE_DUNKEL);
+    /* setStyle verwirft die GL-Layer; styledata feuert mehrfach und teils bevor der
+       neue Stil fertig ist -> erst wenn isStyleLoaded() wirklich true ist, Source +
+       Layer neu aufbauen (rekursives Muster wie in hauptansicht.html). */
+    const reattach=()=>{
+      if(map.isStyleLoaded()){ mapReady=true; addLayers(); updateMap(); }
+      else { map.once("styledata",reattach); }
+    };
+    map.once("styledata",reattach);
+  }
+}
+document.getElementById("themeToggle").addEventListener("click",()=>{
+  setTheme(document.documentElement.classList.contains("theme-hell")?"dunkel":"hell");
+});
+
+/* ============ Start ============ */
+document.documentElement.setAttribute("data-gold",tw.gold);
+syncSeg("symbol");syncSeg("gold");syncSeg("label");
+document.getElementById("searchInput").value="AGAPLESION";  /* Demo-Vorbelegung */
+buildSearch();
+renderAll();
+initMap();
+</script>
+</body>
+</html>
